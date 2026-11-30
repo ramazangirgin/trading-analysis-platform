@@ -10,33 +10,29 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.PartialAnalysisPage;
 
-/** Stores analysis runs. */
 public interface AnalysisRepositoryPort {
 
-    /** Inserts a new record, whose version is {@code null}; the stored one starts at 0. */
+    // The new record's version is null; the stored one starts at 0.
     void insert(Analysis analysis);
 
-    /** Writes the run state and the visibility of a record and returns it as stored, with its new version. */
+    // Writes only the run state and the visibility.
     Analysis update(Analysis analysis);
 
-    /**
-     * Rewrites an EXTERNAL record whole; unlike a platform run, its spec follows the data dir. Returns it as
-     * stored, with its new version.
-     */
+    // Unlike a platform run, an EXTERNAL record's spec follows the data dir, so it is rewritten whole.
     Analysis replaceImported(Analysis analysis);
 
     Optional<Analysis> findByExternalRef(String externalRef);
 
     Optional<Analysis> findById(AnalysisId id);
 
-    /** Newest first. */
+    // Newest first.
     List<Analysis> findAll(AnalysisFilter filter);
 
-    /** Newest first; {@code page} counts from 0, and {@code hasMore} tells whether a next page has rows. */
+    // Newest first; page counts from 0.
     PartialAnalysisPage findPage(AnalysisFilter filter, int page, int size);
 
     List<Analysis> findByStatusIn(Collection<AnalysisStatus> statuses);
 
-    /** Gives {@code owner} to every record without one, raising its version; returns how many. */
+    // Raises the version of each record it changes; returns how many.
     int assignOwnerWhereMissing(OwnerId owner);
 }

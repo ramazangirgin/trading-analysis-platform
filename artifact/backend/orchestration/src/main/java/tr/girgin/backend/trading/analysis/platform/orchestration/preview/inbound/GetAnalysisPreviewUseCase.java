@@ -19,10 +19,8 @@ public class GetAnalysisPreviewUseCase {
         this.cutter = cutter;
     }
 
-    /**
-     * The preview of a partial analysis; anything else, a private or public analysis included, is reported as
-     * not found. A report that is missing gives a preview without sections.
-     */
+    // Only a partial analysis has a preview; a private or public one is reported as not found.
+    // A missing report gives a preview without sections.
     public AnalysisPreview get(AnalysisId id) {
         return cutter.preview(getPartialAnalysisPort.get(id));
     }

@@ -17,12 +17,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.credentials.CredentialsPort;
 
-/**
- * Builds the runner's extra environment from dotenv files on every run start, so edits apply
- * without a restart: the read-only files first, then the platform's secrets file, which wins.
- * Variables that would change how the runner process itself starts are never passed on.
- * Values are never logged; only the variable names are.
- */
 @Component
 class EnvFileCredentialsAdapter implements CredentialsPort {
 
@@ -30,6 +24,7 @@ class EnvFileCredentialsAdapter implements CredentialsPort {
     private static final Pattern LINE =
             Pattern.compile("^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$");
 
+    // Variables that change how the runner process itself starts are never passed on.
     private static final Set<String> BLOCKED = Set.of("PATH", "HOME", "USER", "SHELL", "TMPDIR", "VIRTUAL_ENV");
     private static final List<String> BLOCKED_PREFIXES = List.of("LD_", "DYLD_", "PYTHON", "JAVA_", "_JAVA");
 
@@ -42,16 +37,19 @@ class EnvFileCredentialsAdapter implements CredentialsPort {
                 .filter(name -> name != null && !name.isBlank())
                 .map(Path::of)
                 .toList());
+        // Last, so the platform's secrets file wins over the read-only files.
         ordered.add(envFile);
         this.files = List.copyOf(ordered);
     }
 
     @Override
     public Map<String, String> environment() {
+        // Read on every run start, so edits apply without a restart.
         Map<String, String> variables = new LinkedHashMap<>();
         files.forEach(file -> variables.putAll(read(file)));
         variables.keySet().removeIf(this::blocked);
         if (variables.isEmpty()) {
+            // Only file paths are logged, never values.
             log.warn("No provider keys found in {}; runs get none", files);
         }
         return variables;

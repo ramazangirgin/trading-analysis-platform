@@ -10,7 +10,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.inbound.AssignUnownedPresetsPort;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.OwnerId;
 
-/** settings does not know users; identity knows who the first admin is. */
+// settings does not know users; identity knows who the first admin is.
 @Service
 public class AssignPresetOwnersUseCase {
 
@@ -24,7 +24,6 @@ public class AssignPresetOwnersUseCase {
         this.assignUnownedPresetsPort = assignUnownedPresetsPort;
     }
 
-    /** Gives every preset without an owner to the first admin; does nothing while there is none. */
     @EventListener(ApplicationReadyEvent.class)
     public void assignUnownedToFirstAdmin() {
         userDirectoryPort.firstAdmin().ifPresent(admin -> {

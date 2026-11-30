@@ -44,10 +44,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Repo
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.RunHistoryEntry;
 import tr.girgin.backend.trading.analysis.platform.orchestration.report.model.ImportResult;
 
-/**
- * report finds runs in the data dir (report files and the run history); analysis records them as
- * EXTERNAL analyses. Runs at startup, on every settled data dir change and on rescan.
- */
 @Service
 public class ImportExistingRunsUseCase implements DisposableBean {
 
@@ -134,10 +130,8 @@ public class ImportExistingRunsUseCase implements DisposableBean {
         this.clock = clock;
     }
 
-    /**
-     * In the background, so a large data dir does not hold up startup. Then the data dir is
-     * watched, so runs made with the CLI or another UI show up without a rescan.
-     */
+    // In the background, so a large data dir does not hold up startup. Then the data dir is
+    // watched, so runs made with the CLI or another UI show up without a rescan.
     @EventListener(ContextRefreshedEvent.class)
     void importOnStartup() {
         if (importOnStartup) {
@@ -179,7 +173,6 @@ public class ImportExistingRunsUseCase implements DisposableBean {
         }
     }
 
-    /** Registers every run found in the data dir as an EXTERNAL analysis. */
     public synchronized ImportResult importExistingRuns() {
         List<RunHistoryEntry> history = scanRunHistoryPort.scan();
         // Newest first: the first completed run of a ticker and date is the one its files are from.
@@ -229,7 +222,7 @@ public class ImportExistingRunsUseCase implements DisposableBean {
         return result;
     }
 
-    /** Looks again once reports held back as possibly running have settled, even if nothing changes. */
+    // Looks again once reports held back as possibly running have settled, even if nothing changes.
     private void scheduleFollowUp(Instant at) {
         if (!watch) {
             return;

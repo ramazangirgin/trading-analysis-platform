@@ -22,7 +22,6 @@ class AnalysisAccessService implements GetAnalysisRightsPort {
         return access.allUsers() || isOwner(analysis, access) || sharedWithUsers(analysis.visibility());
     }
 
-    /** Stop, run again and read the log. */
     boolean canManage(Analysis analysis, AnalysisAccess access) {
         return access.allUsers() || isOwner(analysis, access);
     }

@@ -47,16 +47,14 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         this.analysisIdToAnalysisIdEmbeddableMapper = analysisIdToAnalysisIdEmbeddableMapper;
     }
 
-    /** A plain persist: an ID that exists already fails, as the INSERT did. */
+    // A plain persist: an ID that exists already fails, as the INSERT did.
     @Override
     public void insert(Analysis analysis) {
         analysisJpaRepository.save(analysisToAnalysisEntityMapper.map(analysis));
     }
 
-    /**
-     * The spec and creation time never change after insert; dirty checking writes the run state. A managed
-     * entity's version cannot be changed, so the record's version is compared with the loaded one first.
-     */
+    // The spec and creation time never change after insert; dirty checking writes the run state. A managed
+    // entity's version cannot be changed, so the record's version is compared with the loaded one first.
     @Override
     @Transactional
     public Analysis update(Analysis analysis) {
@@ -68,7 +66,6 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
     }
 
-    /** An imported record follows its files, spec and creation time included. */
     @Override
     @Transactional
     public Analysis replaceImported(Analysis analysis) {
@@ -80,11 +77,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
     }
 
-    /**
-     * The flush's {@code UPDATE ... WHERE VERSION = ?} covers the time between the load and the flush.
-     *
-     * @throws OptimisticLockingFailureException when the record's version is not the stored one
-     */
+    // The flush's UPDATE ... WHERE VERSION = ? covers the time between the load and the flush.
     private void requireVersion(AnalysisEntity stored, Analysis analysis) {
         if (!Objects.equals(stored.getVersion(), analysis.version())) {
             throw new OptimisticLockingFailureException(
@@ -106,7 +99,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
                 .map(analysisEntityToAnalysisMapper::map);
     }
 
-    /** One SELECT with ORDER BY and LIMIT and no COUNT query, which a Page would add. */
+    // One SELECT with ORDER BY and LIMIT and no COUNT query, which a Page would add.
     @Override
     @Transactional(readOnly = true)
     public List<Analysis> findAll(AnalysisFilter filter) {
@@ -121,7 +114,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
                 .toList();
     }
 
-    /** The slice asks for one row more than {@code size} to know {@code hasMore}, with no COUNT query. */
+    // The slice asks for one row more than size to know hasMore, with no COUNT query.
     @Override
     @Transactional(readOnly = true)
     public PartialAnalysisPage findPage(AnalysisFilter filter, int page, int size) {

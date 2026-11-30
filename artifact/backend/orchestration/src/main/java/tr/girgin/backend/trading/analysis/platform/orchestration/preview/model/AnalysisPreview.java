@@ -7,10 +7,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Rating;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportSection;
 
-/**
- * What a visitor may read of a partial analysis. {@code lockedSections} holds the report keys of the parts that
- * are cut (no text, nothing else); the owner is deliberately not part of it.
- */
+// lockedSections holds the report keys of the parts that are cut (no text, nothing else);
+// the owner is deliberately not part of it.
 public record AnalysisPreview(
         AnalysisId id,
         String ticker,
