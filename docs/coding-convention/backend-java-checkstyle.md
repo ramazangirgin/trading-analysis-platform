@@ -216,7 +216,6 @@ does not start with `artifact/backend/`.
 
 | Plan | Plan file (`.plans/`) | Modules (`artifact/backend/...`) |
 |---|---|---|
-| 4 | `276-comments-analysis-adapter-orchestration.md` | `domain/analysis/adapter`, `orchestration` |
 | 5 | `276-comments-identity.md` | `domain/identity` |
 | 6 | `276-comments-report-catalog.md` | `domain/report`, `domain/catalog` |
 | 7 | `276-comments-settings-library.md` | `domain/settings`, `library` |

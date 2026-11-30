@@ -58,12 +58,6 @@
         <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]).*$"/>
     </module>
 
-    <!-- Temporary (#276, plan 4): removed by .plans/276-comments-analysis-adapter-orchestration.md -->
-    <module name="SuppressionSingleFilter">
-        <property name="id" value="TAP-J1"/>
-        <property name="files" value="artifact[\\/]backend[\\/](domain[\\/]analysis[\\/]adapter|orchestration)[\\/]"/>
-    </module>
-
     <!-- Temporary (#276, plan 5): removed by .plans/276-comments-identity.md -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="TAP-J1"/>
