@@ -73,11 +73,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP5: `domain/analysis/adapter`: persistence, runner (tests), part 5 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `persistence/V2AnalysisVersionMigrationTest.java` (test), `persistence/V3AnalysisOwnerMigrationTest.java` (test), `persistence/V4AnalysisVisibilityMigrationTest.java` (test), `persistence/V5AnalysisPartialVisibilityMigrationTest.java` (test), `persistence/V6AnalysisColumnTypesMigrationTest.java` (test), `runner/DockerRunnerAdapterTest.java` (test), `runner/ProcessRunnerAdapterTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:adapter:test` and `mise run check` pass.
 
 ### WP6: `orchestration`: analysisdefaults, analysisstart, analysisview, health, part 1 of 3

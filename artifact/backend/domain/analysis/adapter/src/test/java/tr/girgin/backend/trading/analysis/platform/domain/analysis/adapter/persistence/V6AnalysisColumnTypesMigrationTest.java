@@ -21,7 +21,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/** V6 turns the elapsed milliseconds into an interval and the cost into a numeric: rows written at V5 keep both. */
 @JpaAdapterTest
 @SpringJUnitConfig(V6AnalysisColumnTypesMigrationTest.Config.class)
 class V6AnalysisColumnTypesMigrationTest {
