@@ -21,10 +21,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.eventstore.EventStorePort;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.EnumToLowerCaseNameMapper;
 
-/**
- * Reads the {@code events.jsonl} ta-runner writes into each run directory, and appends the few
- * events the platform produces itself, in the same format.
- */
 @Component
 class JsonlEventStoreAdapter implements EventStorePort {
 

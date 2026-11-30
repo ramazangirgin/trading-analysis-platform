@@ -12,10 +12,8 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.MissingNode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.eventline.json.RunnerOutputLine;
 
-/**
- * Parses runner output. Runner output is untrusted input: a line that is
- * not JSON or lacks the envelope yields nothing, and oversized text is cut down again.
- */
+// Runner output is untrusted input: a line that is not JSON or lacks the envelope yields nothing,
+// and oversized text is cut down.
 public final class RunnerOutputLineParser {
 
     private static final Set<String> ENVELOPE = Set.of("v", "ts", "run_id", "seq", "type");
@@ -28,7 +26,6 @@ public final class RunnerOutputLineParser {
         return envelope(line).map(this::toLine);
     }
 
-    /** The line as a JSON object with the event envelope, or nothing. */
     private Optional<JsonNode> envelope(String line) {
         if (line == null || line.isBlank() || line.length() > MAX_LINE) {
             return Optional.empty();
@@ -45,8 +42,8 @@ public final class RunnerOutputLineParser {
         return valid ? Optional.of(node) : Optional.empty();
     }
 
-    /** Type-specific fields are read from their own type's lines only; for any other type they are null. */
     private RunnerOutputLine toLine(JsonNode node) {
+        // Type-specific fields are read from their own type's lines only; for any other type they are null.
         String type = node.get("type").asString();
         JsonNode decision = type.equals("decision") ? node : MissingNode.getInstance();
         JsonNode finished = type.equals("run_finished") ? node : MissingNode.getInstance();
@@ -90,8 +87,8 @@ public final class RunnerOutputLineParser {
         return value == null || value.isNull() ? null : value.asString();
     }
 
-    /** A count: 0 when a line of its type lacks it, null on other types' lines. */
     private static Long number(JsonNode node, String field) {
+        // 0 when a line of its type lacks the count, null on other types' lines.
         if (node.isMissingNode()) {
             return null;
         }

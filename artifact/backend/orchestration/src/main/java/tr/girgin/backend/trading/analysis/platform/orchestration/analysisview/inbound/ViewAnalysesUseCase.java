@@ -16,7 +16,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.model.AnalysisOwner;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.model.AnalysisView;
 
-/** Adds the caller's rights and the owner's username to analyses. */
 @Service
 public class ViewAnalysesUseCase {
 
@@ -32,7 +31,6 @@ public class ViewAnalysesUseCase {
         return view(List.of(analysis), access).getFirst();
     }
 
-    /** Keeps the order of {@code analyses}; looks the usernames up once for the whole list. */
     public List<AnalysisView> view(List<Analysis> analyses, AnalysisAccess access) {
         Set<UserId> ids = analyses.stream()
                 .map(Analysis::owner)

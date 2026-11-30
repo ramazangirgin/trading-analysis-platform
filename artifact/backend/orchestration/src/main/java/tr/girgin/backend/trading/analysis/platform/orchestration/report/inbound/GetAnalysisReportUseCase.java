@@ -21,11 +21,8 @@ public class GetAnalysisReportUseCase {
         this.getReportPort = getReportPort;
     }
 
-    /**
-     * The data dir report for an analysis' ticker and date. Several runs of the same ticker and
-     * date share these files (upstream overwrites them), so this is the latest one's output.
-     * An analysis the caller may not see is reported as not found.
-     */
+    // Several runs of the same ticker and date share these files (upstream overwrites them), so this
+    // is the latest one's output.
     public Optional<Report> getReport(AnalysisId id, AnalysisAccess access) {
         Analysis analysis = getAnalysisPort.get(id, access);
         return getReportPort.get(

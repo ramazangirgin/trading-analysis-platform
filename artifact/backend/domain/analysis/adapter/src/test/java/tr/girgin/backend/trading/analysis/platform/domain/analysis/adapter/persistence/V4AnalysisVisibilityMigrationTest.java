@@ -17,10 +17,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Vi
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/**
- * V4 adds the visibility in place: the analyses the test-only migration {@code V1_1} (in {@code persistence/seed}
- * of the test resources) stored before it are private after it, with no change time.
- */
 @JpaAdapterTest
 @SpringJUnitConfig(V4AnalysisVisibilityMigrationTest.Config.class)
 class V4AnalysisVisibilityMigrationTest {
