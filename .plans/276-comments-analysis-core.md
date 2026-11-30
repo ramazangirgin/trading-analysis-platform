@@ -72,11 +72,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP5: `domain/analysis/core`: model, outbound, part 5 of 7
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `model/RunOutcome.java`, `model/RunStats.java`, `model/Visibility.java`, `outbound/credentials/CredentialsPort.java`, `outbound/eventstore/EventStorePort.java`, `outbound/persistence/AnalysisRepositoryPort.java`, `outbound/runlog/RunLogPort.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:core:test` and `mise run check` pass.
 
 ### WP6: `domain/analysis/core`: outbound, service, part 6 of 7
