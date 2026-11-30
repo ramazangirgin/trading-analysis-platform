@@ -18,11 +18,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.As
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/**
- * All analysis adapters wired as in the application, against a temporary platform home and a
- * PostgreSQL database that the domain's own Flyway bean migrates. The runner command is a shell script
- * each test writes itself.
- */
 @JpaAdapterTest
 @SpringJUnitConfig(AdapterTestSupport.Config.class)
 public abstract class AdapterTestSupport {

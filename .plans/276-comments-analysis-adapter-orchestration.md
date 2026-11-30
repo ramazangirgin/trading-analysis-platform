@@ -64,11 +64,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP4: `domain/analysis/adapter`: runner, root package, eventline, persistence (main, tests), part 4 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `runner/support/DockerClients.java`, `runner/support/EventsFileTail.java`, `runner/support/RunnerKind.java`, `AdapterTestSupport.java` (test), `eventline/mapper/RunnerOutputLineToRunEventMapperTest.java` (test), `persistence/AnalysisPersistenceConventionsTest.java` (test), `persistence/JpaAnalysisRepositoryAdapterTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:adapter:test` and `mise run check` pass.
 
 ### WP5: `domain/analysis/adapter`: persistence, runner (tests), part 5 of 5

@@ -11,10 +11,6 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Reads the lines appended to a file since the last call, like {@code tail -f}. A line still being
- * written (no newline yet) is held back until it is complete.
- */
 public final class EventsFileTail {
 
     private static final int CHUNK_BYTES = 64 * 1024;
@@ -43,6 +39,7 @@ public final class EventsFileTail {
                         lines.add(partial.toString(StandardCharsets.UTF_8));
                         partial.reset();
                     } else {
+                        // A line without its newline yet is still being written: held back.
                         partial.write(b);
                     }
                 }
