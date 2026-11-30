@@ -17,7 +17,7 @@ import tr.girgin.backend.trading.analysis.platform.orchestration.preview.config.
 import tr.girgin.backend.trading.analysis.platform.orchestration.preview.model.AnalysisPreview;
 import tr.girgin.backend.trading.analysis.platform.orchestration.preview.model.AnalysisPreviewSummary;
 
-/** The one place that decides which parts of a report a visitor gets: everything else is cut here. */
+// The one place that decides which parts of a report a visitor gets: everything else is cut here.
 @Component
 class PreviewCutter {
 

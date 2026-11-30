@@ -91,11 +91,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP7: `orchestration`: health, ownership, preview, part 2 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `health/model/SystemHealth.java`, `ownership/inbound/AssignAnalysisOwnersUseCase.java`, `ownership/inbound/AssignPresetOwnersUseCase.java`, `preview/inbound/GetAnalysisPreviewUseCase.java`, `preview/inbound/PreviewCutter.java`, `preview/model/AnalysisPreview.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:orchestration:test` and `mise run check` pass.
 
 ### WP8: `orchestration`: preview, report (main, tests), part 3 of 3
