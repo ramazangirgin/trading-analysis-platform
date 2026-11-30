@@ -46,11 +46,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP2: `domain/analysis/adapter`: eventstore, persistence, part 2 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `eventstore/JsonlEventStoreAdapter.java`, `persistence/AnalysisPersistenceConfiguration.java`, `persistence/JpaAnalysisRepositoryAdapter.java`, `persistence/entity/AnalysisEntity.java`, `persistence/entity/AnalysisIdEmbeddable.java`, `persistence/entity/AnalysisSpecEmbeddable.java`, `persistence/entity/OwnerIdAttributeConverter.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:adapter:test` and `mise run check` pass.
 
 ### WP3: `domain/analysis/adapter`: persistence, runlog, runner, part 3 of 5
