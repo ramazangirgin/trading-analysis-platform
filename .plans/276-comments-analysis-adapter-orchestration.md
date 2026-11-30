@@ -55,11 +55,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP3: `domain/analysis/adapter`: persistence, runlog, runner, part 3 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `persistence/entity/RunStatsEmbeddable.java`, `persistence/mapper/AnalysisIdEmbeddableToAnalysisIdMapper.java`, `persistence/mapper/AnalysisIdToAnalysisIdEmbeddableMapper.java`, `runlog/RunLogFileAdapter.java`, `runner/DockerRunnerAdapter.java`, `runner/ProcessRunnerAdapter.java`, `runner/spec/RunnerSpec.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:adapter:test` and `mise run check` pass.
 
 ### WP4: `domain/analysis/adapter`: runner, root package, eventline, persistence (main, tests), part 4 of 5
