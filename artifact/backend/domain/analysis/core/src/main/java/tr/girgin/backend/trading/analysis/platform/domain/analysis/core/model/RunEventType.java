@@ -1,5 +1,6 @@
 package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model;
 
+// The protocol's event types: docs/event-protocol.md, section 4.
 public enum RunEventType {
     RUN_STARTED,
     AGENT_STATUS,

@@ -7,7 +7,7 @@ public record RunEvent(
         long seq,
         Instant timestamp,
         RunEventType type,
-        // rating, outcome, error and stats are typed for the events the platform acts on, null elsewhere.
+        // rating on DECISION, outcome and error on RUN_FINISHED, stats on STATS; null elsewhere.
         Rating rating,
         RunOutcome outcome,
         RunStats stats,

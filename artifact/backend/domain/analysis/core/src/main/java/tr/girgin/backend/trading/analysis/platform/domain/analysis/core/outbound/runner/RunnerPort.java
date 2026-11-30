@@ -13,5 +13,6 @@ public interface RunnerPort {
     void stop(RunHandle handle);
 
     // Follows a run that an earlier platform process started; returns false when the run is gone.
+    // Events after afterSeq, then onExit, as for start; stop works on the handle again.
     boolean reattach(AnalysisId id, RunHandle handle, long afterSeq, RunEventSink sink);
 }
