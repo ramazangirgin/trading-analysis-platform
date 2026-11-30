@@ -57,11 +57,8 @@ class AnalysisTransitionService {
                 null);
     }
 
-    /**
-     * An EXTERNAL record for what the data dir holds. Times are cut to milliseconds, as stored, so that importing
-     * the same files again yields an equal record. {@code version} is {@code null} for a new import, and the
-     * stored record's version for a refresh.
-     */
+    // Times are cut to milliseconds, as stored, so that importing the same files again yields an equal record.
+    // version is null for a new import, and the stored record's version for a refresh.
     Analysis imported(AnalysisId id, Long version, OwnerId owner, ExternalAnalysis external, String externalRef) {
         ExternalRun run = external.run();
         AnalysisSpec spec = analysisSpecService.normalized(
@@ -195,7 +192,7 @@ class AnalysisTransitionService {
         return withVisibilityAt(analysis, visibility, now);
     }
 
-    /** The record with the visibility, and its time, of {@code other}: a refresh from files never changes them. */
+    // A refresh from files never changes the visibility or its time.
     Analysis withVisibilityOf(Analysis analysis, Analysis other) {
         return withVisibilityAt(analysis, other.visibility(), other.visibilityChangedAt());
     }

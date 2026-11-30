@@ -17,11 +17,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ex
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.persistence.AnalysisRepositoryPort;
 
-/**
- * Keeps one EXTERNAL record per data dir source (see {@code ref}) in step with the
- * files. A ticker and date the platform ran itself is left alone: its report files are that run's
- * output, not a new run.
- */
+// A ticker and date the platform ran itself is left alone: its report files are that run's output, not a new run.
 @Service
 class ExternalAnalysisService implements RegisterExternalAnalysisPort {
 
