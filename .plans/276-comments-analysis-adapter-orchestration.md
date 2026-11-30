@@ -82,11 +82,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP6: `orchestration`: analysisdefaults, analysisstart, analysisview, health, part 1 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `analysisdefaults/inbound/ManageAnalysisDefaultsUseCase.java`, `analysisstart/inbound/StartAnalysisWithDefaultsUseCase.java`, `analysisview/inbound/ViewAnalysesUseCase.java`, `analysisview/model/AnalysisOwner.java`, `analysisview/model/AnalysisView.java`, `health/inbound/SystemHealthUseCase.java`, `health/model/HealthCheck.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:orchestration:test` and `mise run check` pass.
 
 ### WP7: `orchestration`: health, ownership, preview, part 2 of 3

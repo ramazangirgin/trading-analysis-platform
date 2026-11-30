@@ -18,7 +18,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.An
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.inbound.ManageAnalysisDefaultsUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.model.RequestedAnalysis;
 
-/** Starts an analysis whose provider, models and rounds the server decides. */
 @Service
 public class StartAnalysisWithDefaultsUseCase {
 
@@ -35,16 +34,6 @@ public class StartAnalysisWithDefaultsUseCase {
         this.startAnalysisPort = startAnalysisPort;
     }
 
-    /**
-     * Fills the provider, models and rounds that were not sent from the platform's analysis defaults and starts the
-     * run.
-     *
-     * @throws AnalysisException {@code OVERRIDE_FORBIDDEN} (param {@code field}) when a sent value differs from the
-     *     platform's and {@code mayOverrideModels} is false; {@code INVALID_SPEC} (param {@code field}) when an
-     *     override is not in the catalog, or the analysis domain refuses the spec
-     * @throws tr.girgin.backend.trading.analysis.platform.domain.catalog.core.exception.CatalogUnavailableException
-     *     when the catalog has to be read and cannot be
-     */
     public Analysis start(RequestedAnalysis requested, OwnerId owner, boolean mayOverrideModels) {
         AnalysisDefaults platform = manageAnalysisDefaultsUseCase.get();
         Optional<String> provider = override(requested.llmProvider(), platform.llmProvider());
