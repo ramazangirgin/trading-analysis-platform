@@ -10,6 +10,8 @@ answer questions.
   `mise run runner-test`). Fix formatting with `mise run format`. Comments follow
   `docs/coding-convention/repository-code-comments.md`: add one only when it is really needed (why,
   or what the code cannot show), never one that repeats the code or one copied from the code around.
+  A "Comment restates the code" finding is fixed by deleting the comment, keeping only a reason it
+  holds that the code cannot show; do not decline it because the code around has the same kind.
 - A finding about a missing or outdated screenshot: write or change
   `e2e/screenshots/<name>.shot.ts` (see `e2e/screenshots/support.ts` and `e2e/tests/support.ts`),
   run `mise run screenshots <name>`. Never open a PNG: check the report line the task prints
