@@ -54,11 +54,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP3: `domain/analysis/core`: inbound, model, part 3 of 7
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `inbound/ValidateExternalAnalysesPort.java`, `model/Analysis.java`, `model/AnalysisFilter.java`, `model/AnalysisRights.java`, `model/AnalysisScope.java`, `model/AnalysisSource.java`, `model/AnalysisSpec.java`, `model/Analyst.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:core:test` and `mise run check` pass.
 
 ### WP4: `domain/analysis/core`: model, part 4 of 7
