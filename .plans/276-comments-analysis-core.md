@@ -81,11 +81,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP6: `domain/analysis/core`: outbound, service, part 6 of 7
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `outbound/runner/RunEventSink.java`, `outbound/runner/RunnerPort.java`, `service/AnalysisAccessService.java`, `service/AnalysisEventService.java`, `service/AnalysisIdService.java`, `service/AnalysisLogService.java`, `service/AnalysisService.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:core:test` and `mise run check` pass.
 
 ### WP7: `domain/analysis/core`: service (main, tests), part 7 of 7
