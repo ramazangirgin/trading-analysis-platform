@@ -46,13 +46,13 @@ session; the agents headless, with the developer's login). Grey: GitHub, CI and 
 
 | # | Step | Who | Output |
 |---|---|---|---|
-| 1 | Plan: read the issue and the documents of every part it touches; one plan per reviewable pull request | Claude Code skill `plan-from-issue` | `.plans/<issue>-<slug>.md` |
+| 1 | Plan: read the issue and the documents of every part it touches; one plan per reviewable pull request | Claude Code skill `plan-from-issue` | `.plans/<issue>-<slug>.md` (asks for no comments, [see](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) |
 | 2 | One branch per plan, holding only that plan file, and a **draft** pull request for it | `scripts/agent/plan-branch.sh` (the skill runs it) | `plan/<issue>-<slug>` pushed, draft PR labelled `plan`, linked on the issue |
 | 3 | Plan review: comment on the pull request (inline on the plan's lines, or a comment) or in the session; the session reads both (`plan-comments.sh`), changes the plan on its branch and answers each comment; or approve it | Developer, the skill | Plan commits, replies |
 | 4 | Start the agents (the approval) | Developer: `mise run agent:run plan/<issue>-<slug>` | — |
-| 5 | Implement one work package per agent run, with tests, and push after each; `mise run check`, version bump; the plan's pull request becomes the implementation's (label `plan` → `agent`); fix a red CI | Developer agent: `implement.sh`, `fix-ci.sh` | Draft PR labelled `agent`, **CI passed** green |
-| 6 | When the branch is behind `main`, or conflicts with it while CI is awaited, update it first (merge `main` in); then review against the plan and the conventions: one inline comment per finding, with priority and possible solutions | `update-main.sh` (run by `next.sh`); review agent: `review.sh` | Merge commit, PR review + summary comment |
-| 7 | One commit per finding (`Address R1-3: …`), or a reply declining it; reply on each thread; push | Developer agent: `fix.sh` | Commits, thread replies |
+| 5 | Implement one work package per agent run, with tests, and push after each; `mise run check`, version bump; the plan's pull request becomes the implementation's (label `plan` → `agent`); fix a red CI; check its own comments before the last commit ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | Developer agent: `implement.sh`, `fix-ci.sh` | Draft PR labelled `agent`, **CI passed** green |
+| 6 | When the branch is behind `main`, or conflicts with it while CI is awaited, update it first (merge `main` in); then review against the plan and the conventions: one inline comment per finding, with priority and possible solutions; comments that restate the code are findings ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | `update-main.sh` (run by `next.sh`); review agent: `review.sh` | Merge commit, PR review + summary comment |
+| 7 | One commit per finding (`Address R1-3: …`), or a reply declining it; a restating comment is deleted ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)); reply on each thread; push | Developer agent: `fix.sh` | Commits, thread replies |
 | 8 | Second review → fix round (6–7 again) | Agents | — |
 | 9 | Update with `main` when behind (or conflicting during the CI wait), then finalise: what the plan asked for, what was done, findings fixed / declined / open, usage; the PR leaves draft (ready for review), `agent` label removed | `update-main.sh` (run by `next.sh`), `finalise.sh` | PR ready for review |
 | 10 | Review, merge (the branch is usually up to date with `main` already, see 6 and 9); the release follows and is deployed | Developer | Change on `main`, released |
@@ -140,7 +140,9 @@ of the diff (a finding outside the diff goes into the review's body):
 - the other places with the same problem ("Same finding also at"), instead of a comment each.
 
 The review checks the diff against the plan (missing items, out-of-plan changes), correctness,
-the conventions of the parts it touches, tests and docs. The summary comment counts the findings
+the conventions of the parts it touches, tests and docs. A comment that restates the code is a
+`MINOR` finding "Comment restates the code"
+([how the agents apply it](coding-convention/repository-code-comments.md#how-the-agents-apply-it)). The summary comment counts the findings
 per priority and says whether another round is needed.
 
 **A round with no findings approves the reviewed commit**: the review says "✅ Approved by the review
