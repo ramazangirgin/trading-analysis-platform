@@ -30,7 +30,6 @@ public class ManageAnalysisDefaultsUseCase {
         this.getCatalogPort = getCatalogPort;
     }
 
-    // Nothing stored: the catalog's defaults, one round each, null version.
     public AnalysisDefaults get() {
         return analysisDefaultsRepositoryPort.find().orElseGet(this::fromCatalog);
     }
