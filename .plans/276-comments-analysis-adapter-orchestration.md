@@ -37,11 +37,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: `domain/analysis/adapter`: credentials, eventline, part 1 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `credentials/EnvFileCredentialsAdapter.java`, `eventline/RunnerOutputLineParser.java`, `eventline/json/RunnerOutputLine.java`, `eventline/mapper/RunnerOutputLineToRunEventMapper.java`, `eventline/mapper/RunnerOutputLineToRunStatsMapper.java`, `eventline/mapper/StringToRatingMapper.java`, `eventline/mapper/StringToRunEventTypeMapper.java`, `eventline/mapper/StringToRunOutcomeMapper.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:analysis:adapter:test` and `mise run check` pass.
 
 ### WP2: `domain/analysis/adapter`: eventstore, persistence, part 2 of 5
