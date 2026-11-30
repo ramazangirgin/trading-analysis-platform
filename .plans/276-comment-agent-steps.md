@@ -96,11 +96,11 @@ the build rules of plan 1 cannot judge.
 
 ### WP2: Developer, review and fix prompts
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `scripts/agent/prompts/implement.md`, `scripts/agent/prompts/review.md`, `scripts/agent/prompts/fix.md`
 - **Steps**:
-  - [ ] Change the three prompts as the Design says
+  - [x] Change the three prompts as the Design says
 - **Tests**: `mise run agent:test` (the scripts render the prompts; no test asserts their text).
 
 ## Tests
