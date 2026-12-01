@@ -9,7 +9,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Ro
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.RoleRepositoryPort;
 
-/** A role store like the real one: versions count up, names match ignoring case, and failures can be injected. */
 final class InMemoryRoleRepository implements RoleRepositoryPort {
 
     private final Map<RoleId, Role> roles = new HashMap<>();
@@ -18,7 +17,7 @@ final class InMemoryRoleRepository implements RoleRepositoryPort {
     private RuntimeException saveFailure;
     private RuntimeException deleteFailure;
 
-    /** Puts a role into the store without counting it as a save. */
+    // Not counted as a save.
     Role add(Role role) {
         roles.put(role.id(), role);
         return role;

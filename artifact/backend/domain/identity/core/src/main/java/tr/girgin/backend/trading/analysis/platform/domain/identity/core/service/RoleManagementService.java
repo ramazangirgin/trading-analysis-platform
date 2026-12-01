@@ -23,15 +23,12 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Ro
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.RoleRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 
-/**
- * Creates and changes roles for admins. Role names are ASCII only, like usernames, because which names are equal
- * ignoring case must not depend on the database's locale.
- */
 @Service
 class RoleManagementService implements ManageRolesPort {
 
     private static final Logger log = LoggerFactory.getLogger(RoleManagementService.class);
 
+    // ASCII only: which names are equal ignoring case must not depend on the database's locale.
     private static final Pattern VALID_NAME = Pattern.compile("[A-Za-z0-9 _-]{2,40}");
     private static final int MAX_DESCRIPTION_LENGTH = 200;
 
