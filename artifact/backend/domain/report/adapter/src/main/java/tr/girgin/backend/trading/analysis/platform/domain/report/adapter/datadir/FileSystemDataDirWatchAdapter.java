@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.datadir.DataDirWatchPort;
 
-// Not the price cache or the memory log: they change all the time and are not imported.
+// The price cache and the memory log are not watched: they change all the time and are not imported.
 // On macOS the JDK's watch service polls, so a change is noticed after a few seconds.
 @Component
 class FileSystemDataDirWatchAdapter implements DataDirWatchPort {
