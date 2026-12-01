@@ -84,11 +84,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP6: `domain/identity/adapter`: persistence, part 2 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `persistence/entity/RoleIdAttributeConverter.java`, `persistence/entity/RoleIdEmbeddable.java`, `persistence/entity/UserEntity.java`, `persistence/entity/UserIdEmbeddable.java`, `persistence/entity/UsernameAttributeConverter.java`, `persistence/mapper/InstantToOptionalInstantMapper.java`, `persistence/mapper/RoleIdEmbeddableToRoleIdMapper.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:identity:adapter:test` and `mise run check` pass.
 
 ### WP7: `domain/identity/adapter`: persistence (main, tests), part 3 of 3

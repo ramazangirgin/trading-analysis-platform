@@ -21,10 +21,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Pa
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
 
-/**
- * One row of the {@code USERS} table and its role assignments in {@code USER_ROLES}. The roles are
- * held by ID, as the domain's {@code User} does: loading a user never loads roles.
- */
 @Entity
 @Table(name = "USERS", schema = IdentityPersistenceConfiguration.SCHEMA)
 @EntityListeners(AuditingEntityListener.class)
