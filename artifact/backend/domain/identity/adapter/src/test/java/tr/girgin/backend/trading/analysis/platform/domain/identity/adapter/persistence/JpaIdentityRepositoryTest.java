@@ -35,7 +35,6 @@ import tr.girgin.backend.trading.analysis.platform.library.mapper.OptionalInstan
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.MutableTestClock;
 
-/** The repositories against a PostgreSQL database migrated by this domain's own Flyway bean. */
 @JpaAdapterTest
 @SpringJUnitConfig(JpaIdentityRepositoryTest.Config.class)
 class JpaIdentityRepositoryTest {

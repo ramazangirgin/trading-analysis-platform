@@ -482,7 +482,7 @@ class AuthenticationServiceTest {
         private final List<User> users = new ArrayList<>();
         private final List<User> saved = new ArrayList<>();
         private int failSaves;
-        /** What another transaction does to the stored user before the next conflicting save. */
+        // What another transaction does to the stored user before the next conflicting save.
         private UnaryOperator<User> concurrentChange = UnaryOperator.identity();
 
         @Override

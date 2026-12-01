@@ -19,14 +19,10 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exceptio
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordPolicyViolation;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
 
-/**
- * The password policy, in the spirit of NIST SP 800-63B: a minimum length (configurable, 12 by default), a
- * fixed maximum of 128 characters, a bundled list of the 10,000 most common passwords, and not the
- * username. There are no composition rules. Lengths count Unicode code points; spaces count.
- */
 @Service
 class PasswordPolicyService {
 
+    // In the spirit of NIST SP 800-63B: no composition rules. Lengths count Unicode code points; spaces count.
     static final int MAX_LENGTH = 128;
     static final int LOWEST_MIN_LENGTH = 8;
     static final int HIGHEST_MIN_LENGTH = 64;
@@ -51,12 +47,6 @@ class PasswordPolicyService {
         return minLength;
     }
 
-    /**
-     * Checks the password against every rule.
-     *
-     * @throws IdentityException {@code WEAK_PASSWORD} naming every broken rule; its message never contains
-     *     the password
-     */
     void check(CharSequence password, Username username) {
         Set<PasswordPolicyViolation> broken = EnumSet.noneOf(PasswordPolicyViolation.class);
         int length = password.toString().codePointCount(0, password.length());

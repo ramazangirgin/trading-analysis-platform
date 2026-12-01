@@ -5,7 +5,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.persi
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-/** The entity key of a user ID, mapped by its {@code value}. */
 @Mapper(config = SharedMapperConfig.class)
 public interface UserIdToUserIdEmbeddableMapper {
 
