@@ -23,11 +23,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ow
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Rating;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Visibility;
 
-/**
- * One row of the {@code ANALYSES} table. {@link Persistable} with a transient flag: an entity the
- * mapper built is new, one the database returned is not, so an insert is a plain {@code persist}
- * (it fails on an existing ID, without the {@code SELECT} a {@code merge} would add).
- */
 @Entity
 @Table(name = "ANALYSES", schema = AnalysisPersistenceConfiguration.SCHEMA)
 public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
@@ -92,17 +87,17 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
     @Column(name = "VISIBILITY_CHANGED_AT")
     private Instant visibilityChangedAt;
 
-    // Optimistic lock: Hibernate sets it on insert, adds 1 on every update and fails a stale write.
     @Version
     @Column(name = "VERSION", nullable = false)
     private Long version;
 
+    // An entity the mapper built is new, one the database returned is not, so an insert is a plain persist
+    // (it fails on an existing ID, without the SELECT a merge would add).
     @Transient
     private boolean newEntity = true;
 
     public AnalysisEntity() {}
 
-    /** Copies the state that changes after insert; the spec, creation time, source, external ref, owner stay. */
     public void applyState(AnalysisEntity other) {
         this.status = other.status;
         this.rating = other.rating;
@@ -117,7 +112,6 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
         this.visibilityChangedAt = other.visibilityChangedAt;
     }
 
-    /** Copies everything an import follows from the data dir: all but ID, source, runner ref, owner, visibility. */
     public void replaceImported(AnalysisEntity other) {
         this.spec = other.spec;
         this.status = other.status;

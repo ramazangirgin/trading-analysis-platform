@@ -31,15 +31,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.RoleRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 
-/**
- * Creates and changes accounts for admins.
- *
- * <p>Two admins who disable each other at the same moment would each see the other as "another enabled ADMIN",
- * and the platform would be left with none. So every update that touches the enabled flag or the roles runs its
- * check and its write under one lock. That is enough because the platform runs as one instance: the sessions and
- * the login-attempt counts live in memory as well.
- *
- */
 @Service
 class UserManagementService implements ManageUsersPort {
 
@@ -54,6 +45,9 @@ class UserManagementService implements ManageUsersPort {
     private final UserChangeService userChangeService;
     private final UsernameService usernameService;
     private final LoginLockoutService loginLockoutService;
+    // Two admins who disable each other at the same moment would each see the other as "another enabled ADMIN",
+    // and the platform would be left with none. So every update that touches the enabled flag or the roles runs
+    // its check and its write under this lock. One lock is enough because the platform runs as one instance.
     private final ReentrantLock adminGuard = new ReentrantLock();
 
     @Autowired

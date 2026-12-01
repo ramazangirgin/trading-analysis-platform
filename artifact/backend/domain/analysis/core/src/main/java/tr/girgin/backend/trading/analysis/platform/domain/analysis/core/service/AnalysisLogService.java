@@ -13,7 +13,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runlog.RunLogPort;
 
-/** Serves run logs with anything that looks like an API key masked. */
 @Service
 class AnalysisLogService implements ReadAnalysisLogsPort {
 

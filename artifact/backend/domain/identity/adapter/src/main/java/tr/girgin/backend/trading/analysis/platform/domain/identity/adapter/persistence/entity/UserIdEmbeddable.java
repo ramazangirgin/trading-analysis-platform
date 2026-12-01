@@ -5,7 +5,6 @@ import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 import java.util.Objects;
 
-/** The primary key of {@link UserEntity}: the {@code UserId} value on column {@code ID}. */
 @Embeddable
 public class UserIdEmbeddable implements Serializable {
 

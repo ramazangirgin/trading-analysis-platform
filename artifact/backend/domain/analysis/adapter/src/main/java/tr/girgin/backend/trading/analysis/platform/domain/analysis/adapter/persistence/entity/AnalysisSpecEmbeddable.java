@@ -12,7 +12,6 @@ import org.hibernate.type.SqlTypes;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analyst;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AssetType;
 
-/** The columns of {@link AnalysisEntity} that make up the analysis' spec: what to analyze and with which models. */
 @Embeddable
 public class AnalysisSpecEmbeddable {
 

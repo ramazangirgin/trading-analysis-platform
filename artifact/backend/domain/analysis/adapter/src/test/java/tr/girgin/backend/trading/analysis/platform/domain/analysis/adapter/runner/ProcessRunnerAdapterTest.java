@@ -210,11 +210,7 @@ class ProcessRunnerAdapterTest extends AdapterTestSupport {
                 .isFalse();
     }
 
-    /**
-     * A runner process this platform instance did not start: its stdout is not read by anyone.
-     *
-     * @throws IOException when the script cannot be written or the process cannot start
-     */
+    // A runner process this platform instance did not start: its stdout is not read by anyone.
     private static Process orphan(Path events, String body) throws IOException {
         Path script = Files.writeString(events.resolveSibling("orphan.sh"), "#!/bin/sh\n" + body);
         ProcessBuilder builder = new ProcessBuilder("/bin/sh", script.toString())

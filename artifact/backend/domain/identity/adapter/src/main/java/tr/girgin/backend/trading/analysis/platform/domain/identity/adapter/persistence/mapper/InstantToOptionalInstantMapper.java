@@ -5,7 +5,6 @@ import java.util.Optional;
 import org.mapstruct.Mapper;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-/** A nullable column as an {@link Optional}. */
 @Mapper(config = SharedMapperConfig.class)
 public interface InstantToOptionalInstantMapper {
 

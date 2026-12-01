@@ -38,7 +38,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunnerPort;
 
-/** In-memory stand-ins for the analysis domain's outbound ports. */
 final class Fakes {
 
     static final OwnerId OWNER = new OwnerId("user-a");

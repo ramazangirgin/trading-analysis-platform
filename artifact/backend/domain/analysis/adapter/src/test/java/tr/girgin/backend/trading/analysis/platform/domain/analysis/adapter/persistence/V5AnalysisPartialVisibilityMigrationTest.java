@@ -23,7 +23,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Vi
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/** V5 appends a value to the visibility type: rows written at V4 read back the same, and the new value stores. */
 @JpaAdapterTest
 @SpringJUnitConfig(V5AnalysisPartialVisibilityMigrationTest.Config.class)
 class V5AnalysisPartialVisibilityMigrationTest {

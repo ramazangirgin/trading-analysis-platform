@@ -12,12 +12,11 @@ in your final message.
   documented architecture and conventions; do not invent new layers, tools or patterns. Read the
   existing code you build on and match its style and naming, but not its comments: existing comments
   are no model to copy. Earlier packages are already committed: build on them.
-- Comments follow `docs/coding-convention/repository-code-comments.md`. Add a comment only when it
-  is really needed: it says why, or what the code cannot show (a race, a
-  rule that is not obvious, a workaround). Never one that repeats a name, a signature, a type or
-  what the README and the API description already say. Javadoc only where Checkstyle requires it
-  (public types in `core/inbound` and `core/outbound`): one summary sentence, then only what a
-  caller must know (the errors thrown, an ordering, what null or empty means).
+- Comments follow `docs/coding-convention/repository-code-comments.md`, which has the rule and the
+  test: would a reader lose something if the comment were deleted? Add a comment only when yes.
+  Before your last commit, read the comments your package adds or changes (`git diff {{BASE}}...HEAD`
+  and the uncommitted changes) and delete each that fails the test, also one you copied from the code
+  around.
 - BFF endpoints follow `docs/coding-convention/backend-java-rest-api.md`: an endpoint that only
   answers `200` returns its DTO (`UserDto getUser(...)`), not `ResponseEntity` (`TAP-D6`); a
   delegate never catches a domain exception to map it: it lets it through, and

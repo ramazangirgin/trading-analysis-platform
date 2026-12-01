@@ -17,11 +17,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ow
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/**
- * V3 adds the nullable owner column in place: the analyses the test-only migration {@code V1_1} (in
- * {@code persistence/seed} of the test resources) stored before it are read back without an owner, and
- * can be given one.
- */
 @JpaAdapterTest
 @SpringJUnitConfig(V3AnalysisOwnerMigrationTest.Config.class)
 class V3AnalysisOwnerMigrationTest {

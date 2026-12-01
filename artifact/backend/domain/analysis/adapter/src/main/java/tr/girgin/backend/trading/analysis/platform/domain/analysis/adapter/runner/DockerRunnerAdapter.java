@@ -53,26 +53,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunnerPort;
 
-/**
- * Runs each analysis in its own ta-runner container. The handle
- * is the container id.
- *
- * <ul>
- *   <li>The spec goes in as {@code TA_RUNNER_SPEC}; no platform directory is mounted. The only
- *       mount is the TradingAgents data dir (a volume or a host path), where upstream writes its
- *       reports and caches.</li>
- *   <li>Events come back on the container's stdout. Each one is written to the run's
- *       {@code events.jsonl} before the sink sees it, as ta-runner does itself in the process
- *       runner; stderr goes to {@code run.log}.</li>
- *   <li>The log stream is reopened when it breaks (a long LLM call can be silent for minutes),
- *       from the last timestamp seen; events are told apart by {@code seq}.</li>
- *   <li>A container is removed only after its exit was handed to the sink, so one that ended
- *       while the platform was down still has its logs when {@link #reattach} reads them.</li>
- *   <li>Locked down: read-only root filesystem with a tmpfs {@code /tmp}, no capabilities,
- *       no-new-privileges, memory and CPU limits, the image's non-root user, and only the
- *       configured image is ever started.</li>
- * </ul>
- */
 @Component
 @Conditional(RunnerKind.Docker.class)
 class DockerRunnerAdapter implements RunnerPort, DisposableBean {
@@ -279,7 +259,6 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
         }
     }
 
-    /** Streams a container's output into the run's files and the sink until it exits, then removes it. */
     private void follow(AnalysisId id, String containerId, long afterSeq, boolean reattached, RunEventSink sink) {
         followed.add(containerId);
         Path runDir = runsDir.resolve(id.value());
@@ -293,12 +272,16 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
             int exitCode = pumpUntilExit(id, containerId, pump);
             followed.remove(containerId);
             sink.onExit(exitCode);
+            // Removed only after the sink has the exit: a container that ended while the platform
+            // was down keeps its logs for reattach().
             remove(containerId);
         });
     }
 
     @SuppressWarnings("checkstyle:IllegalCatch") // keep following the container through any failure
     private int pumpUntilExit(AnalysisId id, String containerId, OutputPump pump) {
+        // The log stream breaks when a long LLM call is silent for minutes; it is reopened from the
+        // last timestamp seen, and events are told apart by seq.
         while (true) {
             try {
                 LogCallback callback = new LogCallback(pump);
@@ -356,7 +339,6 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
         }
     }
 
-    /** Exited runner containers no thread follows any more, left behind by a crash. */
     private void cleanUpLeftovers() {
         try {
             List<Container> exited = docker.listContainersCmd()
@@ -416,17 +398,13 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
         }
     }
 
-    /**
-     * Turns log frames into lines ({@code <RFC 3339 timestamp> <text>}): stdout lines are protocol
-     * events, stderr lines the run log. Frames need not end at a line break, so each stream keeps
-     * its unfinished line.
-     */
     private final class OutputPump {
 
         private final AnalysisId id;
         private final Path eventsFile;
         private final Path runLog;
         private final RunEventSink sink;
+        // Frames need not end at a line break, so each stream keeps its unfinished line.
         private final Map<StreamType, StringBuilder> partial = new EnumMap<>(StreamType.class);
         // Stderr written before this (already in run.log from before a restart) is not repeated.
         private final Instant stderrAfter;
@@ -442,7 +420,7 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
             this.stderrAfter = stderrAfter;
         }
 
-        /** Where a reopened stream starts: the earliest of each stream's last line, so neither misses one. */
+        // The earliest of each stream's last line, so neither misses one.
         Optional<Instant> resumeFrom() {
             return lastTimestamps.values().stream().min(Instant::compareTo);
         }
@@ -458,7 +436,6 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
             }
         }
 
-        /** A stream that ended without a final line break still has its last line. */
         void flush() {
             partial.forEach((stream, buffer) -> {
                 if (!buffer.isEmpty()) {
@@ -493,7 +470,7 @@ class DockerRunnerAdapter implements RunnerPort, DisposableBean {
             }
         }
 
-        /** A reopened stream repeats lines from the second it resumes at; they are skipped. */
+        // A reopened stream repeats lines from the second it resumes at; they are skipped.
         private boolean repeated(StreamType stream, Instant timestamp) {
             Instant last = lastTimestamps.get(stream);
             if (last != null && !timestamp.isAfter(last)) {

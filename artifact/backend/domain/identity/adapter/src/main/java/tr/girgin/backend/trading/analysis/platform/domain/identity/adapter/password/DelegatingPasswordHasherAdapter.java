@@ -6,14 +6,11 @@ import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.password.PasswordHasherPort;
 
-/**
- * Spring Security's delegating encoder: new hashes are {@code {bcrypt}} (strength 10), and the
- * {@code {id}} prefix of a stored hash picks the algorithm that checks it, so the default can change
- * without touching stored hashes.
- */
 @Component
 class DelegatingPasswordHasherAdapter implements PasswordHasherPort {
 
+    // The {id} prefix of a stored hash picks the algorithm that checks it, so the default can change
+    // without touching stored hashes.
     private final PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
     @Override

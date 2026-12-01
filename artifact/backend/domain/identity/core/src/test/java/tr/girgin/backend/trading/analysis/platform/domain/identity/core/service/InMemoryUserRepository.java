@@ -37,7 +37,7 @@ final class InMemoryUserRepository implements UserRepositoryPort {
         failSaves = count;
     }
 
-    /** Puts a user into the store without counting it as a save. */
+    // Not counted as a save.
     User add(User user) {
         users.add(user);
         return user;
