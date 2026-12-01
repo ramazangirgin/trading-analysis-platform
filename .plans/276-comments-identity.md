@@ -39,11 +39,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: `domain/identity/core`: inbound, model, part 1 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `inbound/AuthenticatePort.java`, `inbound/ChangePasswordPort.java`, `inbound/CreateFirstAdminPort.java`, `inbound/ManageRolesPort.java`, `inbound/ManageUsersPort.java`, `inbound/UnlockUserPort.java`, `inbound/UserDirectoryPort.java`, `model/AuthenticatedUser.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:identity:core:test` and `mise run check` pass.
 
 ### WP2: `domain/identity/core`: model, part 2 of 4
