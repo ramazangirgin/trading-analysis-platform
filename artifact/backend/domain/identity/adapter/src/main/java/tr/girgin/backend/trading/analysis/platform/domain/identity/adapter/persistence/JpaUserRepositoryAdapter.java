@@ -117,8 +117,6 @@ class JpaUserRepositoryAdapter implements UserRepositoryPort {
     }
 
     private UserEntity copyOnto(UserEntity existing, UserEntity incoming) {
-        // A managed entity's version cannot be changed, so the versions are compared before the copy; the flush's
-        // UPDATE ... WHERE VERSION = ? covers the time between the load and the flush.
         if (!Objects.equals(existing.getVersion(), incoming.getVersion())) {
             throw new OptimisticLockingFailureException(
                     "User " + existing.getId().getValue() + " was changed by someone else since it was read");
