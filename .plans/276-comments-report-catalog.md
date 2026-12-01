@@ -91,11 +91,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP7: `domain/catalog/core`: model, outbound, service, part 2 of 2
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `model/ModelDefaults.java`, `model/ModelOption.java`, `model/Provider.java`, `outbound/runner/EngineInfoPort.java`, `service/CatalogService.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:catalog:core:test` and `mise run check` pass.
 
 ### WP8: `domain/catalog/adapter`: runner (main, tests)
