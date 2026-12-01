@@ -37,11 +37,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: `domain/report/core`: inbound, model, part 1 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `inbound/CheckReportDecisionPort.java`, `inbound/GetPriceHistoryPort.java`, `inbound/GetReportPort.java`, `inbound/ScanReportsPort.java`, `inbound/ScanRunHistoryPort.java`, `inbound/WatchDataDirPort.java`, `model/PriceBar.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:report:core:test` and `mise run check` pass.
 
 ### WP2: `domain/report/core`: model, part 2 of 4
