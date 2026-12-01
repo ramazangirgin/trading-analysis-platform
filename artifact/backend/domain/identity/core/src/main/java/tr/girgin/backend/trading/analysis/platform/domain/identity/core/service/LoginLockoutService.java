@@ -7,10 +7,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
 
-/**
- * When an account is locked: after a number of wrong passwords in a row (5 by default, 1 to 100), for a
- * duration (15 minutes by default, 1 minute to 24 hours).
- */
 @Service
 class LoginLockoutService {
 
@@ -39,7 +35,6 @@ class LoginLockoutService {
         this.lockoutDuration = lockoutDuration;
     }
 
-    // A lock is in force until its instant is reached.
     boolean isLocked(User user, Instant now) {
         return user.lockedUntil().filter(now::isBefore).isPresent();
     }

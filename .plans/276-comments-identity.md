@@ -57,11 +57,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP3: `domain/identity/core`: model, outbound, service, part 3 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `model/UserAccount.java`, `outbound/password/PasswordHasherPort.java`, `outbound/persistence/RoleRepositoryPort.java`, `outbound/persistence/UserRepositoryPort.java`, `service/AuthenticatedUserService.java`, `service/AuthenticationService.java`, `service/FirstAdminService.java`, `service/LoginLockoutService.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:identity:core:test` and `mise run check` pass.
 
 ### WP4: `domain/identity/core`: service (main, tests), part 4 of 4
