@@ -4,7 +4,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 
-/** A {@link PasswordHash} as the text of its column. Applied with {@code @Convert}, not automatically. */
+// Applied with @Convert, not automatically.
 @Converter
 public class PasswordHashAttributeConverter implements AttributeConverter<PasswordHash, String> {
 

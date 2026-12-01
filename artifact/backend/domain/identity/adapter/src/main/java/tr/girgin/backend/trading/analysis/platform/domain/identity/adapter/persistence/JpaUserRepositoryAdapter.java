@@ -86,27 +86,15 @@ class JpaUserRepositoryAdapter implements UserRepositoryPort {
                 .collect(Collectors.toMap(row -> (RoleId) row[0], row -> (Long) row[1]));
     }
 
-    /**
-     * An upsert that replaces the role assignments in the same transaction. The flush raises a
-     * unique or foreign-key violation inside this call. Spring translates both to a
-     * {@link DataIntegrityViolationException}; the port promises a {@link DuplicateKeyException} for
-     * a taken username, so a unique violation is rethrown as that.
-     *
-     * <p>Not a plain merge: the incoming entity has {@code createdAt == null}, and a merge would copy that onto
-     * the stored row's managed entity, so the returned user would lose its creation time. An existing user is
-     * loaded and the domain fields are copied onto it instead. Its {@code updatedAt} is cleared so the flush
-     * always updates the row and auditing sets the time, also when nothing else changed.
-     *
-     * <p>A managed entity's version cannot be changed, so the incoming version is compared with the loaded one
-     * before the copy: a difference (a {@code null} version included) means the record is stale and fails with an
-     * {@link OptimisticLockingFailureException}, as does a version for a row that is gone. The flush's
-     * {@code UPDATE ... WHERE VERSION = ?} covers the time between the load and the flush.
-     */
     @Override
     @Transactional
     public User save(User user) {
         try {
             UserEntity incoming = userToUserEntityMapper.map(user);
+            // Not a plain merge: the incoming entity has createdAt == null, and a merge would copy that onto the
+            // stored row's managed entity, so the returned user would lose its creation time. An existing user is
+            // loaded and the domain fields are copied onto it instead. Its updatedAt is cleared so the flush
+            // always updates the row and auditing sets the time, also when nothing else changed.
             UserEntity entity = userJpaRepository
                     .findById(incoming.getId())
                     .map(existing -> copyOnto(existing, incoming))
@@ -129,6 +117,8 @@ class JpaUserRepositoryAdapter implements UserRepositoryPort {
     }
 
     private UserEntity copyOnto(UserEntity existing, UserEntity incoming) {
+        // A managed entity's version cannot be changed, so the versions are compared before the copy; the flush's
+        // UPDATE ... WHERE VERSION = ? covers the time between the load and the flush.
         if (!Objects.equals(existing.getVersion(), incoming.getVersion())) {
             throw new OptimisticLockingFailureException(
                     "User " + existing.getId().getValue() + " was changed by someone else since it was read");

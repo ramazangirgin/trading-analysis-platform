@@ -75,11 +75,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP5: `domain/identity/adapter`: password, persistence, part 1 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `password/DelegatingPasswordHasherAdapter.java`, `persistence/IdentityPersistenceConfiguration.java`, `persistence/JpaRoleRepositoryAdapter.java`, `persistence/JpaUserRepositoryAdapter.java`, `persistence/RoleJpaRepository.java`, `persistence/UserJpaRepository.java`, `persistence/entity/PasswordHashAttributeConverter.java`, `persistence/entity/RoleEntity.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:identity:adapter:test` and `mise run check` pass.
 
 ### WP6: `domain/identity/adapter`: persistence, part 2 of 3
