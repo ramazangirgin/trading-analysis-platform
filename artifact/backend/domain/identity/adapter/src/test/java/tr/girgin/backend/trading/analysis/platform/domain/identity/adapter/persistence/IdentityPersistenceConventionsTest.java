@@ -2,7 +2,6 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.pers
 
 import tr.girgin.backend.trading.analysis.platform.library.persistence.DomainPersistenceConventionsTest;
 
-/** The identity domain's schema rules: entities, migrations, history table and names. */
 class IdentityPersistenceConventionsTest extends DomainPersistenceConventionsTest {
 
     IdentityPersistenceConventionsTest() {

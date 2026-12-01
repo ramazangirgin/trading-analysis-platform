@@ -93,11 +93,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP7: `domain/identity/adapter`: persistence (main, tests), part 3 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `persistence/mapper/RoleIdToRoleIdEmbeddableMapper.java`, `persistence/mapper/UserIdEmbeddableToUserIdMapper.java`, `persistence/mapper/UserIdToUserIdEmbeddableMapper.java`, `persistence/mapper/UserToUserEntityMapper.java`, `persistence/IdentityPersistenceConventionsTest.java` (test), `persistence/JpaIdentityRepositoryTest.java` (test), `persistence/V2IdentityVersionMigrationTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:identity:adapter:test` and `mise run check` pass.
 
 ### WP8: Remove the temporary filter

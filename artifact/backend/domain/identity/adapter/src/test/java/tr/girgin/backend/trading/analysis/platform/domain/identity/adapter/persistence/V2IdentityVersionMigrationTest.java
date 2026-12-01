@@ -26,11 +26,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.library.mapper.OptionalInstantToInstantMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/**
- * V2 adds the optimistic-lock columns in place: the role, user and role assignment the test-only migration
- * {@code V1_1} (in {@code persistence/seed} of the test resources) stored before it are read back unchanged, at
- * version 0.
- */
 @JpaAdapterTest
 @SpringJUnitConfig(V2IdentityVersionMigrationTest.Config.class)
 class V2IdentityVersionMigrationTest {
