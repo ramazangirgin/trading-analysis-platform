@@ -14,10 +14,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.adapter.runner
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.exception.CatalogUnavailableException;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Catalog;
 
-/**
- * Against a real Docker Engine API and the real ta-runner image ({@code docker build -t
- * ta-runner:latest artifact/ta-runner}). Skipped when there is no engine or no image.
- */
+// The image comes from: docker build -t ta-runner:latest artifact/ta-runner
 class DockerEngineInfoAdapterTest {
 
     private static final String HOST = System.getenv().getOrDefault("DOCKER_HOST", "unix:///var/run/docker.sock");
