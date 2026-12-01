@@ -1,6 +1,6 @@
 package tr.girgin.backend.trading.analysis.platform.domain.report.adapter.datadir.json;
 
-/** {@code full_states_log_<date>.json}, as upstream's {@code _log_state} writes it. */
+// The shape upstream's _log_state writes.
 public record FullStateLog(
         String marketReport,
         String sentimentReport,

@@ -32,15 +32,11 @@ import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Repo
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportSource;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.datadir.DataDirPort;
 
-/**
- * Reads upstream's results directory, read-only:
- * <pre>
- * &lt;results&gt;/&lt;TICKER&gt;/&lt;DATE&gt;/reports/{1_analysts..5_portfolio}/*.md   report tree
- * &lt;results&gt;/&lt;TICKER&gt;/TradingAgentsStrategy_logs/full_states_log_&lt;DATE&gt;.json
- * &lt;data-dir&gt;/reports/&lt;TICKER&gt;_deep_&lt;DATE&gt;.md                    deep-analysis write-up
- * </pre>
- * A missing or corrupt file only drops that file; the rest of the run is still read.
- */
+// Upstream's layout:
+//   <results>/<TICKER>/<DATE>/reports/{1_analysts..5_portfolio}/*.md
+//   <results>/<TICKER>/TradingAgentsStrategy_logs/full_states_log_<DATE>.json
+//   <data-dir>/reports/<TICKER>_deep_<DATE>.md
+// A missing or corrupt file only drops that file; the rest of the run is still read.
 @Component
 class FileSystemDataDirAdapter implements DataDirPort {
 

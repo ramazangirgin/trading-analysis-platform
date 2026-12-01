@@ -73,11 +73,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP5: `domain/report/adapter`: datadir, history, prices (main, tests)
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `datadir/FileSystemDataDirAdapter.java`, `datadir/FileSystemDataDirWatchAdapter.java`, `datadir/json/FullStateLog.java`, `history/JsonRunHistoryAdapter.java`, `prices/CsvPriceCacheAdapter.java`, `datadir/FileSystemDataDirAdapterTest.java` (test), `datadir/FileSystemDataDirWatchAdapterTest.java` (test), `history/JsonRunHistoryAdapterTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:report:adapter:test` and `mise run check` pass.
 
 ### WP6: `domain/catalog/core`: exception, inbound, model, part 1 of 2
