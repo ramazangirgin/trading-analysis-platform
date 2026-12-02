@@ -7,7 +7,6 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Proves {@link EntitySchemaRule} reports each way an entity can leave its schema, and none for a correct one. */
 class EntitySchemaRuleTest {
 
     private static final String FIXTURES =

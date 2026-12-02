@@ -105,11 +105,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP8: `library/persistence`: root package, fixture (tests), part 3 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `DomainMigrationIsolationCheckTest.java` (test), `EntitySchemaRuleTest.java` (test), `TestDatabaseConfigurationTest.java` (test), `fixture/entities/CollectionWithoutSchemaEntity.java` (test), `fixture/entities/CorrectEntity.java` (test), `fixture/entities/NoSchemaEntity.java` (test), `fixture/entities/NoTableEntity.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:library:persistence:test` and `mise run check` pass.
 
 ### WP9: `library/persistence`: fixture (tests), part 4 of 4
