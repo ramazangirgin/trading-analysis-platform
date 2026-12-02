@@ -114,11 +114,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP9: `library/persistence`: fixture (tests), part 4 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `fixture/entities/OtherSchemaEntity.java` (test), `fixture/entities/UnqualifiedCastEntity.java` (test), `fixture/entities/UnqualifiedTypeEntity.java` (test), `fixture/entities/empty/NotAnEntity.java` (test), `fixture/sample/SampleEntity.java` (test), `fixture/sample/SamplePersistenceConfiguration.java` (test), `fixture/sample/SamplePersistenceConventionsTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:library:persistence:test` and `mise run check` pass.
 
 ### WP10: Remove the temporary filter
