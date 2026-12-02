@@ -9,21 +9,15 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Pr
 /** Stores presets. */
 public interface PresetRepositoryPort {
 
-    /** The presets of {@code owner}, or of every owner (and of none) when {@code owner} is {@code null}. */
+    // A null owner returns every preset, also those without an owner.
     List<Preset> findAll(OwnerId owner);
 
     Optional<Preset> findById(PresetId id);
 
-    /**
-     * Inserts or updates the preset and returns it as stored, with its audited {@code updatedAt} and its new
-     * {@link Preset#version()}. A preset whose version differs from the stored one fails with Spring's
-     * {@code OptimisticLockingFailureException} and leaves the row unchanged; a {@code null} version means
-     * "insert", so it fails on an existing ID as well.
-     */
     Preset save(Preset preset);
 
     boolean delete(PresetId id);
 
-    /** Gives every preset without an owner to {@code owner}, raising its version, and returns how many. */
+    // Raises the version of each preset it assigns, so an editor holding the old version conflicts.
     int assignOwnerWhereMissing(OwnerId owner);
 }

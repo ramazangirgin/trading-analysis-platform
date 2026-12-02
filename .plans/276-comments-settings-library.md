@@ -51,11 +51,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP2: `domain/settings/core`: model, outbound, service (main, tests), part 2 of 2
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `model/SecretStatus.java`, `outbound/persistence/AnalysisDefaultsRepositoryPort.java`, `outbound/persistence/PresetRepositoryPort.java`, `outbound/secrets/SecretStorePort.java`, `service/PresetService.java`, `service/SecretsService.java`, `service/PresetServiceTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:settings:core:test` and `mise run check` pass.
 
 ### WP3: `domain/settings/adapter`: persistence, part 1 of 2
