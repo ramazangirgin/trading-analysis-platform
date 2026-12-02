@@ -42,11 +42,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: `domain/settings/core`: inbound, model, part 1 of 2
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `inbound/AssignUnownedPresetsPort.java`, `inbound/ManagePresetsPort.java`, `inbound/ManageSecretsPort.java`, `model/AnalysisDefaults.java`, `model/OwnerId.java`, `model/Preset.java`, `model/PresetAccess.java`, `model/SecretSource.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:settings:core:test` and `mise run check` pass.
 
 ### WP2: `domain/settings/core`: model, outbound, service (main, tests), part 2 of 2

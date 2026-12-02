@@ -7,8 +7,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Pr
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
 
 /**
- * Named run configurations (presets): list, create, update and delete. A preset the caller may not see fails
- * with {@code PRESET_NOT_FOUND}, as a missing one does.
+ * Named run configurations (presets). A preset the caller may not see fails with {@code PRESET_NOT_FOUND}, as a
+ * missing one does.
  */
 public interface ManagePresetsPort {
 
