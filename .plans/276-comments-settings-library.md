@@ -96,11 +96,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP7: `library/persistence`: root package (test fixtures, tests), part 2 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `JpaAdapterTest.java` (testFixtures), `MutableTestClock.java` (testFixtures), `PostgresTestContainer.java` (testFixtures), `TestClockConfiguration.java` (testFixtures), `TestDatabaseConfiguration.java` (testFixtures), `TestcontainersLifecycleContextCustomizerFactory.java` (testFixtures), `ColumnTypeCheckTest.java` (test), `DatabaseNamingCheckTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:library:persistence:test` and `mise run check` pass.
 
 ### WP8: `library/persistence`: root package, fixture (tests), part 3 of 4

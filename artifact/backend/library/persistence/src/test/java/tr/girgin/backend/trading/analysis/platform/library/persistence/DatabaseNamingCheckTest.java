@@ -7,10 +7,6 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 
-/**
- * Proves {@link DatabaseNamingCheck} fails on names that break the convention and passes on names that
- * keep it: {@code fixture/naming/migration/V1__naming_violations.sql}, in the schema "SAMPLE_NAMING".
- */
 class DatabaseNamingCheckTest {
 
     private static final String SCHEMA = "SAMPLE_NAMING";
