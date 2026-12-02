@@ -6,26 +6,15 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Pr
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetAccess;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
 
-/**
- * Named run configurations (presets). A preset the caller may not see fails with {@code PRESET_NOT_FOUND}, as a
- * missing one does.
- */
+// A preset the caller may not see fails with PRESET_NOT_FOUND, as a missing one does.
 public interface ManagePresetsPort {
 
-    /**
-     * By name: the caller's own presets, or with {@code allUsers} and {@code access.allUsers()} everyone's.
-     * {@code allUsers} without the permission is ignored.
-     */
+    // allUsers without the permission (access.allUsers()) is ignored.
     List<Preset> listPresets(PresetAccess access, boolean allUsers);
 
     Preset createPreset(String name, String payload, OwnerId owner);
 
-    /**
-     * Renames a preset and replaces its values; the owner stays.
-     *
-     * @param expectedVersion the version the caller last saw, or {@code null} to update what is stored;
-     *     a different stored version fails with {@code CONCURRENT_UPDATE}
-     */
+    // A null expectedVersion updates what is stored; a different stored version fails with CONCURRENT_UPDATE.
     Preset updatePreset(PresetId id, String name, String payload, Long expectedVersion, PresetAccess access);
 
     void deletePreset(PresetId id, PresetAccess access);

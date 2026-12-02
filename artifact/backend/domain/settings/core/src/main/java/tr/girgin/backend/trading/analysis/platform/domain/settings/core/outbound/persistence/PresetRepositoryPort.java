@@ -6,7 +6,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Ow
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Preset;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
 
-/** Stores presets. */
 public interface PresetRepositoryPort {
 
     // A null owner returns every preset, also those without an owner.
