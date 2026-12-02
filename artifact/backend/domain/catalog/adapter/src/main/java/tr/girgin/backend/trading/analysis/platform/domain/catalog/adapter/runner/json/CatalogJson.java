@@ -2,7 +2,6 @@ package tr.girgin.backend.trading.analysis.platform.domain.catalog.adapter.runne
 
 import java.util.List;
 
-/** Output of {@code ta-runner catalog} (docs/event-protocol.md, section 1), read in snake_case. */
 public record CatalogJson(
         String upstreamVersion,
         DefaultsJson defaults,

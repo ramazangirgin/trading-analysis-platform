@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Real file system events; on macOS the JDK polls, so each change takes a few seconds to arrive. */
+// On macOS the JDK polls, so each change takes a few seconds to arrive.
 class FileSystemDataDirWatchAdapterTest {
 
     private static final Duration WAIT = Duration.ofSeconds(30);

@@ -11,10 +11,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Cat
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.EngineVersion;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.outbound.runner.EngineInfoPort;
 
-/**
- * Caches what the runner reports: asking it starts a Python process that imports TradingAgents,
- * which takes seconds. Failures are not cached, so a fixed installation is picked up at once.
- */
+// Caches what the runner reports: asking it starts a Python process that imports TradingAgents,
+// which takes seconds. Failures are not cached, so a fixed installation is picked up at once.
 @Service
 class CatalogService implements GetCatalogPort, GetEngineVersionPort {
 

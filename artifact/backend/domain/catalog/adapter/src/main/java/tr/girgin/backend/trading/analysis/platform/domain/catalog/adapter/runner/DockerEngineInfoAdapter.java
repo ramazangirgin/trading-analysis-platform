@@ -36,10 +36,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Cat
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.EngineVersion;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.outbound.runner.EngineInfoPort;
 
-/**
- * Runs {@code ta-runner catalog} / {@code version} in a short-lived container of the runner image,
- * locked down like an analysis container (and with no volume at all).
- */
 @Component
 @Conditional(RunnerKind.Docker.class)
 class DockerEngineInfoAdapter implements EngineInfoPort, DisposableBean {

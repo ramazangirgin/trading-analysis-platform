@@ -27,7 +27,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Cat
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.EngineVersion;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.outbound.runner.EngineInfoPort;
 
-/** Runs {@code ta-runner catalog} / {@code version} with the same command the process runner uses. */
 @Component
 @Conditional(RunnerKind.Process.class)
 class TaRunnerEngineInfoAdapter implements EngineInfoPort {

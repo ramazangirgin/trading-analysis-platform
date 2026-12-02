@@ -6,10 +6,8 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Rating;
 
-/**
- * Reads the rating out of a Portfolio Manager decision, like upstream's {@code parse_rating}: an
- * explicit "Rating: X" line first, then a "FINAL TRANSACTION PROPOSAL: X", else REVIEW.
- */
+// Like upstream's parse_rating: an explicit "Rating: X" line first, then a
+// "FINAL TRANSACTION PROPOSAL: X", else REVIEW.
 @Service
 class DecisionRatingService {
 
