@@ -123,11 +123,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP10: Remove the temporary filter
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1–WP9
 - **Files**: `config/checkstyle/checkstyle.xml`
 - **Steps**:
-  - [ ] Delete the block `Temporary (#276, plan 7)`, and fix what Checkstyle then reports in the modules
+  - [x] Delete the block `Temporary (#276, plan 7)`, and fix what Checkstyle then reports in the modules
 - **Tests**: `mise run build` green; the Checkstyle tasks of the modules report nothing.
 
 ## Tests
