@@ -78,11 +78,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP5: `library/mapper`: root package
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `EnumToLowerCaseNameMapper.java`, `OptionalInstantToInstantMapper.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:library:mapper:test` and `mise run check` pass.
 
 ### WP6: `library/persistence`: root package (main, test fixtures), part 1 of 4
