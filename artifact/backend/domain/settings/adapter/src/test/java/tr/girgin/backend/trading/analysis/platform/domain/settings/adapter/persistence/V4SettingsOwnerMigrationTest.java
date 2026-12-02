@@ -16,10 +16,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Pr
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/**
- * V4 adds the owner column in place: the preset the test-only migration {@code V3_1} (in {@code persistence/seedowner}
- * of the test resources) stored before it is read back unchanged, without an owner.
- */
+// The preset that the test-only migration V3_1 (persistence/seedowner in the test resources) stores before V4
+// is read back unchanged, without an owner.
 @JpaAdapterTest
 @SpringJUnitConfig(V4SettingsOwnerMigrationTest.Config.class)
 class V4SettingsOwnerMigrationTest {

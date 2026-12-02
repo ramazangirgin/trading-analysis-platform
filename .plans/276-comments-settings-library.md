@@ -69,11 +69,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP4: `domain/settings/adapter`: persistence, secrets (main, tests), part 2 of 2
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `persistence/mapper/PresetIdToPresetIdEmbeddableMapper.java`, `persistence/mapper/PresetToPresetEntityMapper.java`, `secrets/DotenvSecretStoreAdapter.java`, `persistence/SettingsPersistenceConventionsTest.java` (test), `persistence/V2SettingsVersionMigrationTest.java` (test), `persistence/V4SettingsOwnerMigrationTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:domain:settings:adapter:test` and `mise run check` pass.
 
 ### WP5: `library/mapper`: root package

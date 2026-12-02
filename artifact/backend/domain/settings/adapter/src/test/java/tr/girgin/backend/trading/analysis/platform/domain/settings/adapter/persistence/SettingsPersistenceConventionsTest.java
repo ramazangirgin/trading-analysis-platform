@@ -2,7 +2,6 @@ package tr.girgin.backend.trading.analysis.platform.domain.settings.adapter.pers
 
 import tr.girgin.backend.trading.analysis.platform.library.persistence.DomainPersistenceConventionsTest;
 
-/** The settings domain's schema rules: entities, migrations, history table and names. */
 class SettingsPersistenceConventionsTest extends DomainPersistenceConventionsTest {
 
     SettingsPersistenceConventionsTest() {

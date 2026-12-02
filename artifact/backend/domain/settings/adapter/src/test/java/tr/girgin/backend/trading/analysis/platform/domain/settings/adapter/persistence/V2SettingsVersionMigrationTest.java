@@ -16,10 +16,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Pr
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
-/**
- * V2 adds the optimistic-lock column in place: the presets the test-only migration {@code V1_1} (in
- * {@code persistence/seed} of the test resources) stored before it are read back unchanged, at version 0.
- */
+// The presets that the test-only migration V1_1 (persistence/seed in the test resources) stores before V2
+// are read back unchanged, at version 0.
 @JpaAdapterTest
 @SpringJUnitConfig(V2SettingsVersionMigrationTest.Config.class)
 class V2SettingsVersionMigrationTest {

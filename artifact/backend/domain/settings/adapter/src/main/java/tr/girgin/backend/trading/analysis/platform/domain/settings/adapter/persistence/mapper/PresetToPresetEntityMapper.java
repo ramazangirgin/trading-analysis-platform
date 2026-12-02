@@ -9,7 +9,7 @@ import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperCo
 @Mapper(config = SharedMapperConfig.class, uses = PresetIdToPresetIdEmbeddableMapper.class)
 public interface PresetToPresetEntityMapper {
 
-    /** The audited {@code updatedAt} is set by auditing, never from the domain. */
+    // updatedAt is set by JPA auditing, never from the domain.
     @Mapping(target = "updatedAt", ignore = true)
     PresetEntity map(Preset source);
 }
