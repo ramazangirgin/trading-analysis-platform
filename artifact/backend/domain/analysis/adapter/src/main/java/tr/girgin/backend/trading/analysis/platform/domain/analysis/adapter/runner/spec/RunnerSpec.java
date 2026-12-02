@@ -2,7 +2,6 @@ package tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.runn
 
 import java.util.List;
 
-/** spec.json as ta-runner reads it (docs/event-protocol.md, section 2); written in snake_case. */
 public record RunnerSpec(
         String runId,
         String ticker,

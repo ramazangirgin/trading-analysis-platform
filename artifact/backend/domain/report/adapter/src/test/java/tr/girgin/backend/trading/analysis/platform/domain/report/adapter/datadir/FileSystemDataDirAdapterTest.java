@@ -16,7 +16,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Repo
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportSection;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportSource;
 
-/** Against a fixture shaped like a real ~/.tradingagents directory. */
 class FileSystemDataDirAdapterTest {
 
     @TempDir

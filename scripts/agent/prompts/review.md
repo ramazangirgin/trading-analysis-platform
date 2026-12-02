@@ -20,10 +20,11 @@ documents of every part the change touches and the topic files of `docs/` the ch
 - **Conventions**: package / folder placement, layering and imports, naming, the style of the
   surrounding code. A rule a tool already enforces (Checkstyle, Spotless, ESLint, Prettier, ruff,
   ArchUnit, import-linter) is checked by CI; mention it only if CI cannot catch it. Comments follow
-  `docs/coding-convention/repository-code-comments.md`, and no tool checks them, so you do: report
-  every comment that only repeats the code (a name, a signature, a type, what the README already
-  says) as `MINOR`, also one copied from existing code, and every one in a file header or a
-  migration that the document rules out.
+  `docs/coding-convention/repository-code-comments.md`. The build catches only `TAP-J1`, `TAP-C1`,
+  `TAP-C2` and ruff `ERA`, so for every comment and Javadoc the change adds or touches you ask the
+  document's test: would a reader lose something if it were deleted? One that fails is a `MINOR`
+  finding titled "Comment restates the code", also when it was copied from the code around; put the
+  other places into `also_at`. File headers and migrations as the document rules them out.
 - **REST endpoints** (`docs/coding-convention/backend-java-rest-api.md`), checked for every
   controller, delegate and exception the change adds or touches:
   - a `ResponseEntity` around an answer that is only ever `200`: `MINOR`;

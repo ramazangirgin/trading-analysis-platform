@@ -25,15 +25,10 @@ import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.PriceBar;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.prices.PriceCachePort;
 
-/**
- * Reads upstream's yfinance cache, read-only:
- * <pre>
- * &lt;cache&gt;/&lt;TICKER&gt;-YFin-data-&lt;start&gt;-&lt;end&gt;.csv   Date,Close,High,Low,Open,Volume (daily)
- * &lt;cache&gt;/&lt;TICKER&gt;-YFin-data.csv                  older upstream versions, no range in the name
- * </pre>
- * Of a ticker's files the one reaching furthest is read. The ticker is only compared with file
- * names in the directory, never joined into a path. Rows that do not parse are skipped.
- */
+// Upstream's yfinance cache:
+//   <cache>/<TICKER>-YFin-data-<start>-<end>.csv   Date,Close,High,Low,Open,Volume (daily)
+//   <cache>/<TICKER>-YFin-data.csv                  older upstream versions, no range in the name
+// The ticker is only compared with file names in the directory, never joined into a path.
 @Component
 class CsvPriceCacheAdapter implements PriceCachePort {
 

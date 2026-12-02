@@ -24,7 +24,6 @@ import tr.girgin.backend.trading.analysis.platform.orchestration.health.model.He
 import tr.girgin.backend.trading.analysis.platform.orchestration.health.model.HealthStatus;
 import tr.girgin.backend.trading.analysis.platform.orchestration.health.model.SystemHealth;
 
-/** First-run and troubleshooting checks, across domains. */
 @Service
 public class SystemHealthUseCase {
 

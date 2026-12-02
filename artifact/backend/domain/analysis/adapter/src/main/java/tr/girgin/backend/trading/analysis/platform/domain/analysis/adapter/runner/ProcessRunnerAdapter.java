@@ -34,15 +34,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunnerPort;
 
-/**
- * Runs ta-runner as a local child process: one process per run,
- * started with an argument list (never a shell), stdout read line by line on a virtual thread,
- * stderr kept as {@code run.log} in the run directory.
- *
- * <p>A run's handle is {@code <pid>@<process start, epoch ms>}: after a platform restart the pid
- * alone could by then belong to another process. A run found again that way is followed through
- * the {@code events.jsonl} it keeps writing, since its stdout went with the old platform.
- */
 @Component
 @Conditional(RunnerKind.Process.class)
 class ProcessRunnerAdapter implements RunnerPort {
@@ -140,6 +131,7 @@ class ProcessRunnerAdapter implements RunnerPort {
             return false;
         }
         processes.put(handle.ref(), process.get());
+        // Its stdout went with the old platform: follow the events.jsonl it keeps writing.
         Path events = runsDir.resolve(id.value()).resolve("events.jsonl");
         Thread.ofVirtual()
                 .name("runner-follow-" + id.value())
@@ -147,7 +139,6 @@ class ProcessRunnerAdapter implements RunnerPort {
         return true;
     }
 
-    /** The live process behind a handle, unless its pid has since gone to another process. */
     private Optional<ProcessHandle> find(String ref) {
         String[] parts = ref.split("@", 2);
         long pid;
@@ -161,6 +152,7 @@ class ProcessRunnerAdapter implements RunnerPort {
                 .filter(process -> parts.length == 1 || ref(process).equals(ref));
     }
 
+    // <pid>@<process start, epoch ms>: after a platform restart the pid alone could belong to another process.
     private String ref(ProcessHandle process) {
         return process.info()
                 .startInstant()
@@ -235,11 +227,7 @@ class ProcessRunnerAdapter implements RunnerPort {
         sink.onExit(exitCode);
     }
 
-    /**
-     * A relative executable path ("artifact/ta-runner/.venv/bin/python") is resolved here, not by the OS.
-     *
-     * @throws IllegalArgumentException when the configured command is empty
-     */
+    // A relative executable path ("artifact/ta-runner/.venv/bin/python") is resolved here, not by the OS.
     private List<String> absoluteExecutable(List<String> configured) {
         if (configured.isEmpty()) {
             throw new IllegalArgumentException("platform.runner.process.command must not be empty");

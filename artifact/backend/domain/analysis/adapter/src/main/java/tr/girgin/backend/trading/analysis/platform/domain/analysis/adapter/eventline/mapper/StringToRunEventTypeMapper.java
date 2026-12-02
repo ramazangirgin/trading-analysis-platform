@@ -5,7 +5,6 @@ import org.mapstruct.Mapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunEventType;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-/** Unknown types become LOG, so a newer runner never breaks an older platform. */
 @Mapper(config = SharedMapperConfig.class)
 public interface StringToRunEventTypeMapper {
 
@@ -16,6 +15,7 @@ public interface StringToRunEventTypeMapper {
         try {
             return RunEventType.valueOf(source.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException _) {
+            // Unknown types become LOG, so a newer runner never breaks an older platform.
             return RunEventType.LOG;
         }
     }

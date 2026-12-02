@@ -39,11 +39,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunnerPort;
 
-/**
- * Run lifecycle: a FIFO queue in front of a fixed number of runner slots, at most one active run
- * per ticker and trade date (they would write the same report and cache files), and the status
- * transitions driven by runner events.
- */
+// At most one active run per ticker and trade date: they would write the same report and cache files.
 // ClassFanOutComplexity: the lifecycle's collaborators are the services that hold the rules and the ports.
 @SuppressWarnings("checkstyle:ClassFanOutComplexity")
 @Service
@@ -110,11 +106,9 @@ class AnalysisService
         this.maxConcurrentRuns = maxConcurrentRuns;
     }
 
-    /**
-     * Picks up what a previous platform process left active: a run whose runner is still going is
-     * followed again, one that ended meanwhile gets its real outcome from its events, and queued
-     * runs go back in the queue, in the order they were asked for.
-     */
+    // Picks up what a previous platform process left active: a run whose runner is still going is
+    // followed again, one that ended meanwhile gets its real outcome from its events, and queued
+    // runs go back in the queue, in the order they were asked for.
     @Override
     public void afterSingletonsInstantiated() {
         List<Analysis> orphans =
@@ -134,7 +128,7 @@ class AnalysisService
         }
     }
 
-    /** A run that was RUNNING when the platform stopped. Caller holds the lock. */
+    // Caller holds the lock.
     private void reconcile(Analysis orphan) {
         AnalysisId id = orphan.id();
         Sink sink = new Sink(id);
@@ -257,11 +251,6 @@ class AnalysisService
                 });
     }
 
-    /**
-     * A record someone else wrote meanwhile is not overwritten.
-     *
-     * @throws AnalysisException with CONCURRENT_UPDATE when the record's version is not the stored one
-     */
     private void update(Analysis analysis) {
         try {
             analysisRepositoryPort.update(analysis);
@@ -273,7 +262,7 @@ class AnalysisService
         }
     }
 
-    /** Starts queued runs while slots are free. Caller holds the lock. */
+    // Caller holds the lock.
     @SuppressWarnings("checkstyle:IllegalCatch") // any start failure fails the run, not the queue
     private void dispatch() {
         while (running.size() < maxConcurrentRuns && !queue.isEmpty()) {
@@ -292,10 +281,8 @@ class AnalysisService
         }
     }
 
-    /**
-     * Ends a run the runner did not report on (stopped while queued, failed to start, died): the
-     * end is recorded and a RUN_FINISHED event appended, so replaying clients see it too.
-     */
+    // For a run the runner did not report on (stopped while queued, failed to start, died): the
+    // RUN_FINISHED event is appended too, so replaying clients see the end.
     private void end(Analysis analysis, RunOutcome outcome, String errorCode, String message) {
         update(analysisTransitionService.finished(
                 analysis, analysisTransitionService.toStatus(outcome), clock.instant(), errorCode, message));
@@ -322,7 +309,7 @@ class AnalysisService
         analysisEventService.publish(analysis.id(), event);
     }
 
-    /** Applies one run's events to its record, then fans them out. Called from the runner's thread. */
+    // Called from the runner's thread.
     private final class Sink implements RunEventSink {
 
         private final AnalysisId id;

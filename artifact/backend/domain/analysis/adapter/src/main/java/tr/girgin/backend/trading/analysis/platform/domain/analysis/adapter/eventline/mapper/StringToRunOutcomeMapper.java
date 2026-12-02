@@ -4,7 +4,6 @@ import org.mapstruct.Mapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunOutcome;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-/** Unknown statuses count as failures. */
 @Mapper(config = SharedMapperConfig.class)
 public interface StringToRunOutcomeMapper {
 
@@ -15,6 +14,7 @@ public interface StringToRunOutcomeMapper {
         return switch (source.trim()) {
             case "completed" -> RunOutcome.COMPLETED;
             case "stopped" -> RunOutcome.STOPPED;
+            // Unknown statuses count as failures.
             default -> RunOutcome.FAILED;
         };
     }

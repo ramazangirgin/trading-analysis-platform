@@ -21,10 +21,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Repo
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportSource;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.datadir.DataDirPort;
 
-/**
- * Merges a ticker/date's sources into one report. The full state log wins over the report tree:
- * it is written once, at the end, from the complete state, while report files may be partial.
- */
+// The full state log wins over the report tree: it is written once, at the end, from the complete
+// state, while report files may be partial.
 @Service
 class ReportService implements ScanReportsPort, GetReportPort, CheckReportDecisionPort {
 

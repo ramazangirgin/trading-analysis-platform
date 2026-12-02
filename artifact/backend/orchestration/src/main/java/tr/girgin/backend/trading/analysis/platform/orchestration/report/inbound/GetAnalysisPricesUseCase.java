@@ -21,10 +21,7 @@ public class GetAnalysisPricesUseCase {
         this.getPriceHistoryPort = getPriceHistoryPort;
     }
 
-    /**
-     * About a year of daily prices up to the analysis' trade date, from upstream's price cache. An analysis the
-     * caller may not see is reported as not found.
-     */
+    // About a year of daily prices up to the trade date, from upstream's price cache.
     public Optional<PriceHistory> getPrices(AnalysisId id, AnalysisAccess access) {
         Analysis analysis = getAnalysisPort.get(id, access);
         return getPriceHistoryPort.get(

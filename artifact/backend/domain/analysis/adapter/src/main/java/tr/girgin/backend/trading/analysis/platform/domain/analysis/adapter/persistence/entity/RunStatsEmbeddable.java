@@ -7,7 +7,6 @@ import java.time.Duration;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** The columns of {@link AnalysisEntity} that hold the run's LLM usage and wall time. */
 @Embeddable
 public class RunStatsEmbeddable {
 

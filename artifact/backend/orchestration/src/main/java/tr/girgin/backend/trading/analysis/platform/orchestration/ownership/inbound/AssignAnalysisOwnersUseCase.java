@@ -10,7 +10,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.UserDirectoryPort;
 
-/** analysis does not know users; identity knows who the first admin is. */
+// analysis does not know users; identity knows who the first admin is.
 @Service
 public class AssignAnalysisOwnersUseCase {
 
@@ -25,10 +25,7 @@ public class AssignAnalysisOwnersUseCase {
         this.assignUnownedAnalysesPort = assignUnownedAnalysesPort;
     }
 
-    /**
-     * Gives every analysis without an owner to the first admin; does nothing while there is none. After every
-     * ContextRefreshedEvent listener the first admin exists; the startup import may still be running.
-     */
+    // After every ContextRefreshedEvent listener the first admin exists; the startup import may still be running.
     @EventListener(ApplicationReadyEvent.class)
     public void assignUnownedToFirstAdmin() {
         userDirectoryPort.firstAdmin().ifPresent(admin -> {

@@ -1,6 +1,6 @@
 package tr.girgin.backend.trading.analysis.platform.domain.identity.core.model;
 
-/** What a role may do. The key is what the database stores. */
+// The key is what the database stores.
 public enum Permission {
     ANALYSIS_RUN("analysis:run"),
     ANALYSIS_READ("analysis:read"),
