@@ -12,7 +12,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 
-/** Grants a call when the authentication holds any permission of the method's {@link RequiresPermission}. */
 class RequiresPermissionAuthorizationManager implements AuthorizationManager<MethodInvocation> {
 
     @Override
