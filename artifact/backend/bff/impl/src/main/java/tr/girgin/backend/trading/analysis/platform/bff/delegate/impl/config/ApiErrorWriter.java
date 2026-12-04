@@ -8,7 +8,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.json.JsonMapper;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.ApiErrorDto;
 
-/** Writes an {@link ApiErrorDto} for the security filters, which answer before a controller advice can. */
+// The security filters answer before a controller advice can.
 final class ApiErrorWriter {
 
     private final JsonMapper jsonMapper;

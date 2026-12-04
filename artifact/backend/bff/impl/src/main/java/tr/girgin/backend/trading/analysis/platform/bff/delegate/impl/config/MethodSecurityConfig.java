@@ -9,10 +9,6 @@ import org.springframework.context.annotation.Role;
 import org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
-/**
- * Enforces {@link RequiresPermission} on the delegate methods: a call without one of the permissions
- * throws an {@code AccessDeniedException}, which the security chain answers with the 403 {@code forbidden}.
- */
 @Configuration
 @EnableMethodSecurity(prePostEnabled = false)
 // HideUtilityClassConstructor: the only method is the static @Bean method below.

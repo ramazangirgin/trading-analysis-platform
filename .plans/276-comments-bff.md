@@ -73,11 +73,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP5: `bff/impl`: config, part 2 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `config/ApiErrorWriter.java`, `config/CsrfCookieFilter.java`, `config/CurrentUser.java`, `config/ExpiredSessionStrategy.java`, `config/LoginAttemptLimiter.java`, `config/LoginRateLimitFilter.java`, `config/MethodSecurityConfig.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:bff:impl:test` and `mise run check` pass.
 
 ### WP6: `bff/impl`: config, part 3 of 5

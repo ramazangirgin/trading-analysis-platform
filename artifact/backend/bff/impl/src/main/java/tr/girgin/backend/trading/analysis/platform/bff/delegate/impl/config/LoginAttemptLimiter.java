@@ -12,17 +12,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * A sliding window of the failed logins of each client address, in memory like the sessions (a restart clears
- * it). An address that has failed {@code ip-max-failed-attempts} times (20 by default, 1 to 10,000) within
- * {@code ip-window} (5 minutes by default, 1 minute to 24 hours) is blocked until the oldest failure leaves
- * the window. A login holds a slot while it runs and keeps it only when it fails, so a busy but honest host
- * is not slowed down; more than the limit of logins running at the same time from one address are still
- * blocked, and their {@code Retry-After} can be longer than the time their slots are held.
- *
- * <p>At most {@value #MAX_TRACKED_ADDRESSES} addresses are tracked: when the table is full, addresses without
- * a failure in the window are dropped first, then the one whose latest failure is the oldest.
- */
+// In memory like the sessions: a restart clears it. A login holds a slot while it runs and keeps it only when
+// it fails, so a busy but honest host is not slowed down; more logins than the limit running at once from one
+// address are still blocked, and their Retry-After can be longer than the time their slots are held.
+// When MAX_TRACKED_ADDRESSES is reached, addresses without a failure in the window are dropped first, then the
+// one whose latest failure is the oldest.
 @Component
 class LoginAttemptLimiter {
 
@@ -57,10 +51,7 @@ class LoginAttemptLimiter {
         this.window = window;
     }
 
-    /**
-     * The time until the address may try again, without counting an attempt; empty while it is under the limit.
-     * For the tests: the filter uses {@link #tryAcquire}.
-     */
+    // For the tests: the filter uses tryAcquire.
     Optional<Duration> blockedFor(String address) {
         AtomicReference<Duration> blocked = new AtomicReference<>();
         Instant now = clock.instant();
@@ -74,12 +65,8 @@ class LoginAttemptLimiter {
         return Optional.ofNullable(blocked.get());
     }
 
-    /**
-     * Checks the limit and counts the attempt in one atomic step, so logins in flight at the same time cannot
-     * all pass the check before the first failure is recorded. Returns the time until the address may try
-     * again when it is blocked (nothing is counted then); empty when the attempt is counted and may run. The
-     * caller {@link #release releases} it when the login does not fail.
-     */
+    // Check and count in one atomic step, so logins in flight at the same time cannot all pass the check
+    // before the first failure is recorded. Nothing is counted when the address is blocked.
     Optional<Duration> tryAcquire(String address) {
         if (failures.size() >= MAX_TRACKED_ADDRESSES && !failures.containsKey(address)) {
             makeRoom();
@@ -99,7 +86,6 @@ class LoginAttemptLimiter {
         return Optional.ofNullable(blocked.get());
     }
 
-    /** Gives back an attempt counted by {@link #tryAcquire}: the login did not fail. */
     void release(String address) {
         failures.computeIfPresent(address, (_, times) -> {
             times.pollLast();
@@ -107,7 +93,6 @@ class LoginAttemptLimiter {
         });
     }
 
-    /** How many addresses are tracked now, for the tests of the memory bound. */
     int trackedAddresses() {
         return failures.size();
     }

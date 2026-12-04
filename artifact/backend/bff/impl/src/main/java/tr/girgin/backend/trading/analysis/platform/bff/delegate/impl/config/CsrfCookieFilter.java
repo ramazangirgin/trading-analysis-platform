@@ -8,10 +8,8 @@ import java.io.IOException;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Reads the CSRF token on every request. Spring Security loads it lazily, so without this the
- * {@code XSRF-TOKEN} cookie would only be set when a controller or view asked for the token.
- */
+// Spring Security loads the CSRF token lazily: without reading it on every request, the XSRF-TOKEN cookie
+// would only be set when a controller or view asked for the token.
 final class CsrfCookieFilter extends OncePerRequestFilter {
 
     @Override
