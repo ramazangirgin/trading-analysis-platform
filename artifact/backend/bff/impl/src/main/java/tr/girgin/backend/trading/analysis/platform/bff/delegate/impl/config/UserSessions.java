@@ -4,10 +4,8 @@ import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 
-/**
- * Ends the sessions of a user. The next request of an ended session gets 401 "Session ended" from the
- * concurrency filter; its open event streams are closed at once, because a stream never makes another request.
- */
+// Open event streams are closed at once, because a stream never makes another request that the
+// concurrency filter could answer with 401.
 @Component
 public class UserSessions {
 

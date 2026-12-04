@@ -216,7 +216,6 @@ does not start with `artifact/backend/`.
 
 | Plan | Plan file (`.plans/`) | Modules (`artifact/backend/...`) |
 |---|---|---|
-| 8 | `276-comments-bff.md` | `bff` |
 | 9 | `276-comments-backend-root.md` | the root module (`src`; `TAP-C1` reports only its tests) |
 
 ## Adding or changing a rule

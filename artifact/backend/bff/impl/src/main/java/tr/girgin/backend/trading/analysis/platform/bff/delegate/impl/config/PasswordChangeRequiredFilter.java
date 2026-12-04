@@ -11,18 +11,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Locks a session whose user must change their password: every {@code /api/**} request of it answers 403
- * {@code password_change_required}, except reading the user ({@code GET /api/auth/me}), changing the
- * password and logging out. The session is marked by the {@link #AUTHORITY} that the login adds.
- *
- * <p>The mark lives in the session and is not read from the database per request. The only ways to set
- * the flag on an existing user (an admin reset, #88) log that user's sessions out through the session
- * registry anyway, so a flagged user always logs in again and gets the mark.
- */
+// The mark lives in the session and is not read from the database per request. The only ways to set
+// the flag on an existing user (an admin reset, #88) log that user's sessions out through the session
+// registry anyway, so a flagged user always logs in again and gets the mark.
 public final class PasswordChangeRequiredFilter extends OncePerRequestFilter {
 
-    /** The authority that marks a session of a user who must change their password. */
     public static final String AUTHORITY = "PASSWORD_CHANGE_REQUIRED";
 
     static final String ERROR_CODE = "password_change_required";

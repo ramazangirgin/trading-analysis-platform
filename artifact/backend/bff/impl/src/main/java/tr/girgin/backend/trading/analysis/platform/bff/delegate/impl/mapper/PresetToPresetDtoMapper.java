@@ -13,7 +13,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Ow
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Preset;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-/** The payload is stored as JSON text; the API hands it back as {@link PresetValuesDto}. */
 @Mapper(config = SharedMapperConfig.class)
 public abstract class PresetToPresetDtoMapper {
 

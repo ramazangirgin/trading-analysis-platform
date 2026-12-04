@@ -15,7 +15,6 @@ public class ReportsApiController {
         this.delegate = delegate;
     }
 
-    /** Scans the data dir again and imports runs the platform did not start. */
     @PostMapping("/rescan")
     public ImportResultDto rescan() {
         return delegate.rescan();

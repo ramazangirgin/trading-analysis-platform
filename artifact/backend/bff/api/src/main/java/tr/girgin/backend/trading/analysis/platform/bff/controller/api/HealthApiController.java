@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.SystemHealthDto;
 
-/** Diagnostics for the UI: runner installed, provider keys, data dir, queue. */
 @RestController
 @RequestMapping("/api/health")
 public class HealthApiController {

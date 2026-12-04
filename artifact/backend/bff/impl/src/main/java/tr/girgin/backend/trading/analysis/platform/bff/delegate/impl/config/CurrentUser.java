@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 
-/** The user of the current request, read from the session's authentication. */
 @Component
 public class CurrentUser {
 

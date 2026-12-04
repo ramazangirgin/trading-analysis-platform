@@ -12,10 +12,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * A refused request is not counted, so it does not extend the block. When the table of addresses is full,
- * addresses without a request in the window are dropped first, then the one whose latest request is the oldest.
- */
+// A refused request is not counted, so it does not extend the block. When the table of addresses is full,
+// addresses without a request in the window are dropped first, then the one whose latest request is the oldest.
 @Component
 class PublicRequestLimiter {
 
@@ -49,10 +47,6 @@ class PublicRequestLimiter {
         this.window = window;
     }
 
-    /**
-     * Checks the limit and counts the request in one atomic step. Returns the time until the address may
-     * request again when it is over the limit (nothing is counted then); empty when the request may run.
-     */
     Optional<Duration> tryAcquire(String address) {
         if (requests.size() >= MAX_TRACKED_ADDRESSES && !requests.containsKey(address)) {
             makeRoom();

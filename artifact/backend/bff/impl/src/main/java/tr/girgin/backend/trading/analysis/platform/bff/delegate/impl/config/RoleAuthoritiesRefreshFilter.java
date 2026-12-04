@@ -16,11 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.AuthenticatePort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 
-/**
- * Gives a session the current authorities of its user when roles have changed since the session's
- * authorities were built, so a permission change applies to the next request without a new login.
- * A user who is no longer active keeps the old authentication: disabling already ends their sessions.
- */
+// A user who is no longer active keeps the old authentication: disabling already ends their sessions.
 public final class RoleAuthoritiesRefreshFilter extends OncePerRequestFilter {
 
     private static final String API_PREFIX = "/api/";

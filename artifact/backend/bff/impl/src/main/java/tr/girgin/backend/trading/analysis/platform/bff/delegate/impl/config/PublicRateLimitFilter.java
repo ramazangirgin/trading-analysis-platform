@@ -12,12 +12,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Limits the requests of a client address to the routes open to visitors ({@code GET /api/public/**}): over the
- * limit the answer is 429 {@code too_many_requests} with {@code Retry-After}, and the request never reaches
- * the route. The client address is {@link HttpServletRequest#getRemoteAddr()}, as for the
- * {@link LoginRateLimitFilter}.
- */
 final class PublicRateLimitFilter extends OncePerRequestFilter {
 
     static final String ERROR_CODE = "too_many_requests";
