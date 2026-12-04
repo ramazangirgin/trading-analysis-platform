@@ -7,13 +7,6 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 
-/**
- * Serves the bundled Vue build and falls back to {@code index.html} for client-side routes.
- *
- * <p>Controllers and Actuator are matched before this handler, so only unmatched paths get here.
- * Unknown {@code /api} and {@code /actuator} paths and missing assets (anything with a file
- * extension) stay 404 instead of returning the SPA shell.
- */
 @Configuration
 public class SpaWebConfig implements WebMvcConfigurer {
 
@@ -44,6 +37,8 @@ public class SpaWebConfig implements WebMvcConfigurer {
             return null;
         }
 
+        // Unknown /api and /actuator paths and missing assets (anything with a file extension)
+        // stay 404 instead of returning the SPA shell.
         private boolean isClientRoute(String path) {
             return !path.startsWith("api/")
                     && !path.equals("api")

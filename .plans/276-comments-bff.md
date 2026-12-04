@@ -37,11 +37,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: `bff/api`: root package, config, error, part 1 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `AnalysesApiController.java`, `CatalogApiController.java`, `HealthApiController.java`, `PublicAnalysesApiController.java`, `ReportsApiController.java`, `config/SpaWebConfig.java`, `error/ApiException.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:bff:api:test` and `mise run check` pass.
 
 ### WP2: `bff/api`: model, part 2 of 3
