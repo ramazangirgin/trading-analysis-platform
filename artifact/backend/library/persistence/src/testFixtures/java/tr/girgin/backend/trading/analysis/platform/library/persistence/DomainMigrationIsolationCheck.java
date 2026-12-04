@@ -9,17 +9,10 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 
-/**
- * Migrates one domain alone on a database of its own and reports every object that is not in the
- * domain's schema.
- *
- * <p>Flyway's schema (history table and search path) is a decoy, {@value #DECOY}, so an unqualified
- * {@code CREATE} lands there and is reported, and an unqualified reference to the domain's own objects
- * fails the migration. The database holds no other domain's schema, so a reference to one fails the
- * migration too; such a failure is a violation that carries Flyway's message. The catalog then lists
- * every table, view, sequence, type and function outside the domain's schema, and every schema that
- * should not exist.
- */
+// Flyway's schema (history table and search path) is a decoy, so an unqualified CREATE lands there and is
+// reported, and an unqualified reference to the domain's own objects fails the migration. The database
+// holds no other domain's schema, so a reference to one fails the migration too; such a failure is a
+// violation that carries Flyway's message.
 final class DomainMigrationIsolationCheck {
 
     private static final String DECOY = "MIGRATION_CHECK";
@@ -52,11 +45,7 @@ final class DomainMigrationIsolationCheck {
 
     private DomainMigrationIsolationCheck() {}
 
-    /**
-     * The violations of the domain's migrations, one readable line each, sorted. {@code domainFlyway}
-     * is the domain's own Flyway (only its configuration is used: locations and settings), {@code schema}
-     * the schema the domain owns.
-     */
+    // Only the configuration of domainFlyway is used: its locations and settings.
     static List<String> violations(Flyway domainFlyway, String schema) {
         DataSource dataSource = PostgresTestContainer.newDataSource();
         CatalogQueries.execute(dataSource, "CREATE SCHEMA \"%s\"".formatted(schema));

@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Fixture of EntitySchemaRuleTest: an enum type in {@code columnDefinition} without the schema. */
 // Fixture: the rule reads the annotations, nothing reads the fields, so they are not private-with-accessors.
 @SuppressWarnings("checkstyle:VisibilityModifier")
 @Entity

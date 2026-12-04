@@ -5,7 +5,6 @@ import org.flywaydb.core.Flyway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** The persistence configuration of the made-up domain "sample", written as a real domain writes its own. */
 @Configuration
 public class SamplePersistenceConfiguration {
 

@@ -13,7 +13,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.adapter.persistence.SettingsPersistenceConfiguration;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.OwnerId;
 
-/** One row of the {@code PRESETS} table. */
 @Entity
 @Table(name = "PRESETS", schema = SettingsPersistenceConfiguration.SCHEMA)
 @EntityListeners(AuditingEntityListener.class)
@@ -36,7 +35,6 @@ public class PresetEntity {
     @Column(name = "UPDATED_AT", nullable = false)
     private Instant updatedAt;
 
-    // Optimistic lock: Hibernate sets it on insert, adds 1 on every update and fails a stale write.
     @Version
     @Column(name = "VERSION", nullable = false)
     private Long version;

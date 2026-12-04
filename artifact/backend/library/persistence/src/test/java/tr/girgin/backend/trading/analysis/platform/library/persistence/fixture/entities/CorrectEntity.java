@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import java.util.Set;
 import org.hibernate.annotations.ColumnTransformer;
 
-/** Fixture of EntitySchemaRuleTest: the schema "SAMPLE" everywhere, so no violation. */
 // Fixture: the rule reads the annotations, nothing reads the fields, so they are not private-with-accessors.
 @SuppressWarnings("checkstyle:VisibilityModifier")
 @Entity

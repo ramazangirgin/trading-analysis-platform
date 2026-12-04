@@ -54,14 +54,8 @@ class JpaPresetRepositoryAdapter implements PresetRepositoryPort {
                 .map(presetEntityToPresetMapper::map);
     }
 
-    /**
-     * An upsert: an entity with an assigned ID is merged, so it is inserted or updated. The incoming entity has
-     * {@code updatedAt == null}, so the merge always makes the row dirty and every save sets {@code UPDATED_AT},
-     * also when name and payload are unchanged.
-     *
-     * <p>The version is checked by the same call: a {@code null} version is persisted (an existing ID fails), any
-     * other is merged, and Hibernate rejects a version that differs from the stored one.
-     */
+    // The incoming entity has updatedAt == null, so the merge always dirties the row and every save sets
+    // UPDATED_AT, also when name and payload are unchanged.
     @Override
     @Transactional
     public Preset save(Preset preset) {

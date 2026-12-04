@@ -8,12 +8,6 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
 
-/**
- * Reads the PostgreSQL catalog of one schema and reports every name that breaks
- * docs/coding-convention/backend-database-naming.md, the schema's own name included. Plain JDBC: the
- * catalog has no entities. NOT NULL constraints and everything inside Flyway's history table are exempt
- * (see the document).
- */
 final class DatabaseNamingCheck {
 
     private static final Pattern NAME = Pattern.compile("[A-Z0-9_]+");
@@ -151,6 +145,5 @@ final class DatabaseNamingCheck {
         return matches ? null : "expected %s_<COLUMNS>%s".formatted(table, suffix);
     }
 
-    /** What the check read (the table names) and the violations, one readable line each, sorted. */
     record Result(Set<String> tables, List<String> violations) {}
 }
