@@ -14,23 +14,7 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 
-/**
- * The schema rules of one domain's persistence adapter, see docs/coding-convention/backend-java-persistence.md
- * ("One schema per domain"). The adapter extends this class once, in a test in its persistence package, and
- * names its configuration class, its schema and the method of its configuration that builds its Flyway, as
- * the library's own made-up domain does ({@code SamplePersistenceConventionsTest} in this module's tests):
- *
- * <pre>{@code
- * class SamplePersistenceConventionsTest extends DomainPersistenceConventionsTest {
- *     SamplePersistenceConventionsTest() {
- *         super(SamplePersistenceConfiguration.class, SamplePersistenceConfiguration.SCHEMA,
- *                 dataSource -> new SamplePersistenceConfiguration().sampleFlyway(dataSource));
- *     }
- * }
- * }</pre>
- *
- * The checks run against the domain's real Flyway, not a copy of its settings. Needs Docker.
- */
+// The checks run against the domain's real Flyway, not a copy of its settings.
 public abstract class DomainPersistenceConventionsTest {
 
     private final Class<?> configuration;
@@ -44,7 +28,7 @@ public abstract class DomainPersistenceConventionsTest {
         this.flywayBean = flywayBean;
     }
 
-    /** Which classes count as the domain's: main classes only. A test of the checks themselves widens it. */
+    // A test of the checks themselves widens it to its fixtures.
     protected ImportOption importOption() {
         return new ImportOption.DoNotIncludeTests();
     }

@@ -8,16 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
 
-/** Plain JDBC for the catalog checks: the catalog has no entities. */
+// Plain JDBC: the catalog has no entities.
 final class CatalogQueries {
 
     private CatalogQueries() {}
 
-    /**
-     * Every row of the query as strings, with {@code parameters} bound to its placeholders.
-     *
-     * @throws SQLException when the query fails
-     */
     static List<String[]> query(Connection connection, String sql, int columns, String... parameters)
             throws SQLException {
         List<String[]> rows = new ArrayList<>();

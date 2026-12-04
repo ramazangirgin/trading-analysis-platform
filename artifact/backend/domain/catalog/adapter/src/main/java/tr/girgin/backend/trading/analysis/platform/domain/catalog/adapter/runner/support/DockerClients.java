@@ -6,7 +6,6 @@ import com.github.dockerjava.core.DockerClientImpl;
 import com.github.dockerjava.httpclient5.ApacheDockerHttpClient;
 import java.time.Duration;
 
-/** A Docker Engine API client for {@code unix:///...} or {@code tcp://...} (Docker, Podman, a socket proxy). */
 public final class DockerClients {
 
     private static final int MAX_CONNECTIONS = 32;

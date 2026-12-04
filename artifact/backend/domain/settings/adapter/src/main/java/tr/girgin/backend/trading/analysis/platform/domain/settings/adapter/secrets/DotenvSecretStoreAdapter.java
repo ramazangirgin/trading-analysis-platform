@@ -17,10 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.outbound.secrets.SecretStorePort;
 
-/**
- * The platform's secrets file (owner read/write only, replaced atomically) and read-only dotenv
- * files next to it. Values are never logged.
- */
+// Values are never logged.
 @Component
 class DotenvSecretStoreAdapter implements SecretStorePort {
 

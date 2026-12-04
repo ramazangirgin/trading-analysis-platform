@@ -15,7 +15,6 @@ import org.hibernate.type.SqlTypes;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.persistence.IdentityPersistenceConfiguration;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 
-/** One row of the {@code ROLES} table; its permissions are an array of the {@code PERMISSION} type on the row. */
 @Entity
 @Table(name = "ROLES", schema = IdentityPersistenceConfiguration.SCHEMA)
 public class RoleEntity {
@@ -39,7 +38,6 @@ public class RoleEntity {
     @Column(name = "PERMISSIONS", nullable = false, columnDefinition = "\"IDENTITY\".\"PERMISSION\"[]")
     private Set<Permission> permissions = new HashSet<>();
 
-    // Optimistic lock: Hibernate sets it on insert, adds 1 on every update and fails a stale write.
     @Version
     @Column(name = "VERSION", nullable = false)
     private Long version;

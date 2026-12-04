@@ -4,19 +4,13 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * A user as an admin sees them: no password hash, the roles by name, and the lock as of now.
- *
- * @param roles the user's roles, sorted by name
- * @param locked whether the account is locked now; an expired lock reads as not locked
- * @param version the optimistic lock, to hand back with an update
- */
 public record UserAccount(
         UserId id,
         Username username,
         List<Role> roles,
         boolean enabled,
         boolean mustChangePassword,
+        // An expired lock reads as not locked.
         boolean locked,
         Optional<Instant> lockedUntil,
         Optional<Instant> lastLoginAt,

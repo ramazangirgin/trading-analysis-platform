@@ -15,10 +15,8 @@ import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.inbound.WatchDataDirPort;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.datadir.DataDirWatchPort;
 
-/**
- * Turns the data dir's bursts of file changes into one signal each: a run writes a dozen report
- * files, and a third-party UI rewrites runs.json every few seconds while a run is going.
- */
+// A run writes a dozen report files, and a third-party UI rewrites runs.json every few seconds
+// while a run is going: each burst of changes becomes one signal.
 @Service
 class DataDirWatchService implements WatchDataDirPort {
 
@@ -57,7 +55,6 @@ class DataDirWatchService implements WatchDataDirPort {
         };
     }
 
-    /** Fires {@code quietPeriod} after the last change, but no later than {@code maxDelay} after the first. */
     private final class Debouncer {
 
         private final ScheduledExecutorService scheduledExecutorService;

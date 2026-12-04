@@ -18,13 +18,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.datadir.DataDirWatchPort;
 
-/**
- * Watches what {@link FileSystemDataDirAdapter} and the run history adapter read: the results
- * tree (down to {@code <T>/<D>/reports/<stage>/}), {@code runs.json} and the deep reports. Not the
- * price cache or the memory log, which change all the time and are not imported.
- *
- * <p>On macOS the JDK's watch service polls, so a change is noticed after a few seconds.
- */
+// The price cache and the memory log are not watched: they change all the time and are not imported.
+// On macOS the JDK's watch service polls, so a change is noticed after a few seconds.
 @Component
 class FileSystemDataDirWatchAdapter implements DataDirWatchPort {
 
@@ -115,7 +110,6 @@ class FileSystemDataDirWatchAdapter implements DataDirWatchPort {
                     || event.kind() == StandardWatchEventKinds.ENTRY_DELETE;
         }
 
-        /** The data dir itself: only the run history, and the two directories appearing. */
         private boolean handleDataDirEntry(Path path, boolean created) {
             if (created && path.equals(deepReportsDir)) {
                 register(path);

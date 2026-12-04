@@ -7,7 +7,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.event
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunStats;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-/** Stats exist only on STATS lines; other lines map to null. */
 @Mapper(config = SharedMapperConfig.class)
 public interface RunnerOutputLineToRunStatsMapper {
 

@@ -12,7 +12,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.adapter.persi
 interface PresetJpaRepository
         extends JpaRepository<PresetEntity, PresetIdEmbeddable>, JpaSpecificationExecutor<PresetEntity> {
 
-    /** One statement; the count it returns says whether a row went away. */
     @Modifying
     @Query("delete from PresetEntity p where p.id = :id")
     int deleteByIdCounting(@Param("id") PresetIdEmbeddable id);

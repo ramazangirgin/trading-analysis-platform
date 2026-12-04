@@ -7,10 +7,6 @@ import java.util.List;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 
-/**
- * Proves {@link DomainMigrationIsolationCheck} fails on migrations that leave their schema, for a made-up
- * domain whose schema is "SAMPLE" (fixtures under {@code fixture/<name>/migration}).
- */
 class DomainMigrationIsolationCheckTest {
 
     private static final String SCHEMA = "SAMPLE";

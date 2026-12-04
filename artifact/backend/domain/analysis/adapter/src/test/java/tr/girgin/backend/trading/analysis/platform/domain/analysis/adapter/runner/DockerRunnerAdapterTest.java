@@ -37,11 +37,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.TestAnalyses;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 
-/**
- * Against a real Docker Engine API (Docker, or Podman's compatible socket), with a fake runner
- * image built from Alpine: a shell script that speaks the event protocol. Skipped when no engine
- * answers at {@code DOCKER_HOST}.
- */
 class DockerRunnerAdapterTest extends AdapterTestSupport {
 
     private static final String IMAGE = "ta-runner-fake:test";

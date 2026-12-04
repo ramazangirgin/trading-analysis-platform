@@ -20,7 +20,7 @@ The persistence conventions it supports are in
 ## Decision: the library knows no domain
 
 Nothing in this module names a domain of the platform: no domain package or class, no schema, table,
-column or type of a domain, not even in a test fixture, a Javadoc example, a comment or this README.
+column or type of a domain, not even in a test fixture, a comment or this README.
 Each domain brings its own details to the library's code, never the other way round:
 
 - **The domain passes them in.** A domain's `<Domain>PersistenceConventionsTest`, in its own
@@ -31,8 +31,8 @@ Each domain brings its own details to the library's code, never the other way ro
   domain `OTHER` that a broken fixture reaches into (`fixture/cross`, `fixture/crosstype`), and a
   schema `SAMPLE_NAMING` for the naming rules (`fixture/naming`). Their tables and columns have
   neutral names (`ORDERS`, `PARENT_ID`, `LABEL`, `MOOD`).
-- **Examples point at the made-up domain.** A Javadoc example shows `SamplePersistenceConventionsTest`,
-  not a real domain's test.
+- **Examples point at the made-up domain.** An example, in this README or in a comment, shows
+  `SamplePersistenceConventionsTest`, not a real domain's test.
 
 Why:
 

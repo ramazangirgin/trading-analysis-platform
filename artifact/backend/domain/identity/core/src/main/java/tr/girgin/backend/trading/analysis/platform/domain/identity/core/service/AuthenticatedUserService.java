@@ -9,7 +9,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Ro
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.RoleRepositoryPort;
 
-/** Builds the {@link AuthenticatedUser} of a stored user: the role names and the union of the permissions. */
 @Service
 class AuthenticatedUserService {
 

@@ -8,12 +8,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import javax.sql.DataSource;
 
-/**
- * Reads the PostgreSQL catalog of one schema and reports every column whose type is outside the table of
- * docs/coding-convention/backend-java-persistence.md ("Mapping domain types"), and every identity or
- * sequence-backed column. Plain JDBC: the catalog has no entities. Flyway's history table is exempt, as in
- * {@link DatabaseNamingCheck}.
- */
 final class ColumnTypeCheck {
 
     private static final String HISTORY_TABLE = "FLYWAY_SCHEMA_HISTORY";
@@ -51,11 +45,6 @@ final class ColumnTypeCheck {
 
     private ColumnTypeCheck() {}
 
-    /**
-     * One readable line per violation, sorted.
-     *
-     * @throws IllegalStateException when the catalog cannot be read
-     */
     static List<String> violations(DataSource dataSource, String schema) {
         try (Connection connection = dataSource.getConnection()) {
             Set<String> violations = new TreeSet<>();

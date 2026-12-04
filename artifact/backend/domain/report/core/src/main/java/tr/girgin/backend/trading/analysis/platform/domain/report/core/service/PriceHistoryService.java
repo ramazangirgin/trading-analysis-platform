@@ -12,16 +12,12 @@ import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Pric
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportKey;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.outbound.prices.PriceCachePort;
 
-/**
- * The price chart above the market report (KI-4). The averages are computed over the whole cached
- * history, as upstream's stockstats does, so they match the values the market analyst quotes; only
- * the last year up to the trade date is returned.
- */
+// The averages are computed over the whole cached history, as upstream's stockstats does, so they
+// match the values the market analyst quotes; only the last year up to the trade date is returned.
 @Service
 class PriceHistoryService implements GetPriceHistoryPort {
 
     static final int DAYS_SHOWN = 252;
-    // Moving-average periods, in trading days.
     private static final int EMA_SHORT = 10;
     private static final int SMA_MEDIUM = 50;
     private static final int SMA_LONG = 200;
@@ -58,7 +54,7 @@ class PriceHistoryService implements GetPriceHistoryPort {
         return Optional.of(new PriceHistory(key, points));
     }
 
-    /** pandas {@code ewm(span, adjust=True, min_periods=1).mean()}, stockstats' EMA. */
+    // pandas ewm(span, adjust=True, min_periods=1).mean(), stockstats' EMA.
     double[] ema(double[] values, int span) {
         double decay = 1 - 2.0 / (span + 1);
         double[] result = new double[values.length];
@@ -72,7 +68,7 @@ class PriceHistoryService implements GetPriceHistoryPort {
         return result;
     }
 
-    /** pandas {@code rolling(window, min_periods=1).mean()}, stockstats' SMA. */
+    // pandas rolling(window, min_periods=1).mean(), stockstats' SMA.
     double[] sma(double[] values, int window) {
         double[] result = new double[values.length];
         double sum = 0;

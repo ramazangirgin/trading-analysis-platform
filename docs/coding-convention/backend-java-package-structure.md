@@ -191,7 +191,7 @@ behind it. This document keeps the rules that hold for every library, not a list
   on another library, never on anything else of the project: the classpath enforces it, and so does
   `libraries_depend_only_on_libraries`. Anything that knows about an analysis, a user, a preset or
   another domain term stays in its domain, even when two modules end up with similar code. A library
-  does not name a domain anywhere, not even in its tests, fixtures, comments or Javadoc examples: its
+  does not name a domain anywhere, not even in its tests, fixtures or comments: its
   own tests use made-up names (see the
   [persistence library's README](../../artifact/backend/library/persistence/README.md#decision-the-library-knows-no-domain)).
   `EnumToLowerCaseNameMapper` is shared because it knows nothing about run events: the mappings that

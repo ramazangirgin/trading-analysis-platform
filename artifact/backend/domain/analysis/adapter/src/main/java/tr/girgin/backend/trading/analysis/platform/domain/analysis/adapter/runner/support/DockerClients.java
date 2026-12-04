@@ -8,7 +8,6 @@ import com.github.dockerjava.core.DockerClientImpl;
 import com.github.dockerjava.httpclient5.ApacheDockerHttpClient;
 import java.time.Duration;
 
-/** A Docker Engine API client for {@code unix:///...} or {@code tcp://...} (Docker, Podman, a socket proxy). */
 public final class DockerClients {
 
     private static final int MAX_CONNECTIONS = 32;
@@ -17,11 +16,9 @@ public final class DockerClients {
 
     private DockerClients() {}
 
-    /**
-     * {@code responseTimeout} bounds how long a followed log stream may stay silent before it is
-     * reopened; the runner adapter reconnects, so it only needs to catch a dead connection.
-     */
     public static DockerClient create(String host, Duration responseTimeout) {
+        // responseTimeout bounds how long a followed log stream may stay silent before it is
+        // reopened; the runner adapter reconnects, so it only needs to catch a dead connection.
         DefaultDockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder()
                 .withDockerHost(host)
                 .build();
@@ -35,8 +32,8 @@ public final class DockerClients {
         return DockerClientImpl.getInstance(config, http);
     }
 
-    /** Docker answers a missing container with 404; Podman's compatible API with 500 "no such container". */
     public static boolean isNoSuchContainer(DockerException e) {
+        // Docker answers a missing container with 404; Podman's compatible API with 500 "no such container".
         return e instanceof NotFoundException
                 || e.getHttpStatus() == HTTP_INTERNAL_SERVER_ERROR
                         && e.getMessage() != null

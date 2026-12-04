@@ -5,16 +5,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * One finished run from a third-party UI's run history ({@code <data-dir>/runs.json}). It knows
- * what report files do not: the models, the usage, the timing and why a run failed. Fields the
- * file leaves out are null ({@code costUsd}, {@code researchDepth}, the models…).
- *
- * @param analysts upstream's analyst keys ({@code market}, {@code social}, {@code news}, {@code fundamentals})
- */
+// From <data-dir>/runs.json of a third-party UI. Fields the file leaves out are null (costUsd,
+// researchDepth, the models...).
 public record RunHistoryEntry(
         String id,
         ReportKey key,
+        // upstream's analyst keys: market, social, news, fundamentals
         List<String> analysts,
         Status status,
         String error,

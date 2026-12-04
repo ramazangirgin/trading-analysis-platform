@@ -31,7 +31,7 @@ class AuthenticationService implements AuthenticatePort {
     private final UserRepositoryPort userRepositoryPort;
     private final AuthenticatedUserService authenticatedUserService;
     private final PasswordHasherPort passwordHasherPort;
-    /** Checked when the user is unknown, so that case takes as long as a wrong password. */
+    // Checked when the user is unknown, so that case takes as long as a wrong password.
     private final PasswordHash decoyHash;
 
     private final Clock clock;
@@ -94,7 +94,6 @@ class AuthenticationService implements AuthenticatePort {
         return userRepositoryPort.findByUsername(name);
     }
 
-    /** Counts a wrong password and locks the account when the count reaches the limit. Never changes the answer. */
     private void countFailure(User user) {
         AtomicReference<Instant> lockSet = new AtomicReference<>();
         Optional<User> saved = saveWithRetry(user, current -> withFailure(current, lockSet));
@@ -114,7 +113,7 @@ class AuthenticationService implements AuthenticatePort {
         }
     }
 
-    /** Applies one failure; {@code lockSet} holds the lock this step set, or null when it set none. */
+    // lockSet holds the lock this step set, or null when it set none.
     private User withFailure(User user, AtomicReference<Instant> lockSet) {
         lockSet.set(null);
         Instant now = clock.instant();
@@ -130,11 +129,7 @@ class AuthenticationService implements AuthenticatePort {
         return userChangeService.withFailedLogin(user, count, Optional.empty());
     }
 
-    /**
-     * Sets the time of the login, clears the count and lock, and stores an outdated hash again, in one save.
-     * Fails the login when the user was disabled or the password no longer matches while it was checked. When
-     * nothing could be saved, the user is loaded once more and must pass the same check.
-     */
+    // When nothing could be saved, the user is loaded once more and must pass the same check.
     private User recordSuccess(User user, CharSequence password) {
         PasswordHash checked = user.passwordHash();
         return saveWithRetry(user, current -> {
@@ -156,7 +151,7 @@ class AuthenticationService implements AuthenticatePort {
                 });
     }
 
-    /** A different hash is only paid for with a BCrypt check: a rehash keeps the password, a reset does not. */
+    // A different hash is only paid for with a BCrypt check: a rehash keeps the password, a reset does not.
     private void requireStillValid(User current, PasswordHash checked, CharSequence password) {
         if (!current.enabled()) {
             throw badCredentials();
@@ -166,12 +161,7 @@ class AuthenticationService implements AuthenticatePort {
         }
     }
 
-    /**
-     * Saves what {@code step} makes of the user; a step that returns the same instance writes nothing. On an
-     * optimistic-lock conflict the user is loaded again and the step applied again, up to 3 times in all.
-     *
-     * @return the saved user, or empty when every attempt conflicted or the user is gone
-     */
+    // A step that returns the same instance writes nothing. Empty when every attempt conflicted or the user is gone.
     private Optional<User> saveWithRetry(User user, UnaryOperator<User> step) {
         User current = user;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {

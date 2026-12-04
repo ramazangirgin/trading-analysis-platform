@@ -14,10 +14,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Se
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.SecretStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.outbound.secrets.SecretStorePort;
 
-/**
- * Provider keys for the runner. Only names that look like provider credentials or endpoints can
- * be written: these files become the runner's environment, so PATH or PYTHONPATH must never be.
- */
+// Only names that look like provider credentials or endpoints can be written: these files become
+// the runner's environment, so PATH or PYTHONPATH must never be.
 @Service
 class SecretsService implements ManageSecretsPort {
 

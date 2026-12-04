@@ -6,10 +6,8 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
-/** A {@link Clock} at a fixed instant that a test moves with {@link #set} and {@link #advance}. */
 public final class MutableTestClock extends Clock {
 
-    /** The instant a new clock starts at. */
     public static final Instant START = Instant.parse("2026-01-15T10:00:00Z");
 
     private volatile Instant now = START;

@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runlog.RunLogPort;
 
-/** Reads the end of {@code <run dir>/run.log} (the runner's stderr) without loading the whole file. */
 @Component
 class RunLogFileAdapter implements RunLogPort {
 

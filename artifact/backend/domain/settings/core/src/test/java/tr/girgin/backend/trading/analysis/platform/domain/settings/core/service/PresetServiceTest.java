@@ -196,7 +196,7 @@ class PresetServiceTest {
                 .isEqualTo(BOB);
     }
 
-    /** A port that stamps {@link #STORED_AT}, as auditing does, and rejects a version that is not the stored one. */
+    // Stamps STORED_AT as auditing does, and rejects a version that is not the stored one.
     private static final class FakePresetRepository implements PresetRepositoryPort {
 
         private final List<Preset> saved = new ArrayList<>();
