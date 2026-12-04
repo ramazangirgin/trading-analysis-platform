@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.CatalogDto;
 
-/** Providers, models and analysts the installed TradingAgents offers. */
 @RestController
 @RequestMapping("/api/catalog")
 public class CatalogApiController {

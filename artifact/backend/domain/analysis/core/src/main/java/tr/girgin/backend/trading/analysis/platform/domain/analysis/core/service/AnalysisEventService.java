@@ -21,11 +21,9 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.eventstore.EventStorePort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.persistence.AnalysisRepositoryPort;
 
-/**
- * Fans run events out to subscribers. A subscriber first gets the stored history after its
- * cursor, then live events; events arriving during the replay are buffered and de-duplicated by
- * {@code seq}, so nothing is lost or repeated across a reconnect.
- */
+// A subscriber first gets the stored history after its cursor, then live events; events arriving
+// during the replay are buffered and de-duplicated by seq, so nothing is lost or repeated across a
+// reconnect.
 @Service
 class AnalysisEventService implements SubscribeAnalysisEventsPort {
 

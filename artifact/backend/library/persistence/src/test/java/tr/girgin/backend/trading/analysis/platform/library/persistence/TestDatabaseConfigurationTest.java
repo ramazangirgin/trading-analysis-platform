@@ -19,10 +19,6 @@ import org.springframework.boot.testcontainers.lifecycle.TestcontainersLifecycle
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/**
- * Proves {@link TestDatabaseConfiguration}: the auto-configured Hikari pool, a container of its own for every
- * context, and a container that stops with its context.
- */
 class TestDatabaseConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()

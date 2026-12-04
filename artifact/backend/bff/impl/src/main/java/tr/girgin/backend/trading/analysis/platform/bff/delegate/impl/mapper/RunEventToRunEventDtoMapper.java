@@ -10,7 +10,6 @@ import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperCo
 @Mapper(config = SharedMapperConfig.class, uses = EnumToLowerCaseNameMapper.class)
 public interface RunEventToRunEventDtoMapper {
 
-    // The protocol's wire name of an event type is its lower-case constant name.
     @Mapping(target = "type", qualifiedByName = "lowerCaseName")
     RunEventDto map(RunEvent source);
 }

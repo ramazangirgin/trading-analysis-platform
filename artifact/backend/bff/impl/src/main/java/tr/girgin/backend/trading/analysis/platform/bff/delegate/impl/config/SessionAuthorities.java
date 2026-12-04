@@ -9,11 +9,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AuthenticatedUser;
 
-/**
- * The authorities of a session and when they are out of date. A session is stamped with the generation
- * its authorities were built at; {@link #rolesChanged()} starts a new generation, so every session built
- * before it is stale. In memory like the sessions: the platform runs as one instance.
- */
+// In memory like the sessions: the platform runs as one instance.
 @Component
 public class SessionAuthorities {
 
@@ -40,7 +36,7 @@ public class SessionAuthorities {
         return authorities;
     }
 
-    /** Stamps with the generation read before the authorities were built, so a change in between is not lost. */
+    // The caller passes the generation read before the authorities were built, so a change in between is not lost.
     public void stamp(HttpSession session, long builtAt) {
         session.setAttribute(GENERATION_ATTRIBUTE, builtAt);
     }

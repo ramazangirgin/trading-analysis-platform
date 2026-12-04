@@ -12,7 +12,7 @@ import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperCo
         uses = {UserIdToUserIdEmbeddableMapper.class, OptionalInstantToInstantMapper.class})
 public interface UserToUserEntityMapper {
 
-    /** The audited {@code createdAt} and {@code updatedAt} are set by auditing, never from the domain. */
+    // createdAt and updatedAt are set by auditing, never from the domain.
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     UserEntity map(User source);

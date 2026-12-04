@@ -21,10 +21,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Pa
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
 
-/**
- * One row of the {@code USERS} table and its role assignments in {@code USER_ROLES}. The roles are
- * held by ID, as the domain's {@code User} does: loading a user never loads roles.
- */
 @Entity
 @Table(name = "USERS", schema = IdentityPersistenceConfiguration.SCHEMA)
 @EntityListeners(AuditingEntityListener.class)
@@ -56,7 +52,6 @@ public class UserEntity {
     @Column(name = "LAST_LOGIN_AT")
     private Instant lastLoginAt;
 
-    // Not updatable as a guard: auditing sets it on insert and a save of an existing user keeps it.
     @CreatedDate
     @Column(name = "CREATED_AT", nullable = false, updatable = false)
     private Instant createdAt;
@@ -65,7 +60,6 @@ public class UserEntity {
     @Column(name = "UPDATED_AT", nullable = false)
     private Instant updatedAt;
 
-    // Optimistic lock: Hibernate sets it on insert, adds 1 on every update and fails a stale write.
     @Version
     @Column(name = "VERSION", nullable = false)
     private Long version;

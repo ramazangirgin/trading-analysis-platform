@@ -7,13 +7,11 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exceptio
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
 
-/**
- * Names are ASCII only: lookups ignore case with PostgreSQL's {@code lower()}, whose result for non-ASCII letters
- * depends on the database's locale, and which names are equal must not. The case entered is kept.
- */
 @Service
 class UsernameService {
 
+    // ASCII only: lookups ignore case with PostgreSQL's lower(), whose result for non-ASCII letters depends on
+    // the database's locale, and which names are equal must not.
     private static final Pattern VALID = Pattern.compile("[A-Za-z0-9._@-]{3,64}");
 
     Username username(String value) {

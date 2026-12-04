@@ -67,30 +67,25 @@ public class AnalysesApiController {
         return delegate.rerunAnalysis(id);
     }
 
-    /** The report files in the data dir for this analysis' ticker and date. */
     @GetMapping("/{id}/report")
     public AnalysisReportDto getReport(@PathVariable String id) {
         return delegate.getReport(id);
     }
 
-    /** About a year of daily prices with moving averages up to the trade date, from upstream's price cache. */
+    // About a year of daily prices up to the trade date, from upstream's price cache.
     @GetMapping("/{id}/prices")
     public PriceHistoryDto getPrices(@PathVariable String id) {
         return delegate.getPrices(id);
     }
 
-    /** The end of the runner's stderr log, API keys masked. */
+    // The end of the runner's stderr log, API keys masked.
     @GetMapping("/{id}/logs")
     public RunLogDto getLogs(@PathVariable String id, @RequestParam(defaultValue = "1000") int tail) {
         return delegate.getLogs(id, tail);
     }
 
-    /**
-     * Server-sent events: the run's events from {@code Last-Event-ID} (or {@code after}) onwards,
-     * each with its {@code seq} as the event id, then an {@code end} event once the run is over.
-     * The stream belongs to the session that opened it: it is closed, without an {@code end} event,
-     * when that session ends.
-     */
+    // Each event's id is its seq, and an "end" event follows once the run is over. The stream
+    // belongs to the session that opened it: it closes, without "end", when that session ends.
     @GetMapping(path = "/{id}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter streamEvents(
             @PathVariable String id,

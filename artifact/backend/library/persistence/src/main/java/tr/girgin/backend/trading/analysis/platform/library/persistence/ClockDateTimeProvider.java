@@ -6,10 +6,6 @@ import java.time.temporal.TemporalAccessor;
 import java.util.Optional;
 import org.springframework.data.auditing.DateTimeProvider;
 
-/**
- * The time of JPA auditing, from the application {@link Clock}. Truncated to microseconds, which is
- * what PostgreSQL's {@code TIMESTAMPTZ} keeps, so the value a save returns equals the one read back.
- */
 public final class ClockDateTimeProvider implements DateTimeProvider {
 
     private final Clock clock;
@@ -20,6 +16,7 @@ public final class ClockDateTimeProvider implements DateTimeProvider {
 
     @Override
     public Optional<TemporalAccessor> getNow() {
+        // PostgreSQL's TIMESTAMPTZ keeps microseconds: the value a save returns then equals the one read back.
         return Optional.of(clock.instant().truncatedTo(ChronoUnit.MICROS));
     }
 }

@@ -8,10 +8,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.csrf.CsrfException;
 
-/**
- * 403 with an error body: a missing or wrong CSRF token is {@code invalid_csrf_token}, anything else
- * {@code forbidden}.
- */
 final class ApiAccessDeniedHandler implements AccessDeniedHandler {
 
     static final String INVALID_CSRF_TOKEN = "invalid_csrf_token";

@@ -7,11 +7,6 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 
-/**
- * Proves {@link ColumnTypeCheck} reports the column types outside the convention and nothing else:
- * {@code fixture/types/migration/V1__column_type_violations.sql}, in the schema "SAMPLE_TYPES". Flyway's
- * history table, with its {@code varchar} and {@code timestamp} columns, must not be reported.
- */
 class ColumnTypeCheckTest {
 
     private static final String SCHEMA = "SAMPLE_TYPES";
@@ -29,6 +24,7 @@ class ColumnTypeCheckTest {
                 .load()
                 .migrate();
 
+        // Flyway's history table has varchar and timestamp columns and must not be reported.
         List<String> violations = ColumnTypeCheck.violations(dataSource, SCHEMA);
 
         assertEquals(

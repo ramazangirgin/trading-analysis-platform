@@ -10,12 +10,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
-/**
- * Every entity of a domain is mapped to the domain's schema: {@code @Table} (and {@code @CollectionTable} /
- * {@code @JoinTable}) name it, and every quoted name in a {@code columnDefinition} or a
- * {@code @ColumnTransformer} write expression is qualified with it. Annotations are read by name, so the
- * rule needs no JPA or Hibernate on its classpath.
- */
+// Annotations are read by name, so the rule needs no JPA or Hibernate on its classpath.
 final class EntitySchemaRule {
 
     private static final String ENTITY = "jakarta.persistence.Entity";
@@ -27,7 +22,6 @@ final class EntitySchemaRule {
 
     private EntitySchemaRule() {}
 
-    /** The violations in the given classes, one readable line each, sorted. */
     static List<String> violations(JavaClasses classes, String schema) {
         Set<String> violations = new TreeSet<>();
         boolean anyEntity = false;

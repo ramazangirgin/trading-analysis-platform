@@ -9,10 +9,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exceptio
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
 
-/**
- * Normalization and domain checks on a spec. The values end up as process arguments and path components in the
- * runner, so they are held to strict formats.
- */
+// The values end up as process arguments and path components in the runner, so they are held to strict formats.
 @Service
 class AnalysisSpecService {
 

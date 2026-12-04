@@ -1,6 +1,6 @@
 package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model;
 
-/** Analyst teams offered by TradingAgents, in the fixed order upstream runs them. */
+// The order is the fixed order upstream runs the teams in.
 public enum Analyst {
     MARKET,
     SOCIAL,

@@ -14,7 +14,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Repo
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.RunHistoryEntry;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.RunHistoryEntry.Status;
 
-/** Against a runs.json shaped like the one found in a real ~/.tradingagents. */
 class JsonRunHistoryAdapterTest {
 
     @TempDir

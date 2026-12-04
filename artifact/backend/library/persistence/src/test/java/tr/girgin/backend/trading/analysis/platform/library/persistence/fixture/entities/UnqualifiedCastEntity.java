@@ -6,10 +6,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnTransformer;
 
-/**
- * Fixture of EntitySchemaRuleTest: a cast without the schema, and a column type of another, made-up domain's schema
- * ("OTHER").
- */
 // Fixture: the rule reads the annotations, nothing reads the fields, so they are not private-with-accessors.
 @SuppressWarnings("checkstyle:VisibilityModifier")
 @Entity

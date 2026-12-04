@@ -3,11 +3,8 @@ package tr.girgin.backend.trading.analysis.platform.library.persistence.fixture.
 import com.tngtech.archunit.core.importer.ImportOption;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.DomainPersistenceConventionsTest;
 
-/**
- * Proves {@link DomainPersistenceConventionsTest} works end to end: the correct made-up domain "sample"
- * passes all five tests. In another package than the abstract class, as a real domain's test is. The
- * sample's classes are test classes, so this one counts them.
- */
+// In another package than the abstract class, as a real domain's test is. The sample's classes are
+// test classes, so this one counts them.
 class SamplePersistenceConventionsTest extends DomainPersistenceConventionsTest {
 
     SamplePersistenceConventionsTest() {

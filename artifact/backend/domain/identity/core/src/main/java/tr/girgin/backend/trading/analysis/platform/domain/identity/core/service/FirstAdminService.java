@@ -18,10 +18,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.password.PasswordHasherPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 
-/**
- * Creates the first admin at startup, synchronously: the admin exists before the start completes, and an
- * invalid configuration fails the start.
- */
+// Synchronous: the admin exists before the start completes, and an invalid configuration fails the start.
 @Service
 class FirstAdminService implements CreateFirstAdminPort {
 
@@ -37,7 +34,7 @@ class FirstAdminService implements CreateFirstAdminPort {
     private final String password;
 
     @Autowired
-    @SuppressWarnings("checkstyle:ParameterNumber") // constructor injection of the collaborators above
+    @SuppressWarnings("checkstyle:ParameterNumber")
     FirstAdminService(
             UserRepositoryPort userRepositoryPort,
             PasswordHasherPort passwordHasherPort,
