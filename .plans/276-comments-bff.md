@@ -91,11 +91,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP7: `bff/impl`: config, error, mapper, part 4 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `config/SecurityConfig.java`, `config/SessionAuthorities.java`, `config/SessionEventStreams.java`, `config/UserSessions.java`, `error/DomainExceptionHandler.java`, `mapper/PresetToPresetDtoMapper.java`, `mapper/ReportSectionToStringMapper.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:bff:impl:test` and `mise run check` pass.
 
 ### WP8: `bff/impl`: mapper, config (main, tests), part 5 of 5
