@@ -100,11 +100,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP8: `bff/impl`: mapper, config (main, tests), part 5 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `mapper/RunEventToRunEventDtoMapper.java`, `mapper/error/AnalysisExceptionToApiExceptionMapper.java`, `mapper/error/IdentityExceptionToApiExceptionMapper.java`, `config/LoginAttemptLimiterTest.java` (test), `config/LoginRateLimitFilterTest.java` (test), `config/PublicRateLimitFilterTest.java` (test), `config/PublicRequestLimiterTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:bff:impl:test` and `mise run check` pass.
 
 ### WP9: Remove the temporary filter
