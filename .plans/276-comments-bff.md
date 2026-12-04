@@ -64,11 +64,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP4: `bff/impl`: root package, config, part 1 of 5
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `AnalysesApiDelegateImpl.java`, `AuthApiDelegateImpl.java`, `CatalogApiDelegateImpl.java`, `HealthApiDelegateImpl.java`, `ReportsApiDelegateImpl.java`, `UsersApiDelegateImpl.java`, `config/ApiAccessDeniedHandler.java`, `config/ApiAuthenticationEntryPoint.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:bff:impl:test` and `mise run check` pass.
 
 ### WP5: `bff/impl`: config, part 2 of 5

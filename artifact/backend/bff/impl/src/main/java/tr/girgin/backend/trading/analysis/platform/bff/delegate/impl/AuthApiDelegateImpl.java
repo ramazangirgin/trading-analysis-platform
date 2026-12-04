@@ -37,11 +37,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Au
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 
-/**
- * The login, as Spring Security documents it for a custom endpoint: authenticate, build the
- * authentication, apply the session strategy, save the context. The password check itself is the
- * identity domain's.
- */
+// The login follows the steps Spring Security documents for a custom endpoint: authenticate, build the
+// authentication, apply the session strategy, save the context.
 // ClassFanOutComplexity: the auth API's delegate, with all its session and security collaborators.
 @SuppressWarnings("checkstyle:ClassFanOutComplexity")
 @Service
@@ -61,7 +58,7 @@ class AuthApiDelegateImpl implements AuthApiDelegate {
     private final SecurityContextLogoutHandler contextLogout = new SecurityContextLogoutHandler();
     private final CookieClearingLogoutHandler sessionCookieLogout = new CookieClearingLogoutHandler(SESSION_COOKIE);
 
-    @SuppressWarnings("checkstyle:ParameterNumber") // constructor injection of the collaborators above
+    @SuppressWarnings("checkstyle:ParameterNumber")
     AuthApiDelegateImpl(
             AuthenticatePort authenticatePort,
             ChangePasswordPort changePasswordPort,
@@ -165,7 +162,6 @@ class AuthApiDelegateImpl implements AuthApiDelegate {
         return Optional.of(new UserId(id));
     }
 
-    /** Invalidates the session, clears the security context and expires the session and CSRF cookies. */
     private void endSession(HttpServletRequest http, HttpServletResponse response) {
         Authentication current = holderStrategy.getContext().getAuthentication();
         contextLogout.logout(http, response, current);

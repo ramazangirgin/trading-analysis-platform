@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
-/** A request without a session gets 401 with an error body, never a redirect to a login page. */
 final class ApiAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     static final String ERROR_CODE = "unauthorized";

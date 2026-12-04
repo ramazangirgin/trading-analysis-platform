@@ -63,7 +63,7 @@ import tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound.
 @SuppressWarnings("checkstyle:ClassFanOutComplexity")
 class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
 
-    /** Sent once the run is over, so the browser closes the EventSource instead of reconnecting. */
+    // Sent once the run is over, so the browser closes the EventSource instead of reconnecting.
     static final String END_EVENT = "end";
 
     private final StartAnalysisWithDefaultsUseCase startAnalysisWithDefaultsUseCase;
@@ -88,7 +88,7 @@ class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
     private final SessionEventStreams sessionEventStreams;
     private final CurrentUser currentUser;
 
-    @SuppressWarnings("checkstyle:ParameterNumber") // constructor injection of the collaborators above
+    @SuppressWarnings("checkstyle:ParameterNumber")
     AnalysesApiDelegateImpl(
             StartAnalysisWithDefaultsUseCase startAnalysisWithDefaultsUseCase,
             ListAnalysesPort listAnalysesPort,
