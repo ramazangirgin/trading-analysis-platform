@@ -109,7 +109,7 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP9: Remove the temporary filter
 
-- **Status**: not done: branch lacks origin/main (plans 1 to 7), so checkstyle.xml has no TAP-J1 filter to remove; merge main first
+- **Status**: open
 - **Depends on**: WP1–WP8
 - **Files**: `config/checkstyle/checkstyle.xml`
 - **Steps**:
