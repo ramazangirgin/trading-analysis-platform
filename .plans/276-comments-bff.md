@@ -46,11 +46,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP2: `bff/api`: model, part 2 of 3
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `model/AnalysisPreviewDto.java`, `model/AnalysisPreviewSummaryDto.java`, `model/AnalysisReportDto.java`, `model/ApiErrorDto.java`, `model/CurrentUserDto.java`, `model/PresetDto.java`, `model/PresetValuesDto.java`
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:bff:api:test` and `mise run check` pass.
 
 ### WP3: `bff/api`: model, part 3 of 3
