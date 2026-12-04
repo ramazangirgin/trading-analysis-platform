@@ -68,7 +68,7 @@ public class SecurityConfig {
                 new RegisterSessionAuthenticationStrategy(sessionRegistry)));
     }
 
-    @SuppressWarnings("checkstyle:ParameterNumber") // the chain's collaborators, injected by Spring
+    @SuppressWarnings("checkstyle:ParameterNumber")
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,

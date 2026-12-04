@@ -46,7 +46,7 @@ class SettingsApiDelegateImpl implements SettingsApiDelegate {
     private final CurrentUser currentUser;
     private final UserDirectoryPort userDirectoryPort;
 
-    @SuppressWarnings("checkstyle:ParameterNumber") // constructor injection of the collaborators above
+    @SuppressWarnings("checkstyle:ParameterNumber")
     SettingsApiDelegateImpl(
             ManageSecretsPort manageSecretsPort,
             ManagePresetsPort managePresetsPort,
