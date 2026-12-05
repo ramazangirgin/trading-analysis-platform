@@ -36,7 +36,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 import tr.girgin.backend.trading.analysis.platform.orchestration.ownership.inbound.AssignAnalysisOwnersUseCase;
 
-/** Who sees which analysis: an analyst only their own, an admin everyone's, and the unowned go to the first admin. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 class AnalysisOwnershipIntegrationTest {

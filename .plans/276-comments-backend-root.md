@@ -39,11 +39,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: root module: root package (main, tests), part 1 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `TradingPlatformApplication.java`, `AnalysesApiIntegrationTest.java` (test), `AnalysisDefaultsApiIntegrationTest.java` (test), `AnalysisOwnershipIntegrationTest.java` (test), `AnalysisSharingIntegrationTest.java` (test), `ArchitectureTest.java` (test), `AuthApiIntegrationTest.java` (test), `DataOnlyCondition.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:test` and `mise run check` pass.
 
 ### WP2: root module: root package (tests), part 2 of 4
