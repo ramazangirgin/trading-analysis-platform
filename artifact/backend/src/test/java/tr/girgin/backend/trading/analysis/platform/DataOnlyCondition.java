@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 final class DataOnlyCondition {
 
-    /** The one model whose {@code toString} is written by hand: the generated one would print the hash. */
+    // Written by hand because the generated toString would print the hash.
     private static final String MASKING_TO_STRING_OWNER =
             "tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash";
 

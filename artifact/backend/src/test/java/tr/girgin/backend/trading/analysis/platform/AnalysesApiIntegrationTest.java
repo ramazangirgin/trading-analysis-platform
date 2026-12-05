@@ -32,10 +32,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/**
- * The whole stack over HTTP: REST and SSE through the BFF, the analysis domain, a migrated
- * PostgreSQL database, and a shell script standing in for ta-runner.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 class AnalysesApiIntegrationTest {
@@ -449,11 +445,6 @@ class AnalysesApiIntegrationTest {
         return readEvents(openStream(session, id, lastEventId));
     }
 
-    /**
-     * Opens the stream and returns its body; the run's events arrive there as they happen.
-     *
-     * @throws Exception if the request fails
-     */
     private InputStream openStream(TestSession client, String id, String lastEventId) throws Exception {
         HttpRequest.Builder request = client.builder("/api/analyses/" + id + "/events")
                 .timeout(Duration.ofSeconds(20))
