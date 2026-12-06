@@ -90,13 +90,13 @@ the imports of the files listed.
 
 ### WP4: Move ownership
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `AssignAnalysisOwnersUseCase`, `AssignPresetOwnersUseCase` and their tests;
   `artifact/backend/src/test/.../AnalysisOwnershipIntegrationTest.java`,
   `artifact/backend/src/test/.../PresetOwnershipIntegrationTest.java`
 - **Steps**:
-  - [ ] Move the classes and fix the integration tests' imports.
+  - [x] Move the classes and fix the integration tests' imports.
 - **Tests**: the moved `*UseCaseTest`s and both ownership integration tests pass.
 
 ### WP5: Move preview

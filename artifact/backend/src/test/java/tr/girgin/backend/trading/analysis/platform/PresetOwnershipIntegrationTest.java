@@ -24,7 +24,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Pr
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.outbound.persistence.PresetRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
-import tr.girgin.backend.trading.analysis.platform.orchestration.ownership.inbound.AssignPresetOwnersUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.ownership.AssignPresetOwnersUseCase;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
