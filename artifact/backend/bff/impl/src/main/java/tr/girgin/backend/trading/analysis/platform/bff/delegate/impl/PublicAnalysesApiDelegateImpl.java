@@ -8,8 +8,8 @@ import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.config.NoPe
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.AnalysisPreviewSummaryToAnalysisPreviewSummaryDtoMapper;
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.AnalysisPreviewToAnalysisPreviewDtoMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
-import tr.girgin.backend.trading.analysis.platform.orchestration.preview.inbound.GetAnalysisPreviewUseCase;
-import tr.girgin.backend.trading.analysis.platform.orchestration.preview.inbound.ListAnalysisPreviewsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.preview.GetAnalysisPreviewUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.preview.ListAnalysisPreviewsUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.preview.model.AnalysisPreviewPage;
 
 @Service

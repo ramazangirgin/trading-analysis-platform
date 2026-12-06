@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.preview.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.preview;
 
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.ListPartialAnalysesPort;

@@ -101,12 +101,12 @@ the imports of the files listed.
 
 ### WP5: Move preview
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `GetAnalysisPreviewUseCase`, `ListAnalysisPreviewsUseCase`, `PreviewCutter`, the two
   use case tests; `bff/impl/.../PublicAnalysesApiDelegateImpl.java`
 - **Steps**:
-  - [ ] Move the three classes together (`PreviewCutter` is package-private).
+  - [x] Move the three classes together (`PreviewCutter` is package-private).
 - **Tests**: the moved `*UseCaseTest`s pass; `PreviewSettingsTest` is untouched and passes.
 
 ### WP6: Move report
