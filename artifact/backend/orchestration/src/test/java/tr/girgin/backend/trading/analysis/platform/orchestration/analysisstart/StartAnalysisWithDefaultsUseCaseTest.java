@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,7 +25,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Mod
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Provider;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.AnalysisDefaults;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.outbound.persistence.AnalysisDefaultsRepositoryPort;
-import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.inbound.ManageAnalysisDefaultsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.ManageAnalysisDefaultsUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.model.RequestedAnalysis;
 
 class StartAnalysisWithDefaultsUseCaseTest {

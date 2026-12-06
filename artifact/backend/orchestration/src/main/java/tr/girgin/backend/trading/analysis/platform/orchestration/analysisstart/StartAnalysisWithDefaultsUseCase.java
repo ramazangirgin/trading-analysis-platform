@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart;
 
 import java.util.List;
 import java.util.Map;
@@ -15,7 +15,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.inbound.G
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.ModelOption;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Provider;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.AnalysisDefaults;
-import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.inbound.ManageAnalysisDefaultsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.ManageAnalysisDefaultsUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.model.RequestedAnalysis;
 
 @Service

@@ -31,7 +31,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Ow
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Preset;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetAccess;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetId;
-import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.inbound.ManageAnalysisDefaultsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.ManageAnalysisDefaultsUseCase;
 
 @Service
 class SettingsApiDelegateImpl implements SettingsApiDelegate {

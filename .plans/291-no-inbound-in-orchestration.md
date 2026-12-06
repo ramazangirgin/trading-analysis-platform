@@ -68,12 +68,12 @@ the imports of the files listed.
 
 ### WP2: Move analysisdefaults and analysisstart
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `ManageAnalysisDefaultsUseCase`, `StartAnalysisWithDefaultsUseCase` and their tests;
   `bff/impl/.../SettingsApiDelegateImpl.java`, `bff/impl/.../AnalysesApiDelegateImpl.java`
 - **Steps**:
-  - [ ] Move both features together: `StartAnalysisWithDefaultsUseCase` and its test import
+  - [x] Move both features together: `StartAnalysisWithDefaultsUseCase` and its test import
     `ManageAnalysisDefaultsUseCase`.
 - **Tests**: the moved `*UseCaseTest`s pass in their new package; `mise run gradle
   :backend:orchestration:test :backend:bff:impl:compileJava`.
