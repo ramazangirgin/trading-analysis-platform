@@ -80,12 +80,12 @@ the imports of the files listed.
 
 ### WP3: Move analysisview and health
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `ViewAnalysesUseCase`, `SystemHealthUseCase` and their tests;
   `bff/impl/.../AnalysesApiDelegateImpl.java`, `bff/impl/.../HealthApiDelegateImpl.java`
 - **Steps**:
-  - [ ] Move the classes and fix the two delegates' imports.
+  - [x] Move the classes and fix the two delegates' imports.
 - **Tests**: the moved `*UseCaseTest`s pass in their new package; `:backend:bff:impl` compiles.
 
 ### WP4: Move ownership

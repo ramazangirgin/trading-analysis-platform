@@ -6,7 +6,7 @@ import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.Syst
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.config.RequiresPermission;
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.SystemHealthToSystemHealthDtoMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
-import tr.girgin.backend.trading.analysis.platform.orchestration.health.inbound.SystemHealthUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.health.SystemHealthUseCase;
 
 @Service
 class HealthApiDelegateImpl implements HealthApiDelegate {
