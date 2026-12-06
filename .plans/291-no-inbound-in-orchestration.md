@@ -121,12 +121,12 @@ the imports of the files listed.
 
 ### WP7: Drop inbound from the orchestration rules
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP2, WP3, WP4, WP5, WP6
 - **Files**: `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/OrchestrationArchitectureTest.java`
 - **Steps**:
-  - [ ] Remove the `inbound` alternative WP1 added, so the rules are exactly those of "Design".
-  - [ ] Check that no `orchestration.*.inbound` package or import is left in `artifact/`.
+  - [x] Remove the `inbound` alternative WP1 added, so the rules are exactly those of "Design".
+  - [x] Check that no `orchestration.*.inbound` package or import is left in `artifact/`.
 - **Tests**: `mise run gradle :backend:test --tests '*ArchitectureTest'` passes.
 
 ## Tests

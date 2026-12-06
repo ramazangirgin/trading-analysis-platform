@@ -25,8 +25,6 @@ class OrchestrationArchitectureTest {
             "tr.girgin.backend.trading.analysis.platform.orchestration.*.*..";
     private static final String ORCHESTRATION_FEATURE_ROOT =
             "tr.girgin.backend.trading.analysis.platform.orchestration.*";
-    private static final String ORCHESTRATION_INBOUND_TRANSITIONAL =
-            "tr.girgin.backend.trading.analysis.platform.orchestration.*.inbound..";
     private static final String ORCHESTRATION_CONFIG =
             "tr.girgin.backend.trading.analysis.platform.orchestration.*.config..";
 
@@ -35,14 +33,14 @@ class OrchestrationArchitectureTest {
             .and()
             .resideInAPackage(ORCHESTRATION_FEATURE_SUB)
             .should()
-            .resideInAnyPackage(ORCHESTRATION + "inbound..", ORCHESTRATION + "model..", ORCHESTRATION + "config..")
+            .resideInAnyPackage(ORCHESTRATION + "model..", ORCHESTRATION + "config..")
             .because("an orchestration feature holds its use cases at its root, their types in model"
                     + " and its configuration properties in config");
 
     @ArchTest
     static final ArchRule orchestration_use_cases_are_concrete_beans = classes()
             .that()
-            .resideInAnyPackage(ORCHESTRATION_FEATURE_ROOT, ORCHESTRATION_INBOUND_TRANSITIONAL)
+            .resideInAPackage(ORCHESTRATION_FEATURE_ROOT)
             .and()
             .haveSimpleNameEndingWith("UseCase")
             .should()
@@ -54,7 +52,7 @@ class OrchestrationArchitectureTest {
     @ArchTest
     static final ArchRule orchestration_feature_roots_hold_only_beans = topLevelClasses()
             .and()
-            .resideInAnyPackage(ORCHESTRATION_FEATURE_ROOT, ORCHESTRATION_INBOUND_TRANSITIONAL)
+            .resideInAPackage(ORCHESTRATION_FEATURE_ROOT)
             .should()
             .beMetaAnnotatedWith(Component.class)
             .because("an orchestration feature root holds beans only: a use case or its helper bean; configuration"
@@ -81,7 +79,7 @@ class OrchestrationArchitectureTest {
             .that()
             .haveSimpleNameEndingWith("UseCase")
             .should()
-            .resideInAnyPackage(ORCHESTRATION_FEATURE_ROOT, ORCHESTRATION_INBOUND_TRANSITIONAL)
+            .resideInAPackage(ORCHESTRATION_FEATURE_ROOT)
             .because("UseCase names a concrete orchestration bean; a domain's inbound interface is a Port");
 
     private static GivenClassesConjunction topLevelClasses() {

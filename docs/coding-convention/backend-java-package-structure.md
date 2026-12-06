@@ -63,8 +63,8 @@ domain/<d>/adapter/
     mapper/    *To*Mapper          MapStruct mappers for this port
     support/   ...                 helpers: clients, file tails, Spring conditions
 orchestration/<feature>/
-  inbound/                         *UseCase: concrete Spring beans (@Service) holding the logic, no
-                                   interface and no service/ package, and their helper beans only
+  *UseCase                         concrete Spring beans (@Service) holding the logic, no interface
+                                   and no service/ package; their helper beans next to them
   model/                           composite models: types combining data of several domains
                                    (AnalysisView)
   config/                          @ConfigurationProperties records
@@ -73,9 +73,9 @@ library/<library>/                 a shared library, one kind of technical code;
 ```
 
 A module's root package (`….bff`, `….domain.<d>`, `….domain.<d>.core`, `….domain.<d>.adapter`,
-`….orchestration`, `….orchestration.<feature>`, `….library`) holds only its `package-info.java`. A
-library's own root (`….library.mapper`) holds its classes directly, since a library is one kind of
-class.
+`….orchestration`, `….library`) holds only its `package-info.java`. A library's own root
+(`….library.mapper`) holds its classes directly, since a library is one kind of class, and so does
+an orchestration feature's root (`….orchestration.<feature>`): its use cases and their helper beans.
 
 Today's adapter packages:
 
@@ -126,7 +126,7 @@ packages like it are listed in `ArchitectureTest.SHARED_ADAPTER_PACKAGES`.
 | Class implementing an outbound port | the root of its `adapter.<port>` package | `port_adapters_live_at_the_port_package_root` |
 | Root of an `adapter.<port>` package | port implementations only (shared packages aside); the one exception is `<Domain>PersistenceConfiguration` in `adapter.persistence` | `port_package_roots_hold_only_adapters` |
 | `@Configuration` in a domain adapter | `<Domain>PersistenceConfiguration`, in `domain.<d>.adapter.persistence`, nowhere else | `domain_adapter_configurations_are_persistence_configurations` (`adapter_components_implement_an_outbound_port` only exempts it) |
-| `*UseCase` | `orchestration.<f>.inbound` only: a domain's inbound interface is a `*Port` | `use_cases_live_in_orchestration_inbound_packages` |
+| `*UseCase` | the root of `orchestration.<f>` only: a domain's inbound interface is a `*Port` | `use_cases_live_in_orchestration_feature_roots` |
 | `*Port` | `domain.<d>.core.inbound` or `domain.<d>.core.outbound` | `ports_live_in_port_packages` |
 | Interface a domain service implements | in `domain.<d>.core.inbound` and named `*Port` | `domain_services_implement_inbound_ports` |
 | Orchestration `*UseCase` | a concrete class annotated `@Service`, not an interface: it has a single implementation and no outbound port of its own, so an interface would add nothing | `orchestration_use_cases_are_concrete_beans` |
@@ -138,8 +138,8 @@ packages like it are listed in `ArchitectureTest.SHARED_ADAPTER_PACKAGES`.
 | Exception (anything `Throwable`) | `domain.<d>.core.exception` or `bff.controller.api.error` | `exceptions_live_in_exception_packages` |
 | Error-code enum `*Error` | `domain.<d>.core.exception`, next to its exception | `error_codes_live_next_to_their_exception` |
 | Domain core sub-packages | only `inbound`, `outbound`, `service`, `model`, `exception` | `domain_core_sub_packages_are_known_kinds` |
-| Orchestration feature sub-packages | only `inbound`, `model`, `config` | `orchestration_features_follow_the_domain_core_shape` |
-| Top-level class in `orchestration.<f>.inbound` | a Spring bean (`@Component`, `@Service`): a `*UseCase` or its helper bean; properties go to `config`, composite models to `model` | `orchestration_inbound_packages_hold_only_beans` |
+| Orchestration feature sub-packages | only `model`, `config`: no `inbound`, which always means a domain's ports | `orchestration_feature_sub_packages_are_model_or_config` |
+| Top-level class in the root of `orchestration.<f>` | a Spring bean (`@Component`, `@Service`): a `*UseCase` or its helper bean; properties go to `config`, composite models to `model` | `orchestration_feature_roots_hold_only_beans` |
 | Top-level class in `orchestration.<f>.config` | annotated `@ConfigurationProperties` | `orchestration_config_packages_hold_only_configuration_properties` |
 | Class annotated `@ConfigurationProperties` | in a `config` package, anywhere in the backend | `configuration_properties_live_in_config_packages` |
 | Classes in a module root package | none | `module_root_packages_hold_no_classes` |
