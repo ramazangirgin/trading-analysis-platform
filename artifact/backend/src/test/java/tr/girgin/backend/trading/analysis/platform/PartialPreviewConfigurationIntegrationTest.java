@@ -36,7 +36,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Vi
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.persistence.AnalysisRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/** The preview settings and the rate limit of the open routes, in a context with other values. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 // Closes the context (and its database container) when the class is done: the container engine of a laptop

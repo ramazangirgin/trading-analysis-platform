@@ -57,11 +57,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP3: root module: root package (tests), part 3 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `PartialPreviewConfigurationIntegrationTest.java` (test), `PartialPreviewIntegrationTest.java` (test), `PasswordChangeIntegrationTest.java` (test), `PersistenceArchitectureTest.java` (test), `PresetOwnershipIntegrationTest.java` (test), `PresetsApiIntegrationTest.java` (test), `RolePermissionsIntegrationTest.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:test` and `mise run check` pass.
 
 ### WP4: root module: root package (tests), part 4 of 4

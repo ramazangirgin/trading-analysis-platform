@@ -67,11 +67,6 @@ import org.springframework.data.repository.Repository;
 // ConstantName: ArchUnit reports a rule by its field name, so rule names are snake_case sentences.
 // DeclarationOrder: the package names come first, then the rules that use them, grouped by topic.
 // HideUtilityClassConstructor: JUnit instantiates the test class.
-/**
- * The persistence and shared-library rules (docs/coding-convention/backend-java-persistence.md,
- * backend-java-package-structure.md "Shared libraries"); the other structure rules are in
- * {@link ArchitectureTest}.
- */
 @SuppressWarnings({"checkstyle:ConstantName", "checkstyle:DeclarationOrder", "checkstyle:HideUtilityClassConstructor"})
 @AnalyzeClasses(
         packages = "tr.girgin.backend.trading.analysis.platform",
@@ -85,7 +80,6 @@ class PersistenceArchitectureTest {
     private static final String LIBRARY = BASE + ".library..";
     private static final String PERSISTENCE_CONFIGURATION = "PersistenceConfiguration";
 
-    /** JPA mapping classes: entities, embeddables, mapped superclasses and attribute converters. */
     // One explicit predicate: a chain of DescribedPredicate.or(...) over these matched no class at all.
     private static final DescribedPredicate<JavaClass> JPA_MAPPING = DescribedPredicate.describe(
             "JPA mapping classes",
@@ -95,7 +89,6 @@ class PersistenceArchitectureTest {
                     || javaClass.isAnnotatedWith(Converter.class)
                     || javaClass.isAssignableTo(AttributeConverter.class));
 
-    /** Methods of {@code EntityManager} and Hibernate's {@code Session} that run plain SQL. */
     private static final Set<String> NATIVE_QUERY_METHODS = Set.of(
             "createNativeQuery",
             "createNativeMutationQuery",
@@ -103,7 +96,6 @@ class PersistenceArchitectureTest {
             "createNamedStoredProcedureQuery",
             "createStoredProcedureCall");
 
-    /** The Spring Data auditing annotations, which only work with the auditing entity listener. */
     private static final Set<Class<? extends Annotation>> AUDITING_ANNOTATIONS =
             Set.of(CreatedDate.class, LastModifiedDate.class, CreatedBy.class, LastModifiedBy.class);
 
@@ -135,8 +127,6 @@ class PersistenceArchitectureTest {
             javaClass -> javaClass.isAnnotatedWith(Entity.class)
                     || javaClass.isAnnotatedWith(Embeddable.class)
                     || javaClass.isAnnotatedWith(MappedSuperclass.class));
-
-    // --- Persistence -----------------------------------------------------------------------
 
     @ArchTest
     static final ArchRule production_code_does_not_use_plain_sql = noClasses()
@@ -263,8 +253,6 @@ class PersistenceArchitectureTest {
             .because("a write from a stale copy must fail instead of overwriting a newer row: every table that"
                     + " is updated in place has a VERSION column");
 
-    // --- Types -----------------------------------------------------------------------------
-
     @ArchTest
     static final ArchRule production_code_uses_only_the_time_types_of_the_convention = noClasses()
             .that()
@@ -291,8 +279,6 @@ class PersistenceArchitectureTest {
             .because("without @JdbcTypeCode(INTERVAL_SECOND) Hibernate maps a Duration to NUMERIC nanoseconds"
                     + " (docs/coding-convention/backend-java-persistence.md \"Time values\")");
 
-    // --- Shared libraries --------------------------------------------------------------------
-
     @ArchTest
     static final ArchRule libraries_depend_only_on_libraries = noClasses()
             .that()
@@ -302,7 +288,6 @@ class PersistenceArchitectureTest {
             .because("a shared library holds technical code only: it cannot even name a domain, BFF or"
                     + " orchestration type");
 
-    /** Top-level project classes, without {@code package-info} and generated nested types. */
     private static GivenClassesConjunction topLevelClasses() {
         return classes().that().areTopLevelClasses().and().doNotHaveSimpleName("package-info");
     }
@@ -446,7 +431,6 @@ class PersistenceArchitectureTest {
         };
     }
 
-    /** An enum, or a collection or array of one. */
     private static boolean holdsEnums(JavaType type) {
         if (type.toErasure().isEnum()) {
             return true;

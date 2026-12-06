@@ -37,10 +37,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/**
- * Partial visibility through the API: who may make an analysis partial, what a visitor without a session reads
- * of it, and that nothing else is open to the visitor.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 // Closes the context (and its database container) when the class is done: the container engine of a laptop
