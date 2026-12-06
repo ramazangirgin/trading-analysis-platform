@@ -9,7 +9,6 @@ import tools.jackson.databind.JsonNode;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 
-/** The roles API over HTTP: its permissions, the rules of built-in and assigned roles, and the effect on sessions. */
 class RolesApiIntegrationTest extends UsersApiTestBase {
 
     @Test

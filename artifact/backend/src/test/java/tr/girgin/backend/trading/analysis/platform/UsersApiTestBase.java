@@ -31,10 +31,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/**
- * What the user management tests share: a running platform (one context for the subclasses, with a shell script in
- * place of ta-runner) and helpers to create users, log them in and read the answers.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 abstract class UsersApiTestBase {
@@ -89,7 +85,6 @@ abstract class UsersApiTestBase {
         return userRepositoryPort;
     }
 
-    // A stored enabled user with the given roles and TestSession.PASSWORD.
     Account newAccount(RoleId... roleIds) {
         String username = TestSession.createUser(userRepositoryPort, passwordHasherPort, true, roleIds);
         return new Account(
@@ -115,14 +110,12 @@ abstract class UsersApiTestBase {
         return login(newAccount(RoleId.ADMIN));
     }
 
-    // A logged-in user whose only role holds exactly the given permissions.
     TestSession userWithPermissions(Permission... permissions) throws Exception {
         RoleId role = new RoleId(UUID.randomUUID().toString());
         roleRepositoryPort.save(new Role(role, "test-" + role.value(), false, "test role", Set.of(permissions), null));
         return login(newAccount(role));
     }
 
-    // Locks the account until the given time, as failed logins do.
     void lock(Account account, Instant until) {
         User user = userRepositoryPort
                 .findByUsername(new Username(account.username()))
@@ -160,7 +153,6 @@ abstract class UsersApiTestBase {
                 .toList();
     }
 
-    // A JSON array of role IDs.
     static String ids(RoleId... roleIds) {
         return Stream.of(roleIds).map(id -> "\"" + id.value() + "\"").collect(Collectors.joining(",", "[", "]"));
     }

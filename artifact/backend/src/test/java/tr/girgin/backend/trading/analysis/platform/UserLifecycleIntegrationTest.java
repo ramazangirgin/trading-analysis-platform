@@ -18,13 +18,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Pe
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
 
-/**
- * Disabling, resetting and demoting users through HTTP: the guard rails that keep an admin, and the sessions and
- * event streams that end at once.
- */
 class UserLifecycleIntegrationTest extends UsersApiTestBase {
-
-    // ---- disable and enable ----
 
     @Test
     void disablingAUserEndsTheirSessionAndStreamAndBlocksTheirLogin() throws Exception {
@@ -71,8 +65,6 @@ class UserLifecycleIntegrationTest extends UsersApiTestBase {
         assertThat(api.statusCode()).isEqualTo(401);
         assertThat(errorCode(api)).isEqualTo("unauthorized");
     }
-
-    // ---- guard rails ----
 
     @Test
     void anAdminCannotDisableThemselvesOrRemoveTheirOwnAdminRole() throws Exception {
@@ -135,8 +127,6 @@ class UserLifecycleIntegrationTest extends UsersApiTestBase {
         }
     }
 
-    // ---- role changes ----
-
     @Test
     void aRoleChangeEndsTheSessionsOfTheTargetOnly() throws Exception {
         TestSession admin = admin();
@@ -183,8 +173,6 @@ class UserLifecycleIntegrationTest extends UsersApiTestBase {
         assertThat(admin.send("GET", "/api/users", null).statusCode()).isEqualTo(200);
         assertThat(otherSession.send("GET", "/api/users", null).statusCode()).isEqualTo(401);
     }
-
-    // ---- password reset ----
 
     @Test
     void aResetWithAGeneratedPasswordEndsSessionsUnlocksAndFlagsTheUser() throws Exception {
@@ -257,8 +245,6 @@ class UserLifecycleIntegrationTest extends UsersApiTestBase {
         assertThat(admin.send("GET", "/api/users", null).statusCode()).isEqualTo(401);
         login(account.username(), body(response).get("oneTimePassword").asString());
     }
-
-    // ---- the event stream ----
 
     private static String runRequest() {
         return """

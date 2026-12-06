@@ -66,11 +66,11 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP4: root module: root package (tests), part 4 of 4
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `RolesApiIntegrationTest.java` (test), `TestPlatformHome.java` (test), `TestSession.java` (test), `TradingPlatformApplicationTests.java` (test), `UserLifecycleIntegrationTest.java` (test), `UsersApiIntegrationTest.java` (test), `UsersApiTestBase.java` (test)
 - **Steps**:
-  - [ ] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
+  - [x] Delete, keep or rewrite each Javadoc and `//` comment of the files (Design)
 - **Tests**: none new; `mise run gradle :backend:test` and `mise run check` pass.
 
 ### WP5: Remove the temporary filter

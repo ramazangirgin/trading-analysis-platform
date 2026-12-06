@@ -17,10 +17,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.password.PasswordHasherPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 
-/**
- * A client of a running platform, as the SPA behaves: it keeps the cookies the server sets and echoes the
- * {@code XSRF-TOKEN} cookie in the {@code X-XSRF-TOKEN} header of every request.
- */
 final class TestSession {
 
     static final String PASSWORD = "correct horse battery staple";
@@ -39,14 +35,13 @@ final class TestSession {
         this.port = port;
     }
 
-    // A client without a session that has read the CSRF cookie, as a page does before it shows the login form.
     static TestSession anonymous(int port) throws IOException, InterruptedException {
         TestSession session = new TestSession(port);
         session.send(session.builder("/api/auth/me").GET());
         return session;
     }
 
-    // A client logged in as a new enabled user with the given roles (none: a user without any permission).
+    // No roles: a user without any permission.
     static TestSession loggedIn(
             int port, UserRepositoryPort userRepositoryPort, PasswordHasherPort passwordHasherPort, RoleId... roles)
             throws IOException, InterruptedException {
@@ -59,7 +54,6 @@ final class TestSession {
         return session;
     }
 
-    /** Stores a user with the given roles, a unique username and {@link #PASSWORD}; returns the username. */
     static String createUser(
             UserRepositoryPort userRepositoryPort,
             PasswordHasherPort passwordHasherPort,
@@ -68,7 +62,6 @@ final class TestSession {
         return storeUser(userRepositoryPort, passwordHasherPort, enabled, false, roles);
     }
 
-    /** Stores an enabled user with a unique username and {@link #PASSWORD} who must change it; returns the username. */
     static String createUserWhoMustChangePassword(
             UserRepositoryPort userRepositoryPort, PasswordHasherPort passwordHasherPort, RoleId... roles) {
         return storeUser(userRepositoryPort, passwordHasherPort, true, true, roles);
@@ -97,10 +90,8 @@ final class TestSession {
         return username;
     }
 
-    /**
-     * A body the request validation accepts for the endpoint, so a refusal can only come from the permission
-     * check: bean validation runs before the delegate method (and its permission) is called.
-     */
+    // Bean validation runs before the delegate method (and its permission) is called, so a body it rejects
+    // would hide a permission refusal.
     static String validBody(String method, String path) {
         String body = "{}";
         if (path.startsWith("/api/analyses")) {
@@ -162,12 +153,10 @@ final class TestSession {
         return cookies.get(name);
     }
 
-    /** Puts a cookie on this client, e.g. a session ID the server has since ended. */
     void setCookie(String name, String value) {
         cookies.put(name, value);
     }
 
-    /** Sends this header on every following request, as a reverse proxy does; returns this client. */
     TestSession withHeader(String name, String value) {
         headers.put(name, value);
         return this;
@@ -187,7 +176,6 @@ final class TestSession {
         return send(request, HttpResponse.BodyHandlers.ofString(), true);
     }
 
-    // Sends with the cookies and the CSRF header; the request is built with builder(path).
     <T> HttpResponse<T> send(HttpRequest.Builder request, HttpResponse.BodyHandler<T> handler)
             throws IOException, InterruptedException {
         return send(request, handler, true);
@@ -207,7 +195,6 @@ final class TestSession {
         return response;
     }
 
-    /** A request builder for a path of this platform. */
     HttpRequest.Builder builder(String path) {
         return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
     }
