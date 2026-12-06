@@ -236,8 +236,6 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .resideInAPackage(ORCHESTRATION);
 
-    // See docs/coding-convention/backend-java-package-structure.md.
-
     @ArchTest
     static final ArchRule module_root_packages_hold_no_classes = topLevelClasses()
             .should()
