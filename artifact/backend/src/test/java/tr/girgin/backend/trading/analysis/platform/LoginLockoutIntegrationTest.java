@@ -29,10 +29,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.library.persistence.MutableTestClock;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/**
- * The lockout and the IP limit through HTTP, with 3 wrong passwords locking an account for 15 minutes and 10
- * failed logins per address in 5 minutes. A clock that the test moves stands for the passing time.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 class LoginLockoutIntegrationTest {

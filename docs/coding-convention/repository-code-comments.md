@@ -78,9 +78,7 @@ deleted?
 | `TAP-C2` | Checkstyle | a `TODO` or `FIXME` without an issue number (`TODO #123: ...`) | main and test sources of every backend module |
 | `ERA` | ruff | commented-out code | `artifact/ta-runner` |
 
-See [backend-java-checkstyle.md](backend-java-checkstyle.md) for the rules, and the
-[temporary filters (#276)](backend-java-checkstyle.md#temporary-filters-276) that keep the build
-green until the existing Javadoc and comments are cleaned up.
+See [backend-java-checkstyle.md](backend-java-checkstyle.md) for the rules.
 
 What no tool catches, so the review agent and the developer's review of the pull request do:
 

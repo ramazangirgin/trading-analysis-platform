@@ -205,19 +205,6 @@ Suppressions in the code today:
 | `TAP-D7` | `MethodSecurityConfig.requiresPermissionAdvisor` | Spring needs the static `@Bean` interceptor before it creates the configuration |
 | `LineLength` | test fixtures holding runner protocol lines | a protocol line stays on one line |
 
-### Temporary filters (#276)
-
-`TAP-J1` and `TAP-C1` went in before their findings were fixed: about 560 Javadoc blocks in about 360
-files would have made one pull request unreviewable, so the rule "a project rule goes in with its
-findings fixed" is set aside for #276. Until a cleanup plan has fixed its modules, a
-`SuppressionSingleFilter` per rule in `checkstyle.xml` (headed `Temporary (#276, plan <n>)`) hides the
-findings there. Each plan removes its own block; the fixtures never match a filter, because their path
-does not start with `artifact/backend/`.
-
-| Plan | Plan file (`.plans/`) | Modules (`artifact/backend/...`) |
-|---|---|---|
-| 9 | `276-comments-backend-root.md` | the root module (`src`; `TAP-C1` reports only its tests) |
-
 ## Adding or changing a rule
 
 Follow [Changing a convention](README.md#changing-a-convention): change this document, the config

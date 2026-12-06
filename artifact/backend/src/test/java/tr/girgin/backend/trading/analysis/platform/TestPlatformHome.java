@@ -6,10 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.springframework.test.context.DynamicPropertyRegistry;
 
-/**
- * A throwaway platform home per test class, also used as the data dir, so tests never touch
- * ~/.tradingagents-platform or ~/.tradingagents.
- */
+// The home is also the data dir, so tests never touch ~/.tradingagents-platform or ~/.tradingagents.
 final class TestPlatformHome {
 
     private TestPlatformHome() {}

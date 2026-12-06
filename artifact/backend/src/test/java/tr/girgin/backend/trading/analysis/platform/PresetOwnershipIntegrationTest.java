@@ -26,7 +26,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.outbound
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 import tr.girgin.backend.trading.analysis.platform.orchestration.ownership.inbound.AssignPresetOwnersUseCase;
 
-/** Who sees which preset: a user only their own, an admin everyone's, and the unowned go to the first admin. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 class PresetOwnershipIntegrationTest {

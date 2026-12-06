@@ -74,7 +74,6 @@ class ArchitectureTest {
         BASE + ".domain.*.core.model..", BASE + ".orchestration.*.model..", BASE + ".bff.controller.api.model.."
     };
 
-    /** Shared helper packages under {@code adapter} that serve several ports and implement none. */
     private static final String[] SHARED_ADAPTER_PACKAGES = {BASE + ".domain.analysis.adapter.eventline"};
 
     private static final DescribedPredicate<JavaClass> MAPSTRUCT_MAPPER =
@@ -89,14 +88,11 @@ class ArchitectureTest {
 
     private static final DescribedPredicate<JavaClass> MAPSTRUCT_CONFIG = MAPPER_CONFIG.or(MAPPING_CONTROL);
 
-    /** A domain's schema and Flyway bean: only a {@code @Configuration} in {@code adapter.persistence} qualifies. */
     private static final DescribedPredicate<JavaClass> PERSISTENCE_CONFIGURATION =
             JavaClass.Predicates.simpleNameEndingWith("PersistenceConfiguration")
                     .and(annotatedWith(Configuration.class))
                     .and(resideInAPackage(BASE + ".domain.*.adapter.persistence"))
                     .as("a <Domain>PersistenceConfiguration @Configuration in adapter.persistence");
-
-    // --- BFF -------------------------------------------------------------------------------
 
     @ArchTest
     static final ArchRule bff_api_does_not_use_domain_models = noClasses()
@@ -156,8 +152,6 @@ class ArchitectureTest {
             .should()
             .dependOnClassesThat()
             .resideInAPackage(BFF);
-
-    // --- Domains ---------------------------------------------------------------------------
 
     @ArchTest
     static final ArchRule domain_services_are_only_used_by_themselves = classes()
@@ -241,9 +235,6 @@ class ArchitectureTest {
             .should()
             .dependOnClassesThat()
             .resideInAPackage(ORCHESTRATION);
-
-    // --- Package placement -----------------------------------------------------------------
-    // Every kind of class has one place; see docs/coding-convention/backend-java-package-structure.md.
 
     @ArchTest
     static final ArchRule module_root_packages_hold_no_classes = topLevelClasses()
@@ -469,8 +460,6 @@ class ArchitectureTest {
             .orShould()
             .beAnnotatedWith(RestControllerAdvice.class);
 
-    // --- Mapping ---------------------------------------------------------------------------
-
     @ArchTest
     static final ArchRule mappers_live_at_layer_boundaries = classes()
             .that()
@@ -530,7 +519,6 @@ class ArchitectureTest {
         };
     }
 
-    /** Top-level project classes, without {@code package-info} and generated nested types. */
     private static GivenClassesConjunction topLevelClasses() {
         return classes().that().areTopLevelClasses().and().doNotHaveSimpleName("package-info");
     }

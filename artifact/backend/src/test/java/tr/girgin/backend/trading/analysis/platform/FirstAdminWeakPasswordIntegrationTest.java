@@ -10,13 +10,12 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.core.NestedExceptionUtils;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/** The password policy at startup: a weak configured first-admin password or a bad minimum stops it. */
 class FirstAdminWeakPasswordIntegrationTest {
 
     private static final Path HOME = TestPlatformHome.create();
     private static final String WEAK_PASSWORD = "Xy7-weak";
 
-    /** Starts the application; the settings are command-line arguments, so they win over application.properties. */
+    // Command-line arguments win over application.properties.
     private static void start(String... settings) {
         String[] args = Stream.concat(
                         Stream.of(

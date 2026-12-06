@@ -58,16 +58,6 @@
         <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]).*$"/>
     </module>
 
-    <!-- Temporary (#276, plan 9): removed by .plans/276-comments-backend-root.md -->
-    <module name="SuppressionSingleFilter">
-        <property name="id" value="TAP-J1"/>
-        <property name="files" value="artifact[\\/]backend[\\/]src[\\/]"/>
-    </module>
-    <module name="SuppressionSingleFilter">
-        <property name="id" value="TAP-C1"/>
-        <property name="files" value="artifact[\\/]backend[\\/]src[\\/]"/>
-    </module>
-
     <!-- Files ===================================================================================== -->
     <module name="NewlineAtEndOfFile"/>
     <module name="FileTabCharacter">

@@ -30,13 +30,9 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
 
-/**
- * The guard against a forgotten endpoint: every {@code /api} handler method of the application is sent a
- * request. A user without a role is refused (403) everywhere except on the open routes, and an admin is
- * refused nowhere, so an endpoint without a permission ({@code @RequiresPermission} on its delegate method)
- * fails the build. The Checkstyle rule {@code TAP-A1} catches a delegate method with neither
- * {@code @RequiresPermission} nor {@code @NoPermissionRequired} at build time already.
- */
+// Guard against a forgotten endpoint: a user without a role is refused (403) on every /api route except the
+// open ones, an admin on none, so an endpoint without a permission fails here. TAP-A1 catches the missing
+// annotation at build time already.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)
 class EndpointPermissionsIntegrationTest {

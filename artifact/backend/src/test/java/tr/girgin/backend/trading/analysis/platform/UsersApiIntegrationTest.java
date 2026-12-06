@@ -13,11 +13,6 @@ import tools.jackson.databind.JsonNode;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 
-/**
- * The user management API through HTTP: the permissions of every endpoint, creating users, reading them and
- * changing their roles. Disabling, the guard rails and the sessions that end are in
- * {@link UserLifecycleIntegrationTest}.
- */
 class UsersApiIntegrationTest extends UsersApiTestBase {
 
     private static final String NEW_PASSWORD = "a brand new password";
@@ -38,8 +33,6 @@ class UsersApiIntegrationTest extends UsersApiTestBase {
         boolean hasBody = !endpoint[0].equals("GET") && !endpoint[1].endsWith("/unlock");
         return session.send(endpoint[0], endpoint[1], hasBody ? TestSession.validBody(endpoint[0], endpoint[1]) : null);
     }
-
-    // ---- permissions ----
 
     @Test
     void everyEndpointAnswers401WithoutASession() throws Exception {
@@ -111,8 +104,6 @@ class UsersApiIntegrationTest extends UsersApiTestBase {
                         .statusCode())
                 .isEqualTo(201);
     }
-
-    // ---- create ----
 
     @Test
     void aUserCreatedWithAnEnteredPasswordLogsInAndMustChangeIt() throws Exception {
@@ -207,8 +198,6 @@ class UsersApiIntegrationTest extends UsersApiTestBase {
         }
     }
 
-    // ---- list and get ----
-
     @Test
     void listAndGetShowRolesStatusLockAndLastLogin() throws Exception {
         TestSession admin = admin();
@@ -287,8 +276,6 @@ class UsersApiIntegrationTest extends UsersApiTestBase {
                 .orElseThrow();
         assertThat(texts(viewer.get("permissions"))).isNotEmpty().doesNotContain("user:manage");
     }
-
-    // ---- update ----
 
     @Test
     void anAdminChangesTheRolesOfAUser() throws Exception {
