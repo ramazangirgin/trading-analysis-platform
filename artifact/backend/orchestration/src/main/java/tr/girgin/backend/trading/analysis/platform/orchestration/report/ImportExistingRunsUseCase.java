@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.report;
 
 import java.time.Clock;
 import java.time.Duration;

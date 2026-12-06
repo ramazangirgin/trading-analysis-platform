@@ -6,7 +6,7 @@ import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.Impo
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.config.RequiresPermission;
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.ImportResultToImportResultDtoMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
-import tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound.ImportExistingRunsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.report.ImportExistingRunsUseCase;
 
 @Service
 class ReportsApiDelegateImpl implements ReportsApiDelegate {

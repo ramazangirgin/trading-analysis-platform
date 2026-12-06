@@ -111,12 +111,12 @@ the imports of the files listed.
 
 ### WP6: Move report
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `GetAnalysisPricesUseCase`, `GetAnalysisReportUseCase`, `ImportExistingRunsUseCase`
   and their tests; `bff/impl/.../AnalysesApiDelegateImpl.java`, `bff/impl/.../ReportsApiDelegateImpl.java`
 - **Steps**:
-  - [ ] Move the classes and fix the two delegates' imports.
+  - [x] Move the classes and fix the two delegates' imports.
 - **Tests**: the moved `*UseCaseTest`s pass; `:backend:bff:impl` compiles.
 
 ### WP7: Drop inbound from the orchestration rules

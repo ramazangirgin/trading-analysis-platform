@@ -55,8 +55,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.StartAnalysisWithDefaultsUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.ViewAnalysesUseCase;
-import tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound.GetAnalysisPricesUseCase;
-import tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound.GetAnalysisReportUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.report.GetAnalysisPricesUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.report.GetAnalysisReportUseCase;
 
 @Service
 // ClassFanOutComplexity: the analyses API's delegate, with an inbound port or use case and a mapper per endpoint.
