@@ -56,12 +56,12 @@ the imports of the files listed.
 
 ### WP1: ArchUnit accepts the feature root
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/OrchestrationArchitectureTest.java`,
   `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/ArchitectureTest.java`
 - **Steps**:
-  - [ ] Apply the rule changes of "Design" with the new names, but let each rule accept
+  - [x] Apply the rule changes of "Design" with the new names, but let each rule accept
     `orchestration.*.inbound` as well as the feature root, so nothing moved yet still passes.
 - **Tests**: `mise run gradle :backend:test --tests '*ArchitectureTest'` passes with no class
   moved.
