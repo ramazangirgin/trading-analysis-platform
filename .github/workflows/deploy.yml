@@ -34,6 +34,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs beside the deploy job, which waits for the approval. GitHub has no setting that mails only
+  # review requests; a mention by the workflow's token is mailed to the person mentioned.
+  notify:
+    name: Ask for approval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      REVIEWER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Mention the reviewer
+        run: |
+          title="Deploy approvals"
+          issue=$(gh issue list --state all --author "app/github-actions" --search "in:title \"$title\"" \
+            --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ -z "$issue" ]; then
+            url=$(gh issue create --title "$title" --body "Each deploy waiting for approval is announced here.")
+            issue=${url##*/}
+          fi
+          gh issue comment "$issue" --body "@$REVIEWER $TAG is waiting for your approval: $RUN_URL"
+
   deploy:
     name: Deploy to production
     runs-on: ubuntu-24.04
