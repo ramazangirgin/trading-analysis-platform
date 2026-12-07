@@ -255,9 +255,9 @@ older one than the latest, starts nothing.
 - **Email.** When a run starts, a second job mentions the repository owner with the tag and the
   run's link on the issue *Deploy approvals*, which it creates on the first run. GitHub mails the
   mention if email is on for *Participating, @mentions and custom* in your notification settings.
-- **One at a time.** Deploys never run in parallel and a running one is never cancelled. Of several
-  waiting, only the newest is kept: a deploy still waiting when a newer release is dispatched is
-  replaced by it, so you approve the newest only.
+- **One at a time.** Deploys never run in parallel and a running one is never cancelled. A deploy
+  waiting for approval holds back newer ones until you reject it. Of those held back, only the
+  newest is kept.
 - **Safe host key.** The runner pins the server's key (`DEPLOY_KNOWN_HOSTS`); an unknown or
   changed key stops the deploy.
 
