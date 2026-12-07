@@ -11,9 +11,10 @@
 # The `production` environment holds the SSH key, the host and its pinned host key, and requires the
 # developer's approval: the job waits for it and no secret is handed out before.
 #
-# Deploys run one at a time and a running one is never cancelled. GitHub keeps one pending run per
-# concurrency group and replaces it with a newer one, so of several releases queued behind a running
-# deploy, or still waiting for approval, only the newest is deployed.
+# Deploys run one at a time and a running one is never cancelled. A deploy waiting for approval
+# counts as running: reject it to get to a newer one. GitHub keeps one pending job per concurrency
+# group and replaces it with a newer one. The group is on the deploy job, not the workflow, so that a
+# queued run still sends its notification.
 
 name: Deploy
 run-name: Deploy ${{ inputs.tag }}
@@ -28,10 +29,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
 
 jobs:
   # Runs beside the deploy job, which waits for the approval. GitHub has no setting that mails only
@@ -58,7 +55,7 @@ jobs:
             url=$(gh issue create --title "$title" --body "Each deploy waiting for approval is announced here.")
             issue=${url##*/}
           fi
-          gh issue comment "$issue" --body "@$REVIEWER $TAG is waiting for your approval: $RUN_URL"
+          gh issue comment "$issue" --body "@$REVIEWER $TAG is waiting for your approval: $RUN_URL (reject any older deploy still waiting first)"
 
   deploy:
     name: Deploy to production
@@ -66,6 +63,9 @@ jobs:
     # The image build on the server runs inside Ansible's async: 3600; the time before the approval
     # does not count.
     timeout-minutes: 90
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     environment:
       name: production
       url: https://${{ vars.PUBLIC_DOMAIN }}
