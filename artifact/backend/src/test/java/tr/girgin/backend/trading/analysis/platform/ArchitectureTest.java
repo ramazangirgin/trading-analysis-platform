@@ -248,8 +248,7 @@ class ArchitectureTest {
                     BASE + ".domain.*.core",
                     BASE + ".domain.*.adapter",
                     BASE + ".library",
-                    BASE + ".orchestration",
-                    BASE + ".orchestration.*")
+                    BASE + ".orchestration")
             .because("a module's root package only groups its sub-packages (package-info aside)");
 
     @ArchTest

@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,13 +22,13 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ow
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.TestAnalyses;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportKey;
 
-class GetAnalysisReportUseCaseTest {
+class GetAnalysisPricesUseCaseTest {
 
     private static final OwnerId OWNER = new OwnerId("user-a");
-    private static final AnalysisAccess OWN = new AnalysisAccess(OWNER, false, false);
     private static final AnalysisAccess OTHERS = new AnalysisAccess(new OwnerId("user-b"), false, false);
+    private static final AnalysisAccess EVERYONE = new AnalysisAccess(new OwnerId("user-b"), true, false);
 
-    private final List<ReportKey> reportKeys = new ArrayList<>();
+    private final List<ReportKey> priceKeys = new ArrayList<>();
     private final Analysis analysis = TestAnalyses.queued(
             TestAnalyses.newId(),
             new AnalysisSpec(
@@ -51,24 +51,24 @@ class GetAnalysisReportUseCaseTest {
         }
         return analysis;
     };
-    private final GetAnalysisReportUseCase getAnalysisReportUseCase =
-            new GetAnalysisReportUseCase(getAnalysisPort, key -> {
-                reportKeys.add(key);
+    private final GetAnalysisPricesUseCase getAnalysisPricesUseCase =
+            new GetAnalysisPricesUseCase(getAnalysisPort, key -> {
+                priceKeys.add(key);
                 return Optional.empty();
             });
 
     @Test
-    void anotherUsersReportIsNotFound() {
-        assertThatThrownBy(() -> getAnalysisReportUseCase.getReport(analysis.id(), OTHERS))
+    void anotherUsersPricesAreNotFound() {
+        assertThatThrownBy(() -> getAnalysisPricesUseCase.getPrices(analysis.id(), OTHERS))
                 .isInstanceOfSatisfying(
                         AnalysisException.class, e -> assertThat(e.error()).isEqualTo(AnalysisError.NOT_FOUND));
-        assertThat(reportKeys).isEmpty();
+        assertThat(priceKeys).isEmpty();
     }
 
     @Test
-    void theOwnerGetsTheFilesOfTheAnalysisTickerAndDate() {
-        getAnalysisReportUseCase.getReport(analysis.id(), OWN);
+    void anAllUsersReaderGetsThePricesOfTheAnalysisTickerAndDate() {
+        getAnalysisPricesUseCase.getPrices(analysis.id(), EVERYONE);
 
-        assertThat(reportKeys).containsExactly(new ReportKey("NVDA", LocalDate.of(2026, 9, 25)));
+        assertThat(priceKeys).containsExactly(new ReportKey("NVDA", LocalDate.of(2026, 9, 25)));
     }
 }

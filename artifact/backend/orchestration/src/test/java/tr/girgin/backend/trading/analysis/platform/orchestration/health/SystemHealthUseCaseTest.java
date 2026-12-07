@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.health.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.health;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

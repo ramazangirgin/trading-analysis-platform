@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.analysisview;
 
 import java.util.List;
 import java.util.Map;

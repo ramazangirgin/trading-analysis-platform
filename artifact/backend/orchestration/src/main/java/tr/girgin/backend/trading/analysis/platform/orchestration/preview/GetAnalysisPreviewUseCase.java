@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.preview.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.preview;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;

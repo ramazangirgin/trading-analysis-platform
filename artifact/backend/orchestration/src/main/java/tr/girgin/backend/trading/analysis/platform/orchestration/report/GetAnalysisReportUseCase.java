@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.report.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.report;
 
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -6,25 +6,26 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
-import tr.girgin.backend.trading.analysis.platform.domain.report.core.inbound.GetPriceHistoryPort;
-import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.PriceHistory;
+import tr.girgin.backend.trading.analysis.platform.domain.report.core.inbound.GetReportPort;
+import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.Report;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.model.ReportKey;
 
 @Service
-public class GetAnalysisPricesUseCase {
+public class GetAnalysisReportUseCase {
 
     private final GetAnalysisPort getAnalysisPort;
-    private final GetPriceHistoryPort getPriceHistoryPort;
+    private final GetReportPort getReportPort;
 
-    GetAnalysisPricesUseCase(GetAnalysisPort getAnalysisPort, GetPriceHistoryPort getPriceHistoryPort) {
+    GetAnalysisReportUseCase(GetAnalysisPort getAnalysisPort, GetReportPort getReportPort) {
         this.getAnalysisPort = getAnalysisPort;
-        this.getPriceHistoryPort = getPriceHistoryPort;
+        this.getReportPort = getReportPort;
     }
 
-    // About a year of daily prices up to the trade date, from upstream's price cache.
-    public Optional<PriceHistory> getPrices(AnalysisId id, AnalysisAccess access) {
+    // Several runs of the same ticker and date share these files (upstream overwrites them), so this
+    // is the latest one's output.
+    public Optional<Report> getReport(AnalysisId id, AnalysisAccess access) {
         Analysis analysis = getAnalysisPort.get(id, access);
-        return getPriceHistoryPort.get(
+        return getReportPort.get(
                 new ReportKey(analysis.spec().ticker(), analysis.spec().tradeDate()));
     }
 }

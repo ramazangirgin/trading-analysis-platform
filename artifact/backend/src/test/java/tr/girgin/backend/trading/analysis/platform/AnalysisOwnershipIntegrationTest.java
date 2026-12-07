@@ -34,7 +34,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Ro
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.password.PasswordHasherPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.TestDatabaseConfiguration;
-import tr.girgin.backend.trading.analysis.platform.orchestration.ownership.inbound.AssignAnalysisOwnersUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.ownership.AssignAnalysisOwnersUseCase;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestDatabaseConfiguration.class)

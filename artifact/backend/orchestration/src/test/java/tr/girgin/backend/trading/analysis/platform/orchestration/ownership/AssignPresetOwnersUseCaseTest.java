@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.orchestration.ownership.inbound;
+package tr.girgin.backend.trading.analysis.platform.orchestration.ownership;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -10,53 +10,53 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.OptimisticLockingFailureException;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.AssignUnownedAnalysesPort;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.UserDirectoryPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
+import tr.girgin.backend.trading.analysis.platform.domain.settings.core.inbound.AssignUnownedPresetsPort;
+import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.OwnerId;
 
-class AssignAnalysisOwnersUseCaseTest {
+class AssignPresetOwnersUseCaseTest {
 
     private final List<OwnerId> assignedTo = new ArrayList<>();
 
     @Test
-    void givesTheAnalysesWithoutAnOwnerToTheFirstAdmin() {
-        AssignAnalysisOwnersUseCase assignAnalysisOwnersUseCase = service(Optional.of(new UserId("admin-1")));
+    void givesThePresetsWithoutAnOwnerToTheFirstAdmin() {
+        AssignPresetOwnersUseCase assignPresetOwnersUseCase = service(Optional.of(new UserId("admin-1")));
 
-        assignAnalysisOwnersUseCase.assignUnownedToFirstAdmin();
+        assignPresetOwnersUseCase.assignUnownedToFirstAdmin();
 
         assertThat(assignedTo).containsExactly(new OwnerId("admin-1"));
     }
 
     @Test
     void doesNothingBeforeThereIsAFirstAdmin() {
-        AssignAnalysisOwnersUseCase assignAnalysisOwnersUseCase = service(Optional.empty());
+        AssignPresetOwnersUseCase assignPresetOwnersUseCase = service(Optional.empty());
 
-        assignAnalysisOwnersUseCase.assignUnownedToFirstAdmin();
+        assignPresetOwnersUseCase.assignUnownedToFirstAdmin();
 
         assertThat(assignedTo).isEmpty();
     }
 
     @Test
-    void doesNotFailTheStartWhenTheImportChangesTheAnalysesAtTheSameTime() {
-        AssignAnalysisOwnersUseCase assignAnalysisOwnersUseCase = service(Optional.of(new UserId("admin-1")), _ -> {
+    void doesNotFailTheStartWhenAPresetChangesAtTheSameTime() {
+        AssignPresetOwnersUseCase assignPresetOwnersUseCase = service(Optional.of(new UserId("admin-1")), _ -> {
             throw new OptimisticLockingFailureException("stale version");
         });
 
-        assertThatCode(assignAnalysisOwnersUseCase::assignUnownedToFirstAdmin).doesNotThrowAnyException();
+        assertThatCode(assignPresetOwnersUseCase::assignUnownedToFirstAdmin).doesNotThrowAnyException();
     }
 
-    private AssignAnalysisOwnersUseCase service(Optional<UserId> firstAdmin) {
+    private AssignPresetOwnersUseCase service(Optional<UserId> firstAdmin) {
         return service(firstAdmin, owner -> {
             assignedTo.add(owner);
             return 3;
         });
     }
 
-    private AssignAnalysisOwnersUseCase service(
-            Optional<UserId> firstAdmin, AssignUnownedAnalysesPort assignUnownedAnalysesPort) {
-        return new AssignAnalysisOwnersUseCase(
+    private AssignPresetOwnersUseCase service(
+            Optional<UserId> firstAdmin, AssignUnownedPresetsPort assignUnownedPresetsPort) {
+        return new AssignPresetOwnersUseCase(
                 new UserDirectoryPort() {
                     @Override
                     public Optional<UserId> firstAdmin() {
@@ -68,6 +68,6 @@ class AssignAnalysisOwnersUseCaseTest {
                         return Map.of();
                     }
                 },
-                assignUnownedAnalysesPort);
+                assignUnownedPresetsPort);
     }
 }
