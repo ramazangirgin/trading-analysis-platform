@@ -143,11 +143,11 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP5: User saves copy through the mapper
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/domain/identity/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/identity/adapter/persistence/mapper/UserToUserEntityMapper.java`, `artifact/backend/domain/identity/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/identity/adapter/persistence/JpaUserRepositoryAdapter.java`
 - **Steps**:
-  - [ ] Add the `@MappingTarget` overload (ignoring ID, version, `createdAt`, `updatedAt`); `copyOnto` keeps the version check and the `updatedAt` reset and maps the rest.
+  - [x] Add the `@MappingTarget` overload (ignoring ID, version, `createdAt`, `updatedAt`); `copyOnto` keeps the version check and the `updatedAt` reset and maps the rest.
 - **Tests**: the existing `JpaIdentityRepositoryTest` proves it unchanged: field and role replacement
   (`updatingAUserReplacesItsFieldsAndRoleAssignments`, `aResaveThatOnlyChangesTheRoleAssignmentsMovesUpdatedAt`),
   `createdAt` kept and `updatedAt` moved, the stale writes, the duplicate username.
