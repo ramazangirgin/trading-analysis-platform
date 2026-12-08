@@ -201,7 +201,7 @@ Why these choices:
 - **Aggregates refer to each other by ID.** Loading a user never loads its roles.
 
 Entities are classes, as JPA needs: a public no-arg constructor, accessors for MapStruct, and no
-no logic at all ([No behaviour](#no-behaviour-in-the-persistence-layer)). Entities do not
+logic at all ([No behaviour](#no-behaviour-in-the-persistence-layer)). Entities do not
 override `equals` / `hashCode`; adapters compare domain records, never entities. The ID embeddables
 do, by `value`, and are `Serializable`, as JPA requires of an `@EmbeddedId`.
 
