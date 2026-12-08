@@ -69,13 +69,10 @@ class JpaPresetRepositoryAdapter implements PresetRepositoryPort {
     }
 
     @Override
-    @Transactional
-    public int assignOwnerWhereMissing(OwnerId owner) {
-        List<PresetEntity> unowned = presetJpaRepository.findByOwnerIsNull();
-        unowned.forEach(entity -> {
-            entity.setOwner(owner);
-            presetJpaRepository.saveAndFlush(entity);
-        });
-        return unowned.size();
+    @Transactional(readOnly = true)
+    public List<Preset> findWithoutOwner() {
+        return presetJpaRepository.findByOwnerIsNull().stream()
+                .map(presetEntityToPresetMapper::map)
+                .toList();
     }
 }

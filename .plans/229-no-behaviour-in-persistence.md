@@ -132,11 +132,11 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP4: The settings core assigns missing preset owners
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/domain/settings/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/settings/core/outbound/persistence/PresetRepositoryPort.java`, `artifact/backend/domain/settings/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/settings/core/service/PresetService.java`, `artifact/backend/domain/settings/core/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/settings/core/service/PresetServiceTest.java`, `artifact/backend/domain/settings/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/settings/adapter/persistence/JpaPresetRepositoryAdapter.java`, `artifact/backend/domain/settings/adapter/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/settings/adapter/persistence/JpaPresetRepositoryAdapterTest.java`
 - **Steps**:
-  - [ ] Replace `assignOwnerWhereMissing` by `findWithoutOwner` in the port, the adapter and the test fake; `PresetService#assignUnowned` assigns.
+  - [x] Replace `assignOwnerWhereMissing` by `findWithoutOwner` in the port, the adapter and the test fake; `PresetService#assignUnowned` assigns.
 - **Tests**: `PresetServiceTest`: only unowned presets get the owner, the count is returned, a second
   run returns 0. `JpaPresetRepositoryAdapterTest`: `assignOwnerWhereMissingSetsOnlyMissingOwnersAndRaisesTheirVersion`
   becomes a test that `findWithoutOwner` returns only presets without an owner.
