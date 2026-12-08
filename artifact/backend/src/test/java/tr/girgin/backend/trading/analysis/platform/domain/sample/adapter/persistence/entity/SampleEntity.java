@@ -26,6 +26,10 @@ public class SampleEntity {
         this.name = name;
     }
 
+    public SampleEntity(SampleEntity other) {
+        this.name = other.name.trim();
+    }
+
     @PostLoad
     void markLoaded() {
         this.loaded = true;

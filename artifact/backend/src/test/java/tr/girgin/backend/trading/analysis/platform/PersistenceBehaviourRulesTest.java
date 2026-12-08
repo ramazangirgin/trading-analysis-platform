@@ -16,7 +16,8 @@ class PersistenceBehaviourRulesTest {
     @Test
     void anEntityMayOnlyHoldAccessorsOverridesAndCallbacks() {
         assertThat(violations(PersistenceArchitectureTest.entities_hold_only_state))
-                .hasSize(2)
+                .hasSize(3)
+                .anySatisfy(violation -> assertThat(violation).contains("SampleEntity.<init>("))
                 .anySatisfy(violation -> assertThat(violation).contains("SampleEntity.copyOnto("))
                 .anySatisfy(violation -> assertThat(violation).contains("SampleEntity.setTitle("));
     }
