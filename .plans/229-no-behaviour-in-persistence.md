@@ -196,12 +196,13 @@ rule.
 
 ## Open questions
 
+None. Answered by the developer:
+
 - **Move `assignOwnerWhereMissing` into the cores (WP3, WP4), or keep it as a bulk write that the
-  adapter rule exempts?** Its condition and value are named by the port, so it can be read as
-  storage. Recommended: move it; it is the one adapter code that sets a domain field, the cores'
-  test fakes already implement it this way, and an exemption would weaken the rule for every later
-  adapter. The cost is one transaction per record instead of one for all (see "Design").
-- **Prove the ArchUnit rules with fixture classes (WP6)?** No `PersistenceArchitectureTest` rule has
-  such a test today; the library's catalog checks do. Recommended: yes for these two, since their
-  conditions are custom code (accessor detection, the audit-field exemption) that could pass
-  everything by mistake.
+  adapter rule exempts?** Decided: move it into the cores. It is the one adapter code that sets a
+  domain field, the cores' test fakes already implement it this way, and an exemption would weaken
+  the rule for every later adapter. The cost, one transaction per record instead of one for all, is
+  accepted (see "Design").
+- **Prove the ArchUnit rules with fixture classes (WP6)?** Decided: yes, for these two rules, since
+  their conditions are custom code (accessor detection, the audit-field exemption) that could pass
+  everything by mistake. No other `PersistenceArchitectureTest` rule gets such a test in this plan.
