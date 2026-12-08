@@ -154,12 +154,12 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP6: ArchUnit rules for entities and adapters
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP3, WP4, WP5
 - **Files**: `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/PersistenceArchitectureTest.java`, `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/PersistenceBehaviourRulesTest.java`, `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/sample/adapter/persistence/entity/SampleEntity.java`, `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/sample/adapter/persistence/JpaSampleRepositoryAdapter.java`
 - **Steps**:
-  - [ ] Add `entities_hold_only_state` and `persistence_adapters_write_entities_only_through_mappers`.
-  - [ ] `PersistenceBehaviourRulesTest` imports the two fixtures (a `SampleEntity` with a copy method and a setter that calls a method, an adapter that calls a domain-field setter and an audit-field setter) and asserts each rule reports exactly the violations it should, and none for the accessors, overrides, callback and audit setter.
+  - [x] Add `entities_hold_only_state` and `persistence_adapters_write_entities_only_through_mappers`.
+  - [x] `PersistenceBehaviourRulesTest` imports the two fixtures (a `SampleEntity` with a copy method and a setter that calls a method, an adapter that calls a domain-field setter and an audit-field setter) and asserts each rule reports exactly the violations it should, and none for the accessors, overrides, callback and audit setter.
 - **Tests**: `PersistenceArchitectureTest` passes on the code of WP1–WP5; `PersistenceBehaviourRulesTest` proves both rules fail on a violation.
 
 ### WP7: Agent prompts check the rule

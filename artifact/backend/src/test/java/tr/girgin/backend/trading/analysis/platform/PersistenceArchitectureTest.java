@@ -9,8 +9,11 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaConstructor;
 import com.tngtech.archunit.core.domain.JavaField;
+import com.tngtech.archunit.core.domain.JavaFieldAccess;
 import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.JavaParameterizedType;
 import com.tngtech.archunit.core.domain.JavaType;
@@ -32,6 +35,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Lob;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.PostRemove;
+import jakarta.persistence.PostUpdate;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreRemove;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
 import java.lang.annotation.Annotation;
@@ -51,6 +61,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -98,6 +109,15 @@ class PersistenceArchitectureTest {
 
     private static final Set<Class<? extends Annotation>> AUDITING_ANNOTATIONS =
             Set.of(CreatedDate.class, LastModifiedDate.class, CreatedBy.class, LastModifiedBy.class);
+
+    private static final Set<Class<? extends Annotation>> LIFECYCLE_CALLBACKS = Set.of(
+            PostLoad.class,
+            PrePersist.class,
+            PostPersist.class,
+            PreUpdate.class,
+            PostUpdate.class,
+            PreRemove.class,
+            PostRemove.class);
 
     private static final Set<Class<?>> RULED_OUT_TIME_TYPES = Set.of(
             LocalDateTime.class,
@@ -254,6 +274,24 @@ class PersistenceArchitectureTest {
                     + " is updated in place has a VERSION column");
 
     @ArchTest
+    static final ArchRule entities_hold_only_state = classes()
+            .that()
+            .resideInAPackage(DOMAIN_ADAPTER_ENTITY)
+            .should(holdOnlyState())
+            .because("a choice made in an entity is persistence code deciding on its own: the core builds the"
+                    + " record and the adapter stores it (docs/coding-convention/backend-java-persistence.md"
+                    + " \"No behaviour in the persistence layer\")");
+
+    @ArchTest
+    static final ArchRule persistence_adapters_write_entities_only_through_mappers = classes()
+            .that()
+            .resideInAPackage(DOMAIN_ADAPTER_PERSISTENCE)
+            .should(setNoEntityFieldExceptAuditFields())
+            .because("which fields a write covers and which value a field gets is the core's decision: a mapper"
+                    + " copies the whole record onto the entity (docs/coding-convention/backend-java-persistence.md"
+                    + " \"No behaviour in the persistence layer\")");
+
+    @ArchTest
     static final ArchRule production_code_uses_only_the_time_types_of_the_convention = noClasses()
             .that()
             .resideInAPackage(ROOT)
@@ -290,6 +328,94 @@ class PersistenceArchitectureTest {
 
     private static GivenClassesConjunction topLevelClasses() {
         return classes().that().areTopLevelClasses().and().doNotHaveSimpleName("package-info");
+    }
+
+    private static ArchCondition<JavaClass> holdOnlyState() {
+        return new ArchCondition<>("declare only accessors, overrides and JPA callbacks") {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                for (JavaMethod method : javaClass.getMethods()) {
+                    if (method.getModifiers().contains(JavaModifier.BRIDGE)
+                            || isOverride(javaClass, method)
+                            || isLifecycleCallback(method)
+                            || isAccessor(javaClass, method)) {
+                        continue;
+                    }
+                    events.add(SimpleConditionEvent.violated(
+                            method, method.getFullName() + " is neither an accessor, an override nor a JPA callback"));
+                }
+                for (JavaConstructor constructor : javaClass.getConstructors()) {
+                    boolean onlyConstructsAndSets = constructor.getCallsFromSelf().stream()
+                                    .allMatch(
+                                            call -> call.getTarget().getName().equals(JavaConstructor.CONSTRUCTOR_NAME))
+                            && constructor.getFieldAccesses().stream()
+                                    .allMatch(access -> access.getAccessType() == JavaFieldAccess.AccessType.SET);
+                    if (!onlyConstructsAndSets) {
+                        events.add(SimpleConditionEvent.violated(
+                                constructor, constructor.getFullName() + " does more than set fields"));
+                    }
+                }
+            }
+        };
+    }
+
+    private static boolean isOverride(JavaClass javaClass, JavaMethod method) {
+        return Stream.concat(javaClass.getAllRawSuperclasses().stream(), javaClass.getAllRawInterfaces().stream())
+                .flatMap(supertype -> supertype.getMethods().stream())
+                .filter(inherited -> !inherited.getModifiers().contains(JavaModifier.STATIC)
+                        && !inherited.getModifiers().contains(JavaModifier.PRIVATE))
+                .anyMatch(inherited -> inherited.getName().equals(method.getName())
+                        && inherited.getRawParameterTypes().size()
+                                == method.getRawParameterTypes().size());
+    }
+
+    private static boolean isLifecycleCallback(JavaMethod method) {
+        return LIFECYCLE_CALLBACKS.stream().anyMatch(method::isAnnotatedWith);
+    }
+
+    private static boolean isAccessor(JavaClass javaClass, JavaMethod method) {
+        String name = method.getName();
+        String prefix = Stream.of("get", "set", "is")
+                .filter(name::startsWith)
+                .findFirst()
+                .orElse("");
+        if (prefix.isEmpty() || name.length() == prefix.length()) {
+            return false;
+        }
+        String fieldName = fieldNameOfAccessor(name);
+        int parameters = prefix.equals("set") ? 1 : 0;
+        return javaClass.tryGetField(fieldName).isPresent()
+                && method.getRawParameterTypes().size() == parameters
+                && method.getCallsFromSelf().isEmpty()
+                && method.getFieldAccesses().stream()
+                        .allMatch(access -> access.getTarget().getName().equals(fieldName));
+    }
+
+    private static String fieldNameOfAccessor(String accessorName) {
+        String property = accessorName.substring(accessorName.startsWith("is") ? 2 : 3);
+        return Character.toLowerCase(property.charAt(0)) + property.substring(1);
+    }
+
+    private static ArchCondition<JavaClass> setNoEntityFieldExceptAuditFields() {
+        return new ArchCondition<>("set no entity field except the audit fields") {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                for (JavaMethodCall call : javaClass.getMethodCallsFromSelf()) {
+                    if (!resideInAPackage(DOMAIN_ADAPTER_ENTITY).test(call.getTargetOwner())
+                            || !call.getName().startsWith("set")
+                            || call.getName().length() == "set".length()) {
+                        continue;
+                    }
+                    boolean auditField = call.getTargetOwner()
+                            .tryGetField(fieldNameOfAccessor(call.getName()))
+                            .map(field -> AUDITING_ANNOTATIONS.stream().anyMatch(field::isAnnotatedWith))
+                            .orElse(false);
+                    if (!auditField) {
+                        events.add(SimpleConditionEvent.violated(call, call.getDescription()));
+                    }
+                }
+            }
+        };
     }
 
     private static ArchCondition<JavaClass> notUseNativeQueries() {
