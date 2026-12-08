@@ -19,7 +19,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persi
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.PartialAnalysisPage;
@@ -61,17 +60,6 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         AnalysisEntity stored = analysisJpaRepository
                 .findById(analysisIdToAnalysisIdEmbeddableMapper.map(analysis.id()))
                 .orElseThrow(() -> new IllegalStateException("No analysis " + analysis.id() + " to update"));
-        requireVersion(stored, analysis);
-        analysisToAnalysisEntityMapper.map(analysis, stored);
-        return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
-    }
-
-    @Override
-    @Transactional
-    public Analysis replaceImported(Analysis analysis) {
-        AnalysisEntity stored = analysisJpaRepository
-                .findByIdAndSource(analysisIdToAnalysisIdEmbeddableMapper.map(analysis.id()), AnalysisSource.EXTERNAL)
-                .orElseThrow(() -> new IllegalStateException("No imported analysis " + analysis.id() + " to replace"));
         requireVersion(stored, analysis);
         analysisToAnalysisEntityMapper.map(analysis, stored);
         return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));

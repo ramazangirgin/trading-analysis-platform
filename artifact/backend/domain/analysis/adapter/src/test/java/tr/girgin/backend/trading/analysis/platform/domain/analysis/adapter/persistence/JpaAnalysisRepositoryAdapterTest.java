@@ -116,11 +116,11 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void aStaleReplaceImportedFailsAndLeavesTheNewerRowUnchanged() {
+    void aStaleUpdateOfAnImportFailsAndLeavesTheNewerRowUnchanged() {
         Instant ended = Instant.parse("2026-09-27T21:34:35.383Z");
         Analysis stored = inserted(newImport(OWNER, "ZZSTALEIMP", ended));
         Analysis staleCopy = jpaAnalysisRepositoryAdapter.findById(stored.id()).orElseThrow();
-        Analysis firstWrite = jpaAnalysisRepositoryAdapter.replaceImported(imported(
+        Analysis firstWrite = jpaAnalysisRepositoryAdapter.update(imported(
                 stored.id(),
                 stored.version(),
                 OWNER,
@@ -131,7 +131,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 null,
                 ended));
 
-        assertThatThrownBy(() -> jpaAnalysisRepositoryAdapter.replaceImported(imported(
+        assertThatThrownBy(() -> jpaAnalysisRepositoryAdapter.update(imported(
                         staleCopy.id(),
                         staleCopy.version(),
                         OWNER,
@@ -263,7 +263,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void findsAndReplacesImportedRecordsByTheirSource() {
+    void findsAndUpdatesImportedRecordsByTheirExternalRef() {
         Instant ended = Instant.parse("2026-09-27T21:34:35.383Z");
         ExternalRun run = new ExternalRun(
                 "zz-a2cd",
@@ -279,7 +279,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 ended);
         Analysis imported = inserted(newImport(OWNER, "ZZIMP", ended));
 
-        Analysis replaced = jpaAnalysisRepositoryAdapter.replaceImported(imported(
+        Analysis replaced = jpaAnalysisRepositoryAdapter.update(imported(
                 imported.id(),
                 imported.version(),
                 OWNER,
@@ -295,15 +295,6 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 .contains(replaced);
         assertThat(jpaAnalysisRepositoryAdapter.findByExternalRef("run:zz-a2cd"))
                 .isEmpty();
-    }
-
-    @Test
-    void platformRunsAreNeverReplacedAsImported() {
-        Analysis queued = TestAnalyses.queued(TestAnalyses.newId(), spec("NVDA"), OWNER, Instant.now());
-        jpaAnalysisRepositoryAdapter.insert(queued);
-
-        assertThatThrownBy(() -> jpaAnalysisRepositoryAdapter.replaceImported(queued))
-                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test

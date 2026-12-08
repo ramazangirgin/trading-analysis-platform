@@ -196,15 +196,6 @@ final class Fakes {
         }
 
         @Override
-        public Analysis replaceImported(Analysis analysis) {
-            if (failOnWrite != null) {
-                throw failOnWrite;
-            }
-            rows.put(analysis.id(), analysis);
-            return analysis;
-        }
-
-        @Override
         public Optional<Analysis> findByExternalRef(String externalRef) {
             return rows.values().stream()
                     .filter(a -> externalRef.equals(a.externalRef()))

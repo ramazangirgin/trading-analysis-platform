@@ -105,12 +105,12 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP2: Remove replaceImported from the analysis port
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `artifact/backend/domain/analysis/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/outbound/persistence/AnalysisRepositoryPort.java`, `artifact/backend/domain/analysis/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/ExternalAnalysisService.java`, `artifact/backend/domain/analysis/core/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/Fakes.java`, `artifact/backend/domain/analysis/core/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/ExternalAnalysisServiceTest.java`, `artifact/backend/domain/analysis/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/JpaAnalysisRepositoryAdapter.java`, `artifact/backend/domain/analysis/adapter/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/JpaAnalysisRepositoryAdapterTest.java`, `artifact/backend/domain/analysis/adapter/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/V2AnalysisVersionMigrationTest.java`
 - **Steps**:
-  - [ ] `ExternalAnalysisService#register` writes a refreshed import with `update`; correct the port's comment on `update` (it writes the whole record).
-  - [ ] Remove `replaceImported` from the port, the adapter (with `findByIdAndSource` if nothing else uses it) and the fake.
+  - [x] `ExternalAnalysisService#register` writes a refreshed import with `update`; correct the port's comment on `update` (it writes the whole record).
+  - [x] Remove `replaceImported` from the port, the adapter (with `findByIdAndSource` if nothing else uses it) and the fake.
 - **Tests**: the adapter tests that called `replaceImported` call `update`
   (`aStaleReplaceImportedFailsAndLeavesTheNewerRowUnchanged`, `findsAndReplacesImportedRecordsByTheirSource`,
   `V2AnalysisVersionMigrationTest`); `platformRunsAreNeverReplacedAsImported` is deleted (the guard is
