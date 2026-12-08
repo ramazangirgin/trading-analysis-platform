@@ -566,9 +566,11 @@ class AnalysisServiceTest {
         repository.insert(first);
         repository.insert(second);
         OwnerId admin = new OwnerId("admin");
+        int updatesBefore = repository.updates;
 
         assertThat(analysisService.assignUnowned(admin)).isEqualTo(2);
 
+        assertThat(repository.updates - updatesBefore).isEqualTo(2);
         assertThat(repository.rows.get(owned.id()).owner()).isEqualTo(Fakes.OWNER);
         assertThat(repository.rows.get(first.id()).owner()).isEqualTo(admin);
         assertThat(repository.rows.get(second.id()).owner()).isEqualTo(admin);

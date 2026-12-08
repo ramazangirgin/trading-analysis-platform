@@ -7,7 +7,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.PartialAnalysisPage;
 
 public interface AnalysisRepositoryPort {
@@ -30,6 +29,5 @@ public interface AnalysisRepositoryPort {
 
     List<Analysis> findByStatusIn(Collection<AnalysisStatus> statuses);
 
-    // Raises the version of each record it changes; returns how many.
-    int assignOwnerWhereMissing(OwnerId owner);
+    List<Analysis> findWithoutOwner();
 }

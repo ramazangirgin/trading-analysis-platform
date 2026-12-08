@@ -127,14 +127,11 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
     }
 
     @Override
-    @Transactional
-    public int assignOwnerWhereMissing(OwnerId owner) {
-        List<AnalysisEntity> unowned = analysisJpaRepository.findByOwnerIsNull();
-        unowned.forEach(entity -> {
-            entity.setOwner(owner);
-            analysisJpaRepository.saveAndFlush(entity);
-        });
-        return unowned.size();
+    @Transactional(readOnly = true)
+    public List<Analysis> findWithoutOwner() {
+        return analysisJpaRepository.findByOwnerIsNull().stream()
+                .map(analysisEntityToAnalysisMapper::map)
+                .toList();
     }
 
     private Specification<AnalysisEntity> matching(AnalysisFilter filter) {

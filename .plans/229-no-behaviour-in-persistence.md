@@ -120,11 +120,11 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP3: The analysis core assigns missing owners
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP2
 - **Files**: `artifact/backend/domain/analysis/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/outbound/persistence/AnalysisRepositoryPort.java`, `artifact/backend/domain/analysis/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/AnalysisService.java`, `artifact/backend/domain/analysis/core/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/AnalysisTransitionService.java`, `artifact/backend/domain/analysis/core/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/Fakes.java`, `artifact/backend/domain/analysis/core/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/core/service/AnalysisServiceTest.java`, `artifact/backend/domain/analysis/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/JpaAnalysisRepositoryAdapter.java`, `artifact/backend/domain/analysis/adapter/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/JpaAnalysisOwnerTest.java`, `artifact/backend/domain/analysis/adapter/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/V3AnalysisOwnerMigrationTest.java`
 - **Steps**:
-  - [ ] Replace `assignOwnerWhereMissing` by `findWithoutOwner` in the port, the adapter and the fake; `assignUnowned` assigns in the core.
+  - [x] Replace `assignOwnerWhereMissing` by `findWithoutOwner` in the port, the adapter and the fake; `assignUnowned` assigns in the core.
 - **Tests**: `AnalysisServiceTest`: `assignUnowned` gives only the unowned records the owner, raises
   their version, returns their count, and returns 0 when run again. `JpaAnalysisOwnerTest` and
   `V3AnalysisOwnerMigrationTest` test `findWithoutOwner` (only the rows without an owner, the migrated

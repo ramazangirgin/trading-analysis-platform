@@ -228,31 +228,8 @@ final class Fakes {
         }
 
         @Override
-        public int assignOwnerWhereMissing(OwnerId owner) {
-            List<Analysis> unowned =
-                    rows.values().stream().filter(a -> a.owner() == null).toList();
-            unowned.forEach(a -> rows.put(
-                    a.id(),
-                    new Analysis(
-                            a.id(),
-                            a.spec(),
-                            a.status(),
-                            a.source(),
-                            a.rating(),
-                            a.decision(),
-                            a.stats(),
-                            a.createdAt(),
-                            a.startedAt(),
-                            a.endedAt(),
-                            a.errorCode(),
-                            a.errorMessage(),
-                            a.externalRef(),
-                            a.runnerRef(),
-                            owner,
-                            a.visibility(),
-                            a.visibilityChangedAt(),
-                            a.version())));
-            return unowned.size();
+        public List<Analysis> findWithoutOwner() {
+            return rows.values().stream().filter(a -> a.owner() == null).toList();
         }
 
         @Override
