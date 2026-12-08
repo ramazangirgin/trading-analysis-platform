@@ -53,8 +53,8 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         analysisJpaRepository.save(analysisToAnalysisEntityMapper.map(analysis));
     }
 
-    // The spec and creation time never change after insert; dirty checking writes the run state. A managed
-    // entity's version cannot be changed, so the record's version is compared with the loaded one first.
+    // A managed entity's version cannot be changed, so the record's version is compared with the loaded one
+    // first; the record then replaces every other field.
     @Override
     @Transactional
     public Analysis update(Analysis analysis) {
@@ -62,7 +62,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
                 .findById(analysisIdToAnalysisIdEmbeddableMapper.map(analysis.id()))
                 .orElseThrow(() -> new IllegalStateException("No analysis " + analysis.id() + " to update"));
         requireVersion(stored, analysis);
-        stored.applyState(analysisToAnalysisEntityMapper.map(analysis));
+        analysisToAnalysisEntityMapper.map(analysis, stored);
         return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
     }
 
@@ -73,7 +73,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
                 .findByIdAndSource(analysisIdToAnalysisIdEmbeddableMapper.map(analysis.id()), AnalysisSource.EXTERNAL)
                 .orElseThrow(() -> new IllegalStateException("No imported analysis " + analysis.id() + " to replace"));
         requireVersion(stored, analysis);
-        stored.replaceImported(analysisToAnalysisEntityMapper.map(analysis));
+        analysisToAnalysisEntityMapper.map(analysis, stored);
         return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
     }
 

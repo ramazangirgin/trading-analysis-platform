@@ -92,11 +92,11 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP1: Analysis updates write the whole record
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/domain/analysis/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/mapper/AnalysisToAnalysisEntityMapper.java`, `artifact/backend/domain/analysis/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/entity/AnalysisEntity.java`, `artifact/backend/domain/analysis/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/JpaAnalysisRepositoryAdapter.java`, `artifact/backend/domain/analysis/adapter/src/test/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/JpaAnalysisRepositoryAdapterTest.java`
 - **Steps**:
-  - [ ] Add the `@MappingTarget` overload; `update` and `replaceImported` use it; delete `applyState` and `replaceImported` from the entity.
+  - [x] Add the `@MappingTarget` overload; `update` and `replaceImported` use it; delete `applyState` and `replaceImported` from the entity.
 - **Tests**: in `JpaAnalysisRepositoryAdapterTest`, `updateKeepsTheSpecAndCreationTime`,
   `anUpdateAndAReplaceImportedKeepTheStoredOwner` and `aRunUpdateAndAReplaceImportedKeepTheStoredVisibility`
   tested the adapter's choices: replace them with one test that an update stores every field of the
