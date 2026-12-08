@@ -164,12 +164,12 @@ a port also changes its adapter and fakes, so the build stays green after each o
 
 ### WP7: Agent prompts check the rule
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `scripts/agent/prompts/review.md`, `scripts/agent/prompts/implement.md`
 - **Steps**:
-  - [ ] `review.md`: a **Persistence** item next to **REST endpoints**, linking the new section of `backend-java-persistence.md`: an adapter, entity or mapper that chooses which fields a write covers, guards a write by the row's state, or sets a value the record did not carry is `MAJOR`; a port write that does not take the whole record from the core is `MAJOR`.
-  - [ ] `implement.md`: one rule bullet next to the REST one: the core builds the complete record, the adapter writes it whole.
+  - [x] `review.md`: a **Persistence** item next to **REST endpoints**, linking the new section of `backend-java-persistence.md`: an adapter, entity or mapper that chooses which fields a write covers, guards a write by the row's state, or sets a value the record did not carry is `MAJOR`; a port write that does not take the whole record from the core is `MAJOR`.
+  - [x] `implement.md`: one rule bullet next to the REST one: the core builds the complete record, the adapter writes it whole.
 - **Tests**: none beyond the existing doc-link check (`scripts/agent/test_doc_links.py`).
 
 ## Tests

@@ -30,6 +30,30 @@ enforces each rule. Table, column and type names follow
   `org.hibernate` or `org.springframework.data`. Entities, embeddables, converters and repositories
   live in the adapter, and MapStruct maps entity ↔ domain model at the adapter boundary. The
   `*RepositoryPort` interfaces stay persistence-agnostic.
+- **No behaviour in the persistence layer.** Adapters, entities and persistence mappers store and
+  load what the core decided ([details](#no-behaviour-in-the-persistence-layer)).
+
+## No behaviour in the persistence layer
+
+A persistence adapter stores and loads what the domain decided, and nothing else. The reason: a rule
+that lives in an adapter is invisible to the core's tests and to the next reader of the core (the
+review of #207 found an owner kept and a visibility guarded inside `replaceImported`, rules that the
+core's fakes did not have).
+
+**Behaviour** is any choice the persistence code makes on its own: which fields a write covers, in
+which case a row is written, which value a field gets (a default, an owner, a copy of the stored
+value), a guard on the row's state (a `findByIdAndSource` before a replace). All of it is the core's:
+the core builds the complete record it wants stored, and the adapter writes it whole. A write of some
+fields is a core transition that builds a new record, never an adapter method; a bulk write of "all
+rows where …" with a value is a read of those rows (`findWithoutOwner`) and a write of each.
+
+**Storage**, which stays in the adapter: mapping, the query criteria that a port method's parameters
+give, the optimistic-lock check, the audit fields (`@CreatedDate`, `@LastModifiedDate`) and exception
+translation (`DuplicateKeyException`).
+
+ArchUnit checks what it can see: an entity holds only state, and an adapter sets no entity field
+except an audit one ([Where it is checked](#where-it-is-checked)). The review checks the rest: a
+query filter that is a domain rule, a mapper that ignores a domain field.
 
 ## One schema per domain
 
@@ -177,7 +201,7 @@ Why these choices:
 - **Aggregates refer to each other by ID.** Loading a user never loads its roles.
 
 Entities are classes, as JPA needs: a public no-arg constructor, accessors for MapStruct, and no
-business logic beyond copying state between two entities of the same table. Entities do not
+no logic at all ([No behaviour](#no-behaviour-in-the-persistence-layer)). Entities do not
 override `equals` / `hashCode`; adapters compare domain records, never entities. The ID embeddables
 do, by `value`, and are `Serializable`, as JPA requires of an `@EmbeddedId`.
 
@@ -247,9 +271,12 @@ set no `hibernate.type.*` property:
   ([Optimistic locking](#optimistic-locking)).
 - **Insert only**: an entity whose insert must fail on an existing ID implements `Persistable` with
   a `@Transient` "new" flag, so `save` is a `persist` (`AnalysisEntity`).
-- **Partial updates** load the managed entity in a `@Transactional` adapter method, compare the
-  record's version with the entity's, and copy only the fields that may change. Dirty checking
-  writes them (`JpaAnalysisRepositoryAdapter#update`).
+- **Updates of a managed entity** load it in a `@Transactional` adapter method, compare the
+  record's version with the entity's, and copy the whole record onto it with the mapper's
+  `void map(<Record> source, @MappingTarget <X>Entity target)` overload, which ignores only the ID,
+  the version and the audit fields. The adapter ends with `saveAndFlush`
+  (`JpaAnalysisRepositoryAdapter#update`). It does not choose which fields to copy: the core
+  builds the complete record ([No behaviour](#no-behaviour-in-the-persistence-layer)).
 - **A write that must reach the database in the call** ends with `repository.saveAndFlush(entity)`,
   never a `save` (or a change to a managed entity) followed by a separate `repository.flush()`: one
   call, and the returned entity is the one to map. For a managed entity it is a merge onto itself
@@ -302,9 +329,10 @@ written, and Spring Data JPA auditing sets it (`@CreatedDate`, `@LastModifiedDat
 - **Presets** are saved with `saveAndFlush` (a merge). The incoming entity has `updatedAt == null`,
   so the row is always dirty and every save sets `UPDATED_AT`, also with unchanged content.
 - **Users** are not merged: a merge would copy the incoming `createdAt == null` onto the managed
-  entity. `JpaUserRepositoryAdapter#save` loads the managed entity by ID. If it exists, it copies the
-  domain fields and role IDs onto it and clears `updatedAt`, so the flush always updates the row and
-  auditing sets the time. If not, it persists the new entity.
+  entity. `JpaUserRepositoryAdapter#save` loads the managed entity by ID. If it exists, the mapper copies
+  the domain fields and role IDs onto it and the adapter clears `updatedAt` (an audit field, so
+  persistence owns it), so the flush always updates the row and auditing sets the time. If not, it
+  persists the new entity.
 - **`@CreatedBy` / `@LastModifiedBy`** are the way to record who wrote a row. They need
   authentication and new columns, so they are added with the login, not before.
 
@@ -338,11 +366,11 @@ A write based on a stale copy of a row fails instead of overwriting a newer one.
     `DEFAULTS`, so a `null` version on the existing row (and the second of two concurrent first
     inserts) hits the primary key and fails with `DataIntegrityViolationException`; the adapter
     does not translate it, the service maps it and `OptimisticLockingFailureException` alike.
-  - Managed entities (`JpaUserRepositoryAdapter#save`, `JpaAnalysisRepositoryAdapter#update` and
-    `#replaceImported`): the adapter loads the entity, compares the incoming version with the
-    entity's and throws `OptimisticLockingFailureException` on a mismatch (a `null` version
-    included, and a missing row with a non-null version: it was deleted meanwhile), because JPA
-    forbids changing the version of a managed entity. It then copies the fields and calls
+  - Managed entities (`JpaUserRepositoryAdapter#save`, `JpaAnalysisRepositoryAdapter#update`): the adapter loads the entity, compares the incoming
+    version with the entity's and throws `OptimisticLockingFailureException` on a mismatch (a `null`
+    version included, and a missing row with a non-null version: it was deleted meanwhile), because
+    JPA forbids changing the version of a managed entity. It then has the mapper copy the record
+    onto the entity ([Updates of a managed entity](#repositories-and-adapters)) and calls
     `saveAndFlush`; the `UPDATE … WHERE VERSION = ?` covers the window between the load and the
     flush. The compare is a private helper per adapter, moved to `:backend:library:persistence`
     once a third needs it.
@@ -497,6 +525,9 @@ except `domain_core_does_not_depend_on_infrastructure`, which is in `Architectur
 | Migrations create everything in the domain's schema, qualify every name, reference no other domain | `migrationsStayInTheDomainSchema`, `theDomainFlywayCreatesTheSchemaWithItsHistory` |
 | Names follow [database naming](backend-database-naming.md), the schema name included | `namesFollowTheConvention` |
 | Every column has one of the column types of [Mapping domain types](#mapping-domain-types); no identity or `SERIAL` column | `columnTypesFollowTheConvention` |
+| An entity declares only accessors of its own fields, overrides of a supertype's methods and JPA lifecycle callbacks; its constructors only set fields | `PersistenceArchitectureTest.entities_hold_only_state` |
+| An adapter in `adapter.persistence` sets no field of an entity except an audit field; the mapper does | `persistence_adapters_write_entities_only_through_mappers` |
+| Both rules fail on a violation | `PersistenceBehaviourRulesTest`, against fixtures of a made-up domain (`domain.sample.adapter.persistence`) |
 | Each of those checks fails on a violation | The library's `EntitySchemaRuleTest`, `DomainMigrationIsolationCheckTest`, `DatabaseNamingCheckTest`, `ColumnTypeCheckTest` and `SamplePersistenceConventionsTest`, against fixtures of a made-up domain |
 | A domain with persistence (an `@Entity` or a migration) has a conventions test | `:backend:domainPersistenceTestsCheck` (part of `:backend:check`, `mise run build` and `mise run check`) |
 | Only `<Domain>PersistenceConfiguration` is a `@Configuration` in a domain adapter, in `adapter.persistence` | `ArchitectureTest.domain_adapter_configurations_are_persistence_configurations` (`adapter_components_implement_an_outbound_port` and `port_package_roots_hold_only_adapters` only exempt it) |

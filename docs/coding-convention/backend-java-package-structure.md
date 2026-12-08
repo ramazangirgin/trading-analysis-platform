@@ -146,7 +146,7 @@ packages like it are listed in `ArchitectureTest.SHARED_ADAPTER_PACKAGES`.
 
 The placement rules sit next to the dependency rules that were there before (BFF uses inbound
 ports only, adapters are used only by themselves, domains are independent, only `adapter.runner`
-starts processes or talks to Docker, mappers are `SourceToTargetMapper` with one `map` method, ...).
+starts processes or talks to Docker, mappers are `SourceToTargetMapper` with one `map` method, plus the `@MappingTarget` overload of a persistence mapper, ...).
 The package boundary has a database side: domains are independent, so each domain's tables live in
 a database schema of its own, and no migration refers to another domain's schema
 ([One schema per domain](backend-java-persistence.md#one-schema-per-domain)).
