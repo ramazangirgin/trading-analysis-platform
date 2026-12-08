@@ -65,6 +65,11 @@ final class Fakes {
         return TRANSITIONS.queued(newId(), spec, owner, now);
     }
 
+    static Analysis unownedPublicStopped(AnalysisSpec spec, Instant now) {
+        Analysis analysis = TRANSITIONS.withVisibility(queued(spec, null, now), Visibility.PUBLIC, now);
+        return TRANSITIONS.finished(analysis, AnalysisStatus.STOPPED, now, null, null);
+    }
+
     static Analysis running(Analysis analysis, Instant now, String runnerRef) {
         return TRANSITIONS.running(analysis, now, runnerRef);
     }
