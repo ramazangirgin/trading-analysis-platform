@@ -2641,13 +2641,8 @@ snapshots:
 
   '@intlify/message-compiler@11.4.22':
     dependencies:
-<<<<<<< HEAD
-      '@intlify/shared': 11.4.14
-      source-map-js: 1.2.4
-=======
       '@intlify/shared': 11.4.22
-      source-map-js: 1.2.2
->>>>>>> origin/main
+      source-map-js: 1.2.4
 
   '@intlify/shared@11.4.22': {}
 
