@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapper;
 import tr.girgin.backend.trading.analysis.platform.library.persistence.JpaAdapterTest;
 
@@ -28,7 +27,7 @@ class V3AnalysisOwnerMigrationTest {
     private JpaAnalysisRepositoryAdapter jpaAnalysisRepositoryAdapter;
 
     @Test
-    void rowsFromBeforeV3SurviveWithoutAnOwnerAndCanBeGivenOne() {
+    void rowsFromBeforeV3SurviveWithoutAnOwnerAndAreFoundAsWithoutOne() {
         Analysis platformRun = jpaAnalysisRepositoryAdapter
                 .findById(new AnalysisId("r_seed_a"))
                 .orElseThrow();
@@ -37,20 +36,8 @@ class V3AnalysisOwnerMigrationTest {
                 .orElseThrow();
         assertThat(platformRun.owner()).isNull();
         assertThat(imported.owner()).isNull();
-        OwnerId admin = new OwnerId("admin-id");
 
-        assertThat(jpaAnalysisRepositoryAdapter.assignOwnerWhereMissing(admin)).isEqualTo(2);
-
-        assertThat(jpaAnalysisRepositoryAdapter
-                        .findById(platformRun.id())
-                        .orElseThrow()
-                        .owner())
-                .isEqualTo(admin);
-        assertThat(jpaAnalysisRepositoryAdapter
-                        .findById(imported.id())
-                        .orElseThrow()
-                        .owner())
-                .isEqualTo(admin);
+        assertThat(jpaAnalysisRepositoryAdapter.findWithoutOwner()).containsExactlyInAnyOrder(platformRun, imported);
     }
 
     // Not a @Configuration, as in V2AnalysisVersionMigrationTest: this test's Flyway runs the real migrations

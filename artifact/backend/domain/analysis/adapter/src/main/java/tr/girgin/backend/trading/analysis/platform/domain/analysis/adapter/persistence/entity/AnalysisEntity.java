@@ -98,34 +98,6 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
 
     public AnalysisEntity() {}
 
-    public void applyState(AnalysisEntity other) {
-        this.status = other.status;
-        this.rating = other.rating;
-        this.decision = other.decision;
-        this.stats = other.stats;
-        this.startedAt = other.startedAt;
-        this.endedAt = other.endedAt;
-        this.errorCode = other.errorCode;
-        this.errorMessage = other.errorMessage;
-        this.runnerRef = other.runnerRef;
-        this.visibility = other.visibility;
-        this.visibilityChangedAt = other.visibilityChangedAt;
-    }
-
-    public void replaceImported(AnalysisEntity other) {
-        this.spec = other.spec;
-        this.status = other.status;
-        this.rating = other.rating;
-        this.decision = other.decision;
-        this.stats = other.stats;
-        this.createdAt = other.createdAt;
-        this.startedAt = other.startedAt;
-        this.endedAt = other.endedAt;
-        this.errorCode = other.errorCode;
-        this.errorMessage = other.errorMessage;
-        this.externalRef = other.externalRef;
-    }
-
     @PostLoad
     @PostPersist
     void markStored() {

@@ -194,6 +194,9 @@ class PresetServiceTest {
                 .isEqualTo(ALICE);
         assertThat(fakePresetRepository.findById(owned.id()).orElseThrow().owner())
                 .isEqualTo(BOB);
+        assertThat(fakePresetRepository.findById(unowned.id()).orElseThrow().version())
+                .isEqualTo(1L);
+        assertThat(presetService.assignUnowned(ALICE)).isZero();
     }
 
     // Stamps STORED_AT as auditing does, and rejects a version that is not the stored one.
@@ -242,11 +245,8 @@ class PresetServiceTest {
         }
 
         @Override
-        public int assignOwnerWhereMissing(OwnerId owner) {
-            List<Preset> unowned =
-                    stored.stream().filter(p -> p.owner() == null).toList();
-            unowned.forEach(p -> save(new Preset(p.id(), p.name(), p.payload(), owner, null, p.version())));
-            return unowned.size();
+        public List<Preset> findWithoutOwner() {
+            return stored.stream().filter(p -> p.owner() == null).toList();
         }
     }
 }

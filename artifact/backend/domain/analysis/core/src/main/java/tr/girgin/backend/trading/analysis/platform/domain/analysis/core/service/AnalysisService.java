@@ -224,7 +224,9 @@ class AnalysisService
 
     @Override
     public int assignUnowned(OwnerId owner) {
-        return analysisRepositoryPort.assignOwnerWhereMissing(owner);
+        List<Analysis> unowned = analysisRepositoryPort.findWithoutOwner();
+        unowned.forEach(analysis -> update(analysisTransitionService.ownedBy(analysis, owner)));
+        return unowned.size();
     }
 
     private AnalysisException notFound(AnalysisId id) {

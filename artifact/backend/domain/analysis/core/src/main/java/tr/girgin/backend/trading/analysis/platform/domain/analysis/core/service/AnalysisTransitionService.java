@@ -188,6 +188,28 @@ class AnalysisTransitionService {
                 analysis.version());
     }
 
+    Analysis ownedBy(Analysis analysis, OwnerId owner) {
+        return new Analysis(
+                analysis.id(),
+                analysis.spec(),
+                analysis.status(),
+                analysis.source(),
+                analysis.rating(),
+                analysis.decision(),
+                analysis.stats(),
+                analysis.createdAt(),
+                analysis.startedAt(),
+                analysis.endedAt(),
+                analysis.errorCode(),
+                analysis.errorMessage(),
+                analysis.externalRef(),
+                analysis.runnerRef(),
+                owner,
+                analysis.visibility(),
+                analysis.visibilityChangedAt(),
+                analysis.version());
+    }
+
     Analysis withVisibility(Analysis analysis, Visibility visibility, Instant now) {
         return withVisibilityAt(analysis, visibility, now);
     }
