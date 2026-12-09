@@ -99,18 +99,11 @@ class JpaPresetRepositoryAdapterTest {
     }
 
     @Test
-    void assignOwnerWhereMissingSetsOnlyMissingOwnersAndRaisesTheirVersion() {
-        Preset owned = jpaPresetRepositoryAdapter.save(new Preset(newId(), "A", "{}", BOB, null, null));
+    void findWithoutOwnerReturnsOnlyPresetsWithoutAnOwner() {
+        jpaPresetRepositoryAdapter.save(new Preset(newId(), "A", "{}", BOB, null, null));
         Preset unowned = jpaPresetRepositoryAdapter.save(new Preset(newId(), "B", "{}", null, null, null));
 
-        int assigned = jpaPresetRepositoryAdapter.assignOwnerWhereMissing(ALICE);
-
-        assertThat(assigned).isEqualTo(1);
-        assertThat(jpaPresetRepositoryAdapter.findById(owned.id())).contains(owned);
-        Preset now = jpaPresetRepositoryAdapter.findById(unowned.id()).orElseThrow();
-        assertThat(now.owner()).isEqualTo(ALICE);
-        assertThat(now.version()).isEqualTo(unowned.version() + 1);
-        assertThat(jpaPresetRepositoryAdapter.assignOwnerWhereMissing(ALICE)).isZero();
+        assertThat(jpaPresetRepositoryAdapter.findWithoutOwner()).containsExactly(unowned);
     }
 
     @Test

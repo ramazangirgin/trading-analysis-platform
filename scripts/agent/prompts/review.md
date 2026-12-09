@@ -32,6 +32,14 @@ documents of every part the change touches and the topic files of `docs/` the ch
     mapper or a new `ApiException`) instead of letting `DomainExceptionHandler` answer it, or a
     new domain exception without a mapper and handler method there: `MAJOR` (an unmapped
     exception answers `500`). A catch that acts first and rethrows (ends a session) is fine.
+- **Persistence** (`docs/coding-convention/backend-java-persistence.md#no-behaviour-in-the-persistence-layer`),
+  checked for every adapter, entity and persistence mapper the change adds or touches, and for every
+  port write: ArchUnit only sees entity methods and entity setters, not these:
+  - an adapter, entity or mapper that chooses which fields a write covers, guards a write by the
+    row's state, or sets a value the record did not carry (a default, an owner, a copy of the stored
+    value), or an update mapper that ignores a domain field: `MAJOR`;
+  - a port write that does not take the whole record from the core (a write of some fields, or of
+    "all rows where …" with a value the adapter fills in): `MAJOR`.
 - **Tests**: missing tests for new behaviour, tests that do not prove what they claim, weakened or
   deleted tests.
 - **Docs and screenshots**: the change is documented in this pull request. Every item under the

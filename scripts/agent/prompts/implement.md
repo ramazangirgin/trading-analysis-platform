@@ -21,6 +21,10 @@ in your final message.
   answers `200` returns its DTO (`UserDto getUser(...)`), not `ResponseEntity` (`TAP-D6`); a
   delegate never catches a domain exception to map it: it lets it through, and
   `DomainExceptionHandler` answers it (a new domain exception gets a mapper and a handler method).
+- Persistence adapters, entities and mappers hold no behaviour
+  (`docs/coding-convention/backend-java-persistence.md#no-behaviour-in-the-persistence-layer`): the
+  core builds the complete record and the adapter writes it whole; a write of some fields, a guard on
+  the row's state or a default value belongs in the core.
 - Name a field, parameter or local whose type ends in `Service`, `UseCase`, `Port`, `Mapper`,
   `Repository` or `Adapter` after its type (`UserRepositoryPort userRepositoryPort`), optionally with a
   lower-case qualifier (`strictUserManagementService`): `TAP-D9`.

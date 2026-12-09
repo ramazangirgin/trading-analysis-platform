@@ -65,6 +65,11 @@ final class Fakes {
         return TRANSITIONS.queued(newId(), spec, owner, now);
     }
 
+    static Analysis unownedPublicStopped(AnalysisSpec spec, Instant now) {
+        Analysis analysis = TRANSITIONS.withVisibility(queued(spec, null, now), Visibility.PUBLIC, now);
+        return TRANSITIONS.finished(analysis, AnalysisStatus.STOPPED, now, null, null);
+    }
+
     static Analysis running(Analysis analysis, Instant now, String runnerRef) {
         return TRANSITIONS.running(analysis, now, runnerRef);
     }
@@ -196,15 +201,6 @@ final class Fakes {
         }
 
         @Override
-        public Analysis replaceImported(Analysis analysis) {
-            if (failOnWrite != null) {
-                throw failOnWrite;
-            }
-            rows.put(analysis.id(), analysis);
-            return analysis;
-        }
-
-        @Override
         public Optional<Analysis> findByExternalRef(String externalRef) {
             return rows.values().stream()
                     .filter(a -> externalRef.equals(a.externalRef()))
@@ -237,31 +233,8 @@ final class Fakes {
         }
 
         @Override
-        public int assignOwnerWhereMissing(OwnerId owner) {
-            List<Analysis> unowned =
-                    rows.values().stream().filter(a -> a.owner() == null).toList();
-            unowned.forEach(a -> rows.put(
-                    a.id(),
-                    new Analysis(
-                            a.id(),
-                            a.spec(),
-                            a.status(),
-                            a.source(),
-                            a.rating(),
-                            a.decision(),
-                            a.stats(),
-                            a.createdAt(),
-                            a.startedAt(),
-                            a.endedAt(),
-                            a.errorCode(),
-                            a.errorMessage(),
-                            a.externalRef(),
-                            a.runnerRef(),
-                            owner,
-                            a.visibility(),
-                            a.visibilityChangedAt(),
-                            a.version())));
-            return unowned.size();
+        public List<Analysis> findWithoutOwner() {
+            return rows.values().stream().filter(a -> a.owner() == null).toList();
         }
 
         @Override
