@@ -78,13 +78,13 @@ class V2AnalysisVersionMigrationTest {
     }
 
     @Test
-    void aMigratedImportCanBeReplacedAtItsVersion() {
+    void aMigratedImportCanBeUpdatedAtItsVersion() {
         Analysis seeded = jpaAnalysisRepositoryAdapter
                 .findByExternalRef("report:AAPL/2026-09-27")
                 .orElseThrow();
 
-        Analysis replaced = jpaAnalysisRepositoryAdapter.replaceImported(
-                TestAnalyses.withDecision(seeded, Rating.HOLD, "Rating: Hold"));
+        Analysis replaced =
+                jpaAnalysisRepositoryAdapter.update(TestAnalyses.withDecision(seeded, Rating.HOLD, "Rating: Hold"));
 
         assertThat(seeded.version()).isZero();
         assertThat(replaced.version()).isEqualTo(1);

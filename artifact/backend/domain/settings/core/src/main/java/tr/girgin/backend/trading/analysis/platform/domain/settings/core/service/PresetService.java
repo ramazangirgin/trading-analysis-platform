@@ -67,7 +67,10 @@ class PresetService implements ManagePresetsPort, AssignUnownedPresetsPort {
 
     @Override
     public int assignUnowned(OwnerId owner) {
-        return presetRepositoryPort.assignOwnerWhereMissing(owner);
+        List<Preset> unowned = presetRepositoryPort.findWithoutOwner();
+        unowned.forEach(preset -> presetRepositoryPort.save(
+                new Preset(preset.id(), preset.name(), preset.payload(), owner, null, preset.version())));
+        return unowned.size();
     }
 
     private Preset visible(PresetId id, PresetAccess access) {

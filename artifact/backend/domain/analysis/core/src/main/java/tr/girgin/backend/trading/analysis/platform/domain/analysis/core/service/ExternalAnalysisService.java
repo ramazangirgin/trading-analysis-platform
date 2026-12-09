@@ -60,7 +60,7 @@ class ExternalAnalysisService implements RegisterExternalAnalysisPort {
             return new ExternalRegistration(current, Outcome.UNCHANGED);
         }
         try {
-            return new ExternalRegistration(analysisRepositoryPort.replaceImported(refreshed), Outcome.UPDATED);
+            return new ExternalRegistration(analysisRepositoryPort.update(refreshed), Outcome.UPDATED);
         } catch (OptimisticLockingFailureException _) {
             throw new AnalysisException(
                     AnalysisError.CONCURRENT_UPDATE,

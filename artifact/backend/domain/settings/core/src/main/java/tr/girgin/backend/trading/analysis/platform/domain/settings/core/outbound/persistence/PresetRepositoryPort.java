@@ -17,6 +17,5 @@ public interface PresetRepositoryPort {
 
     boolean delete(PresetId id);
 
-    // Raises the version of each preset it assigns, so an editor holding the old version conflicts.
-    int assignOwnerWhereMissing(OwnerId owner);
+    List<Preset> findWithoutOwner();
 }

@@ -93,11 +93,11 @@ class JpaUserRepositoryAdapter implements UserRepositoryPort {
             UserEntity incoming = userToUserEntityMapper.map(user);
             // Not a plain merge: the incoming entity has createdAt == null, and a merge would copy that onto the
             // stored row's managed entity, so the returned user would lose its creation time. An existing user is
-            // loaded and the domain fields are copied onto it instead. Its updatedAt is cleared so the flush
+            // loaded and the record is mapped onto it instead. Its updatedAt is cleared so the flush
             // always updates the row and auditing sets the time, also when nothing else changed.
             UserEntity entity = userJpaRepository
                     .findById(incoming.getId())
-                    .map(existing -> copyOnto(existing, incoming))
+                    .map(existing -> copyOnto(existing, incoming, user))
                     .orElseGet(() -> requireNew(incoming));
             return userEntityToUserMapper.map(userJpaRepository.saveAndFlush(entity));
         } catch (DataIntegrityViolationException e) {
@@ -116,21 +116,13 @@ class JpaUserRepositoryAdapter implements UserRepositoryPort {
         return incoming;
     }
 
-    private UserEntity copyOnto(UserEntity existing, UserEntity incoming) {
+    private UserEntity copyOnto(UserEntity existing, UserEntity incoming, User user) {
         if (!Objects.equals(existing.getVersion(), incoming.getVersion())) {
             throw new OptimisticLockingFailureException(
                     "User " + existing.getId().getValue() + " was changed by someone else since it was read");
         }
-        existing.setUsername(incoming.getUsername());
-        existing.setPasswordHash(incoming.getPasswordHash());
-        existing.setEnabled(incoming.isEnabled());
-        existing.setMustChangePassword(incoming.isMustChangePassword());
-        existing.setFailedLoginCount(incoming.getFailedLoginCount());
-        existing.setLockedUntil(incoming.getLockedUntil());
-        existing.setLastLoginAt(incoming.getLastLoginAt());
+        userToUserEntityMapper.map(user, existing);
         existing.setUpdatedAt(null);
-        existing.getRoleIds().clear();
-        existing.getRoleIds().addAll(incoming.getRoleIds());
         return existing;
     }
 

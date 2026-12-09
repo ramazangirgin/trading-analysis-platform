@@ -19,7 +19,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persi
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.PartialAnalysisPage;
@@ -53,8 +52,8 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         analysisJpaRepository.save(analysisToAnalysisEntityMapper.map(analysis));
     }
 
-    // The spec and creation time never change after insert; dirty checking writes the run state. A managed
-    // entity's version cannot be changed, so the record's version is compared with the loaded one first.
+    // A managed entity's version cannot be changed, so the record's version is compared with the loaded one
+    // first; the record then replaces every other field.
     @Override
     @Transactional
     public Analysis update(Analysis analysis) {
@@ -62,18 +61,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
                 .findById(analysisIdToAnalysisIdEmbeddableMapper.map(analysis.id()))
                 .orElseThrow(() -> new IllegalStateException("No analysis " + analysis.id() + " to update"));
         requireVersion(stored, analysis);
-        stored.applyState(analysisToAnalysisEntityMapper.map(analysis));
-        return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
-    }
-
-    @Override
-    @Transactional
-    public Analysis replaceImported(Analysis analysis) {
-        AnalysisEntity stored = analysisJpaRepository
-                .findByIdAndSource(analysisIdToAnalysisIdEmbeddableMapper.map(analysis.id()), AnalysisSource.EXTERNAL)
-                .orElseThrow(() -> new IllegalStateException("No imported analysis " + analysis.id() + " to replace"));
-        requireVersion(stored, analysis);
-        stored.replaceImported(analysisToAnalysisEntityMapper.map(analysis));
+        analysisToAnalysisEntityMapper.map(analysis, stored);
         return analysisEntityToAnalysisMapper.map(analysisJpaRepository.saveAndFlush(stored));
     }
 
@@ -139,14 +127,11 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
     }
 
     @Override
-    @Transactional
-    public int assignOwnerWhereMissing(OwnerId owner) {
-        List<AnalysisEntity> unowned = analysisJpaRepository.findByOwnerIsNull();
-        unowned.forEach(entity -> {
-            entity.setOwner(owner);
-            analysisJpaRepository.saveAndFlush(entity);
-        });
-        return unowned.size();
+    @Transactional(readOnly = true)
+    public List<Analysis> findWithoutOwner() {
+        return analysisJpaRepository.findByOwnerIsNull().stream()
+                .map(analysisEntityToAnalysisMapper::map)
+                .toList();
     }
 
     private Specification<AnalysisEntity> matching(AnalysisFilter filter) {

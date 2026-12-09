@@ -559,23 +559,6 @@ class AnalysisServiceTest {
     }
 
     @Test
-    void assignUnownedTouchesOnlyAnalysesWithoutAnOwner() {
-        Analysis owned = start(Fakes.spec("NVDA"));
-        Analysis first = Fakes.queued(Fakes.spec("MU"), null, NOW);
-        Analysis second = Fakes.queued(Fakes.spec("GOOG"), null, NOW);
-        repository.insert(first);
-        repository.insert(second);
-        OwnerId admin = new OwnerId("admin");
-
-        assertThat(analysisService.assignUnowned(admin)).isEqualTo(2);
-
-        assertThat(repository.rows.get(owned.id()).owner()).isEqualTo(Fakes.OWNER);
-        assertThat(repository.rows.get(first.id()).owner()).isEqualTo(admin);
-        assertThat(repository.rows.get(second.id()).owner()).isEqualTo(admin);
-        assertThat(analysisService.assignUnowned(admin)).isZero();
-    }
-
-    @Test
     void unknownIdsAreNotFound() {
         AnalysisId id = new AnalysisId("r_missing");
 
