@@ -3,6 +3,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.pers
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,20 +39,15 @@ class JpaAnalysisOwnerTest extends AdapterTestSupport {
     }
 
     @Test
-    void assignOwnerWhereMissingTouchesOnlyRowsWithoutOneAndRaisesTheirVersion() {
+    void findWithoutOwnerReturnsOnlyRowsWithoutOne() {
         Instant base = Instant.parse("2026-09-29T13:00:00Z");
         Analysis owned = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZASSIGN"), OWNER, base));
         Analysis unowned = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZASSIGN"), null, base));
 
-        int assigned = jpaAnalysisRepositoryAdapter.assignOwnerWhereMissing(OTHER_OWNER);
+        List<Analysis> withoutOwner = jpaAnalysisRepositoryAdapter.findWithoutOwner();
 
-        assertThat(assigned).isGreaterThanOrEqualTo(1);
-        Analysis nowOwned = jpaAnalysisRepositoryAdapter.findById(unowned.id()).orElseThrow();
-        assertThat(nowOwned.owner()).isEqualTo(OTHER_OWNER);
-        assertThat(nowOwned.version()).isEqualTo(unowned.version() + 1);
-        assertThat(jpaAnalysisRepositoryAdapter.findById(owned.id())).contains(owned);
-        assertThat(jpaAnalysisRepositoryAdapter.assignOwnerWhereMissing(OTHER_OWNER))
-                .isZero();
+        assertThat(withoutOwner).contains(unowned).doesNotContain(owned);
+        assertThat(withoutOwner).allMatch(analysis -> analysis.owner() == null);
     }
 
     private Analysis inserted(Analysis analysis) {

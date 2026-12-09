@@ -116,11 +116,11 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void aStaleReplaceImportedFailsAndLeavesTheNewerRowUnchanged() {
+    void aStaleUpdateOfAnImportFailsAndLeavesTheNewerRowUnchanged() {
         Instant ended = Instant.parse("2026-09-27T21:34:35.383Z");
         Analysis stored = inserted(newImport(OWNER, "ZZSTALEIMP", ended));
         Analysis staleCopy = jpaAnalysisRepositoryAdapter.findById(stored.id()).orElseThrow();
-        Analysis firstWrite = jpaAnalysisRepositoryAdapter.replaceImported(imported(
+        Analysis firstWrite = jpaAnalysisRepositoryAdapter.update(imported(
                 stored.id(),
                 stored.version(),
                 OWNER,
@@ -131,7 +131,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 null,
                 ended));
 
-        assertThatThrownBy(() -> jpaAnalysisRepositoryAdapter.replaceImported(imported(
+        assertThatThrownBy(() -> jpaAnalysisRepositoryAdapter.update(imported(
                         staleCopy.id(),
                         staleCopy.version(),
                         OWNER,
@@ -196,34 +196,6 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void anUpdateAndAReplaceImportedKeepTheStoredOwner() {
-        Instant ended = Instant.parse("2026-09-27T21:34:35.383Z");
-        Analysis run = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZOWNUPD"), OWNER, ended));
-        Analysis imported = inserted(newImport(OWNER, "ZZOWNIMP", ended));
-
-        Analysis updated = jpaAnalysisRepositoryAdapter.update(TestAnalyses.finished(
-                TestAnalyses.running(run, ended, "1"), AnalysisStatus.STOPPED, ended, null, null));
-        Analysis replaced = jpaAnalysisRepositoryAdapter.replaceImported(imported(
-                imported.id(),
-                imported.version(),
-                OTHER_OWNER,
-                "ZZOWNIMP",
-                List.of(Analyst.NEWS),
-                Rating.HOLD,
-                "Hold",
-                null,
-                ended));
-
-        assertThat(updated.owner()).isEqualTo(OWNER);
-        assertThat(replaced.owner()).isEqualTo(OWNER);
-        assertThat(jpaAnalysisRepositoryAdapter
-                        .findById(replaced.id())
-                        .orElseThrow()
-                        .owner())
-                .isEqualTo(OWNER);
-    }
-
-    @Test
     void storesTheVisibilityAndItsTimeAndRaisesTheVersion() {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         Analysis stored = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZVIS"), OWNER, now));
@@ -251,35 +223,6 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 .isInstanceOf(OptimisticLockingFailureException.class);
 
         assertThat(jpaAnalysisRepositoryAdapter.findById(stored.id())).contains(firstWrite);
-    }
-
-    @Test
-    void aRunUpdateAndAReplaceImportedKeepTheStoredVisibility() {
-        Instant ended = Instant.parse("2026-09-27T21:34:35.383Z");
-        Analysis run = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZVISUPD"), OWNER, ended));
-        Analysis imported = inserted(newImport(OWNER, "ZZVISIMP", ended));
-        Analysis sharedRun =
-                jpaAnalysisRepositoryAdapter.update(TestAnalyses.withVisibility(run, Visibility.PUBLIC, ended));
-        Analysis sharedImport =
-                jpaAnalysisRepositoryAdapter.update(TestAnalyses.withVisibility(imported, Visibility.PUBLIC, ended));
-
-        Analysis updated = jpaAnalysisRepositoryAdapter.update(TestAnalyses.finished(
-                TestAnalyses.running(sharedRun, ended, "1"), AnalysisStatus.COMPLETED, ended, null, null));
-        Analysis replaced = jpaAnalysisRepositoryAdapter.replaceImported(imported(
-                sharedImport.id(),
-                sharedImport.version(),
-                OWNER,
-                "ZZVISIMP",
-                List.of(Analyst.NEWS),
-                Rating.HOLD,
-                "Hold",
-                null,
-                ended));
-
-        assertThat(updated.visibility()).isEqualTo(Visibility.PUBLIC);
-        assertThat(updated.visibilityChangedAt()).isEqualTo(ended);
-        assertThat(replaced.visibility()).isEqualTo(Visibility.PUBLIC);
-        assertThat(replaced.visibilityChangedAt()).isEqualTo(ended);
     }
 
     @Test
@@ -320,7 +263,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void findsAndReplacesImportedRecordsByTheirSource() {
+    void findsAndUpdatesImportedRecordsByTheirExternalRef() {
         Instant ended = Instant.parse("2026-09-27T21:34:35.383Z");
         ExternalRun run = new ExternalRun(
                 "zz-a2cd",
@@ -336,7 +279,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 ended);
         Analysis imported = inserted(newImport(OWNER, "ZZIMP", ended));
 
-        Analysis replaced = jpaAnalysisRepositoryAdapter.replaceImported(imported(
+        Analysis replaced = jpaAnalysisRepositoryAdapter.update(imported(
                 imported.id(),
                 imported.version(),
                 OWNER,
@@ -355,15 +298,6 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void platformRunsAreNeverReplacedAsImported() {
-        Analysis queued = TestAnalyses.queued(TestAnalyses.newId(), spec("NVDA"), OWNER, Instant.now());
-        jpaAnalysisRepositoryAdapter.insert(queued);
-
-        assertThatThrownBy(() -> jpaAnalysisRepositoryAdapter.replaceImported(queued))
-                .isInstanceOf(IllegalStateException.class);
-    }
-
-    @Test
     void updatingAMissingAnalysisFails() {
         Analysis ghost = TestAnalyses.queued(TestAnalyses.newId(), spec("NVDA"), OWNER, Instant.now());
 
@@ -371,7 +305,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
     }
 
     @Test
-    void updateKeepsTheSpecAndCreationTime() {
+    void anUpdateStoresEveryFieldOfTheRecordAndRaisesTheVersionByOne() {
         Instant created = Instant.parse("2026-09-29T10:00:00Z");
         Analysis queued = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZKEEP"), OWNER, created));
         AnalysisSpec otherSpec = new AnalysisSpec(
@@ -389,33 +323,29 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
         Analysis changed = new Analysis(
                 queued.id(),
                 otherSpec,
-                AnalysisStatus.RUNNING,
+                AnalysisStatus.COMPLETED,
                 queued.source(),
-                null,
-                null,
+                Rating.HOLD,
+                "Rating: Hold",
                 queued.stats(),
                 created.plusSeconds(3600),
                 created.plusSeconds(1),
-                null,
-                null,
-                null,
-                null,
+                created.plusSeconds(9),
+                "E1",
+                "boom",
+                "run:zz-every-field",
                 "4245",
                 OTHER_OWNER,
                 Visibility.PUBLIC,
-                created,
+                created.plusSeconds(5),
                 queued.version());
 
-        jpaAnalysisRepositoryAdapter.update(changed);
+        Analysis updated = jpaAnalysisRepositoryAdapter.update(changed);
 
         Analysis found = jpaAnalysisRepositoryAdapter.findById(queued.id()).orElseThrow();
-        assertThat(found.owner()).isEqualTo(OWNER);
-        assertThat(found.visibility()).isEqualTo(Visibility.PUBLIC);
-        assertThat(found.visibilityChangedAt()).isEqualTo(created);
-        assertThat(found.spec()).isEqualTo(queued.spec());
-        assertThat(found.createdAt()).isEqualTo(created);
-        assertThat(found.status()).isEqualTo(AnalysisStatus.RUNNING);
-        assertThat(found.runnerRef()).isEqualTo("4245");
+        assertThat(updated.version()).isEqualTo(queued.version() + 1);
+        assertThat(found).isEqualTo(updated);
+        assertThat(found).usingRecursiveComparison().ignoringFields("version").isEqualTo(changed);
     }
 
     @Test
