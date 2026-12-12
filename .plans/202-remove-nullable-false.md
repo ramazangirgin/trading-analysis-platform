@@ -62,14 +62,14 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP2: Identity mappings
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/domain/identity/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/identity/adapter/persistence/entity/RoleEntity.java`,
   `.../identity/adapter/persistence/entity/RoleIdEmbeddable.java`,
   `.../identity/adapter/persistence/entity/UserEntity.java`,
   `.../identity/adapter/persistence/entity/UserIdEmbeddable.java`
 - **Steps**:
-  - [ ] Remove every `nullable = false` from `@Column`.
+  - [x] Remove every `nullable = false` from `@Column`.
 - **Tests**: the existing tests of `:backend:domain:identity:adapter` pass unchanged.
 
 ### WP3: Project rule TAP-P1
