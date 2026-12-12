@@ -10,7 +10,7 @@ public class AnalysisIdEmbeddable implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Column(name = "ID", nullable = false)
+    @Column(name = "ID")
     private String value;
 
     public AnalysisIdEmbeddable() {}

@@ -47,7 +47,7 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP1: Analysis and settings mappings
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/domain/analysis/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/analysis/adapter/persistence/entity/AnalysisEntity.java`,
   `.../analysis/adapter/persistence/entity/AnalysisIdEmbeddable.java`,
@@ -56,7 +56,7 @@ Packages without a dependency between them can be implemented in parallel.
   `artifact/backend/domain/settings/adapter/src/main/java/tr/girgin/backend/trading/analysis/platform/domain/settings/adapter/persistence/entity/PresetEntity.java`,
   `.../settings/adapter/persistence/entity/PresetIdEmbeddable.java`
 - **Steps**:
-  - [ ] Remove every `nullable = false` from `@Column`; leave the other attributes as they are.
+  - [x] Remove every `nullable = false` from `@Column`; leave the other attributes as they are.
 - **Tests**: the existing tests of `:backend:domain:analysis:adapter` and `:backend:domain:settings:adapter`
   (repository tests, `*PersistenceConventionsTest`, `ddl-auto=validate`) pass unchanged.
 
