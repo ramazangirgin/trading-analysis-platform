@@ -3,15 +3,16 @@ package tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.err
 import java.util.Locale;
 import org.mapstruct.Mapper;
 import org.springframework.http.HttpStatus;
-import tr.girgin.backend.trading.analysis.platform.bff.controller.api.error.ApiException;
+import org.springframework.http.ResponseEntity;
+import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.ApiErrorDto;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
 @Mapper(config = SharedMapperConfig.class)
-public interface AnalysisExceptionToApiExceptionMapper {
+public interface AnalysisExceptionToResponseEntityMapper {
 
-    default ApiException map(AnalysisException source) {
+    default ResponseEntity<ApiErrorDto> map(AnalysisException source) {
         HttpStatus status = switch (source.error()) {
             case INVALID_SPEC -> HttpStatus.BAD_REQUEST;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
@@ -26,6 +27,6 @@ public interface AnalysisExceptionToApiExceptionMapper {
             // prefixed to sit with the other sharing codes
             code = "analysis_" + code;
         }
-        return new ApiException(status, code, source.getMessage(), source.params());
+        return ResponseEntity.status(status).body(new ApiErrorDto(code, source.getMessage(), source.params()));
     }
 }

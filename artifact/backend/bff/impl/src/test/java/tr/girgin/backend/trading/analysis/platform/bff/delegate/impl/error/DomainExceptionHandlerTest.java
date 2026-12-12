@@ -6,12 +6,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import tr.girgin.backend.trading.analysis.platform.bff.controller.api.error.ApiExceptionHandler;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.ApiErrorDto;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.AnalysisExceptionToApiExceptionMapperImpl;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.CatalogExceptionToApiExceptionMapperImpl;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.IdentityExceptionToApiExceptionMapperImpl;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.SettingsExceptionToApiExceptionMapperImpl;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.AnalysisExceptionToResponseEntityMapperImpl;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.CatalogUnavailableExceptionToResponseEntityMapperImpl;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.IdentityExceptionToResponseEntityMapperImpl;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.SettingsExceptionToResponseEntityMapperImpl;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.exception.CatalogUnavailableException;
@@ -23,11 +22,10 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.exceptio
 class DomainExceptionHandlerTest {
 
     private final DomainExceptionHandler handler = new DomainExceptionHandler(
-            new ApiExceptionHandler(),
-            new AnalysisExceptionToApiExceptionMapperImpl(),
-            new CatalogExceptionToApiExceptionMapperImpl(),
-            new IdentityExceptionToApiExceptionMapperImpl(),
-            new SettingsExceptionToApiExceptionMapperImpl());
+            new AnalysisExceptionToResponseEntityMapperImpl(),
+            new CatalogUnavailableExceptionToResponseEntityMapperImpl(),
+            new IdentityExceptionToResponseEntityMapperImpl(),
+            new SettingsExceptionToResponseEntityMapperImpl());
 
     @Test
     void answersAnAnalysisException() {

@@ -3,14 +3,15 @@ package tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.err
 import java.util.Locale;
 import org.mapstruct.Mapper;
 import org.springframework.http.HttpStatus;
-import tr.girgin.backend.trading.analysis.platform.bff.controller.api.error.ApiException;
+import org.springframework.http.ResponseEntity;
+import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.ApiErrorDto;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
 @Mapper(config = SharedMapperConfig.class)
-public interface IdentityExceptionToApiExceptionMapper {
+public interface IdentityExceptionToResponseEntityMapper {
 
-    default ApiException map(IdentityException source) {
+    default ResponseEntity<ApiErrorDto> map(IdentityException source) {
         // UNKNOWN_PERMISSION cannot come out of any request: reaching it is a bug, so 500. INVALID_USERNAME comes
         // from user input when an admin creates a user (a login turns it into BAD_CREDENTIALS), so 400.
         HttpStatus status = switch (source.error()) {
@@ -33,7 +34,8 @@ public interface IdentityExceptionToApiExceptionMapper {
                     ROLE_IN_USE -> HttpStatus.CONFLICT;
             case UNKNOWN_PERMISSION -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
-        return new ApiException(
-                status, source.error().name().toLowerCase(Locale.ROOT), source.getMessage(), source.params());
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(
+                        source.error().name().toLowerCase(Locale.ROOT), source.getMessage(), source.params()));
     }
 }

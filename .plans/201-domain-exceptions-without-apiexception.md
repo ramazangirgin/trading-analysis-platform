@@ -51,14 +51,14 @@ way. The HTTP answers (status, `errorCode`, `message`, `params`) stay exactly th
 
 ### WP1: Mappers and handlers build the response
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: in `artifact/backend/bff/impl/src/main/java/tr/girgin/backend/trading/analysis/platform/bff/delegate/impl/`:
   the four `mapper/error/*ExceptionToApiExceptionMapper.java` (renamed as in "Design"),
   `error/DomainExceptionHandler.java`; `artifact/backend/bff/impl/src/test/java/.../bff/delegate/impl/error/DomainExceptionHandlerTest.java`;
   `artifact/backend/bff/api/src/main/java/.../bff/controller/api/error/ApiExceptionHandler.java`
 - **Steps**:
-  - [ ] Rename with `git mv` so the history follows the files.
+  - [x] Rename with `git mv` so the history follows the files.
 - **Tests**: `DomainExceptionHandlerTest` builds the handler from the new `*Impl` mappers; its four
   assertions stay unchanged.
 
