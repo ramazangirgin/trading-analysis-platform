@@ -64,12 +64,12 @@ way. The HTTP answers (status, `errorCode`, `message`, `params`) stay exactly th
 
 ### WP2: Mapper tests
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `artifact/backend/bff/impl/src/test/java/.../bff/delegate/impl/mapper/error/`: the four
   `*ExceptionToApiExceptionMapperTest.java`, renamed after their mapper
 - **Steps**:
-  - [ ] Each existing case asserts `getStatusCode()` and the body's `errorCode()` / `params()`
+  - [x] Each existing case asserts `getStatusCode()` and the body's `errorCode()` / `params()`
     instead of the `ApiException`'s fields; the cases themselves stay.
 - **Tests**: the four renamed tests, same cases as today.
 
