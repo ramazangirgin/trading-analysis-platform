@@ -34,7 +34,7 @@ rule `TAP-P1` fails the build on a JPA column mapping in main code that sets `nu
   (as `TAP-D5`) was rejected: it would miss a mapping split over lines by the formatter and match
   text outside annotations.
 - **Id `TAP-P1`**, a new group `P` (persistence): the existing groups are Spring, MapStruct, logging,
-  etc.; JPA fits none (see "Open questions").
+  etc.; JPA fits none.
 - **Main code only**, like `TAP-M3`: a `SuppressionSingleFilter` for `TAP-P1` with the same `files`
   pattern, and a `sources` file `main` next to the fixtures.
 - The rule goes in at `error` after WP1 and WP2, which remove its findings. Its documentation rows
@@ -116,6 +116,4 @@ Each work package's tests; `grep -rn "nullable *= *false" artifact` finds nothin
 
 ## Open questions
 
-- Id: a new group `TAP-P1` (persistence), or `TAP-D10` in the Spring group? The plan uses `TAP-P1`.
-- The rule forbids `nullable` with any value, not only `nullable = false` (the issue's wording),
-  since `true` is the default. Agreed?
+None.
