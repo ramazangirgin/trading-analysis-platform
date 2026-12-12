@@ -22,7 +22,9 @@ way. The HTTP answers (status, `errorCode`, `message`, `params`) stay exactly th
 
 - **The mappers return `ResponseEntity<ApiErrorDto>`.** That is the status and the body in one
   value, which is what the handler method returns, and keeps one `map` method per mapper
-  (`mapper_methods_are_named_map`, `mappers_are_named_after_their_mapping`). They are renamed after
+  (`mapper_methods_are_named_map`, `mappers_are_named_after_their_mapping`). Two mappers per domain
+  (status and `ApiErrorDto` apart) would split the status from the error code it belongs to; the
+  developer chose this form in the plan review. They are renamed after
   the new target, in `bff.delegate.impl.mapper.error`, still MapStruct interfaces with one `default`
   method and `config = SharedMapperConfig.class`:
   - `AnalysisExceptionToApiExceptionMapper` → `AnalysisExceptionToResponseEntityMapper`
@@ -99,12 +101,3 @@ No screenshot: nothing visible changes.
 
 - `ApiException` and the delegates that throw it: they stay, as the issue says.
 - Old plans in `.plans/` that name the former mappers: they record past work and are not updated.
-
-## Open questions
-
-- The issue suggests "mappers that return the status and the `ApiErrorDto`". This plan uses one
-  mapper per domain returning `ResponseEntity<ApiErrorDto>`. The alternative is two mappers per
-  domain (`AnalysisErrorToHttpStatusMapper` and `AnalysisExceptionToApiErrorDtoMapper`, eight types
-  in all, the catalog one without an error enum), which keeps Spring's `ResponseEntity` out of the
-  mappers but splits the status from the error code it belongs to. Is `ResponseEntity` in a mapper
-  acceptable?
