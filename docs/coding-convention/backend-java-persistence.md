@@ -522,7 +522,8 @@ except `domain_core_does_not_depend_on_infrastructure`, which is in `Architectur
 | Persistent fields of entities and embeddables use only the Java types of [Mapping domain types](#mapping-domain-types); no `@Lob` | `entity_fields_use_the_types_of_the_convention` |
 | A `Duration` field carries `@JdbcTypeCode(SqlTypes.INTERVAL_SECOND)` | `durations_map_to_interval` |
 | The core has no persistence dependency | `domain_core_does_not_depend_on_infrastructure` |
-| Entities match their migrations | `ddl-auto=validate` in the adapter tests and the Spring Boot tests |
+| Entities match their migrations (column types and names; nullability is not compared) | `ddl-auto=validate` in the adapter tests and the Spring Boot tests |
+| A column mapping does not set `nullable`; `NOT NULL` lives in the migration only | Checkstyle `TAP-P1` (`config/checkstyle/checkstyle.xml`) |
 | Entities mapped to the domain's schema, types qualified | `entitiesAreMappedToTheDomainSchema` of the domain's `<D>PersistenceConventionsTest` |
 | Migrations create everything in the domain's schema, qualify every name, reference no other domain | `migrationsStayInTheDomainSchema`, `theDomainFlywayCreatesTheSchemaWithItsHistory` |
 | Names follow [database naming](backend-database-naming.md), the schema name included | `namesFollowTheConvention` |
