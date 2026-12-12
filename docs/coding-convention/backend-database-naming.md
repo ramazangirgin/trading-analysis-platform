@@ -110,10 +110,10 @@ public class AnalysisEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "STATUS", nullable = false, columnDefinition = "\"ANALYSIS\".\"ANALYSIS_STATUS\"")
+    @Column(name = "STATUS", columnDefinition = "\"ANALYSIS\".\"ANALYSIS_STATUS\"")
     private AnalysisStatus status;
 
-    @Column(name = "CREATED_AT", nullable = false)
+    @Column(name = "CREATED_AT")
     private Instant createdAt;
 ```
 

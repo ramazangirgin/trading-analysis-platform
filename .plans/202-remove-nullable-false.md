@@ -74,7 +74,7 @@ Packages without a dependency between them can be implemented in parallel.
 
 ### WP3: Project rule TAP-P1
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `config/checkstyle/checkstyle.xml`,
   `build-logic/checkstyle-rules/src/test/resources/rules/TAP-P1/Violation.java`,
@@ -84,10 +84,10 @@ Packages without a dependency between them can be implemented in parallel.
   `build-logic/checkstyle-rules/README.md`,
   `docs/coding-convention/backend-java-checkstyle.md`
 - **Steps**:
-  - [ ] Add the module after `TAP-M3` and its `SuppressionSingleFilter` after `TAP-M3`'s.
-  - [ ] `Violation.java`: `nullable = false` and `nullable = true` on `@Column`, on a qualified
+  - [x] Add the module after `TAP-M3` and its `SuppressionSingleFilter` after `TAP-M3`'s.
+  - [x] `Violation.java`: `nullable = false` and `nullable = true` on `@Column`, on a qualified
     `@jakarta.persistence.Column`, on `@JoinColumn`, and on a `@Column` split over lines, each marked.
-  - [ ] `Compliant.java`: `@Column` without `nullable`, and a `@Column(nullable = false)` of a
+  - [x] `Compliant.java`: `@Column` without `nullable`, and a `@Column(nullable = false)` of a
     non-JPA annotation type imported from another package (not reported).
 - **Tests**: `ProjectRulesTest` proves `TAP-P1` on the fixtures in `src/main` (the rule fails on a
   mapping that uses it); `DocumentationTest` finds the catalogue row; `mise run build` passes with the
