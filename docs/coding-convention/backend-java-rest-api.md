@@ -45,7 +45,7 @@ exception handler (`@RestControllerAdvice`) answers with an `ApiErrorDto`:
 | Exception | Handler | Mapping |
 |---|---|---|
 | `ApiException` (thrown by a delegate for a web-only error, e.g. an empty PATCH), invalid or unreadable bodies, bad parameters | `ApiExceptionHandler` in `bff.controller.api.error` | in the handler |
-| A domain's exception (`AnalysisException`, `IdentityException`, `SettingsException`, `CatalogUnavailableException`) | `DomainExceptionHandler` in `bff.delegate.impl.error` | the domain's `*ExceptionToApiExceptionMapper` in `bff.delegate.impl.mapper.error` |
+| A domain's exception (`AnalysisException`, `IdentityException`, `SettingsException`, `CatalogUnavailableException`) | `DomainExceptionHandler` in `bff.delegate.impl.error` | the domain's `*ExceptionToResponseEntityMapper` in `bff.delegate.impl.mapper.error`, which builds the status and the `ApiErrorDto` (no `ApiException` on this path) |
 
 `DomainExceptionHandler` lives in `:backend:bff:impl` because `:backend:bff:api` does not depend on
 the domains. A new domain exception gets a mapper and an `@ExceptionHandler` method there.

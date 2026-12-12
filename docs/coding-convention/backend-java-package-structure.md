@@ -39,7 +39,7 @@ bff/controller/api/
 bff/delegate/impl/
   *ApiDelegateImpl                 delegate implementations: call inbound ports, map
   mapper/                          DTO <-> domain mappers and their scalar converters
-  mapper/error/                    *ExceptionToApiExceptionMapper
+  mapper/error/                    *ExceptionToResponseEntityMapper
   error/                           DomainExceptionHandler: answers the domains' exceptions
   config/                          security configuration: SecurityConfig, its filters and its
                                    401/403 handlers; SessionEventStreams, the registry that ties
@@ -115,7 +115,7 @@ packages like it are listed in `ArchitectureTest.SHARED_ADAPTER_PACKAGES`.
 | `@Mapper` | sets `config = SharedMapperConfig.class` (deep copy, an unmapped target property fails the compile) | `TAP-M1` (Checkstyle) |
 | A mapper maps only | no `@Context` parameter: the delegate or a use case puts the data into the source object. No `expression`, `defaultExpression` or `conditionExpression`: a computed value comes from the service or use case that builds the source, a nested value through `source = "a.b"` or a typed method, an empty list from `nullValueIterableMappingStrategy` | `TAP-M2`, `TAP-M3` (Checkstyle) |
 | A mapper interface with only `default` methods | a converter that another mapper uses (`uses`); the exception mappers are the exception | `hand_written_mappers_are_used_by_other_mappers` |
-| `*ExceptionToApiExceptionMapper` | `bff.delegate.impl.mapper.error`, nothing else there; used only by the exception handler, never by a delegate ([REST endpoints](backend-java-rest-api.md#errors)) | `exception_mappers_live_in_mapper_error`, `mapper_error_holds_only_exception_mappers`, `exception_mappers_are_used_only_by_exception_handlers` |
+| `*ExceptionToResponseEntityMapper` | `bff.delegate.impl.mapper.error`, nothing else there; used only by the exception handler, never by a delegate ([REST endpoints](backend-java-rest-api.md#errors)) | `exception_mappers_live_in_mapper_error`, `mapper_error_holds_only_exception_mappers`, `exception_mappers_are_used_only_by_exception_handlers` |
 | `@RestControllerAdvice` for the domains' exceptions (`DomainExceptionHandler`) | `bff.delegate.impl.error`, nothing else there | `exception_handlers_live_in_error_packages`, `bff_impl_error_holds_only_exception_handlers` |
 | `@Entity` `*Entity`, `@Embeddable` `*Embeddable`, `*AttributeConverter` | `domain.<d>.adapter.<port>.entity`, nothing else there | `entities_live_in_entity_packages`, `entity_packages_hold_only_entities`, `persistence_classes_are_named_by_kind` |
 | Spring Data repository `*JpaRepository` | `domain.<d>.adapter.persistence`, next to its adapter | `spring_data_repositories_live_in_persistence_roots`, `port_package_roots_hold_only_adapters` |

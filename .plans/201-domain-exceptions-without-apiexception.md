@@ -75,7 +75,7 @@ way. The HTTP answers (status, `errorCode`, `message`, `params`) stay exactly th
 
 ### WP3: Architecture rules
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `artifact/backend/src/test/java/tr/girgin/backend/trading/analysis/platform/ArchitectureTest.java`
 - **Tests**: `ArchitectureTest` passes with the renamed mappers.
