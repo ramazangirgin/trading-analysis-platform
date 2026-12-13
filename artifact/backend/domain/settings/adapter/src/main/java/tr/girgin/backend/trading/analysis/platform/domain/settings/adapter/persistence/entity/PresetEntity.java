@@ -21,10 +21,10 @@ public class PresetEntity {
     @EmbeddedId
     private PresetIdEmbeddable id;
 
-    @Column(name = "NAME", nullable = false)
+    @Column(name = "NAME")
     private String name;
 
-    @Column(name = "PAYLOAD", nullable = false)
+    @Column(name = "PAYLOAD")
     private String payload;
 
     @Convert(converter = OwnerIdAttributeConverter.class)
@@ -32,11 +32,11 @@ public class PresetEntity {
     private OwnerId owner;
 
     @LastModifiedDate
-    @Column(name = "UPDATED_AT", nullable = false)
+    @Column(name = "UPDATED_AT")
     private Instant updatedAt;
 
     @Version
-    @Column(name = "VERSION", nullable = false)
+    @Column(name = "VERSION")
     private Long version;
 
     public PresetEntity() {}

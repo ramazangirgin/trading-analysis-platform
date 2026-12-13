@@ -22,24 +22,24 @@ public class RoleEntity {
     @EmbeddedId
     private RoleIdEmbeddable id;
 
-    @Column(name = "NAME", nullable = false)
+    @Column(name = "NAME")
     private String name;
 
-    @Column(name = "BUILT_IN", nullable = false)
+    @Column(name = "BUILT_IN")
     private boolean builtIn;
 
-    @Column(name = "DESCRIPTION", nullable = false)
+    @Column(name = "DESCRIPTION")
     private String description;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.ARRAY)
     // Hibernate binds the array of an enum as varchar[], which PostgreSQL rejects for an enum array column.
     @ColumnTransformer(write = "cast(? as \"IDENTITY\".\"PERMISSION\"[])")
-    @Column(name = "PERMISSIONS", nullable = false, columnDefinition = "\"IDENTITY\".\"PERMISSION\"[]")
+    @Column(name = "PERMISSIONS", columnDefinition = "\"IDENTITY\".\"PERMISSION\"[]")
     private Set<Permission> permissions = new HashSet<>();
 
     @Version
-    @Column(name = "VERSION", nullable = false)
+    @Column(name = "VERSION")
     private Long version;
 
     public RoleEntity() {}

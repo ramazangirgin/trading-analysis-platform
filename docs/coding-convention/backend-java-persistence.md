@@ -26,6 +26,8 @@ enforces each rule. Table, column and type names follow
 - **Flyway owns the schema.** `spring.jpa.hibernate.ddl-auto=validate`: Hibernate never creates or
   alters a table, and an entity that does not match its migration fails at startup. Every schema
   change is a new migration ([backend-database-naming.md](backend-database-naming.md#migrations)).
+  Nullability lives in the migration (`NOT NULL`) only: a mapping does not repeat it with
+  `nullable` (`TAP-P1`).
 - **The domain core knows nothing of persistence.** A core never imports `jakarta.persistence`,
   `org.hibernate` or `org.springframework.data`. Entities, embeddables, converters and repositories
   live in the adapter, and MapStruct maps entity ↔ domain model at the adapter boundary. The
@@ -149,7 +151,7 @@ type. A column type or an entity field type outside this table fails the build
 | A calendar date (a market's trading day) | `LocalDate` | `LocalDate`, default mapping | `DATE` | | `ANALYSES.TRADE_DATE` |
 | A time of day | `LocalTime` | `LocalTime`, default mapping | `TIME` (without time zone); a zone it belongs to is a separate `TEXT` column holding a zone ID | `OffsetTime` / `TIMETZ` | not used |
 | A duration | `Duration` | `Duration` with `@JdbcTypeCode(SqlTypes.INTERVAL_SECOND)` | `INTERVAL` | a number with the unit in the name (`BIGINT` `_MS`); `Duration` without the annotation (it becomes `NUMERIC` nanoseconds) | `ANALYSES.ELAPSED` |
-| The row version | `Long version` on the domain record, mapped by name in both directions ([Optimistic locking](#optimistic-locking)) | `@Version @Column(name = "VERSION", nullable = false) Long version` | `BIGINT` | | `Long version` |
+| The row version | `Long version` on the domain record, mapped by name in both directions ([Optimistic locking](#optimistic-locking)) | `@Version @Column(name = "VERSION") Long version` | `BIGINT` | | `Long version` |
 
 Nullability, as guidance (not checked): a primitive field maps a `NOT NULL` column, a wrapper
 (`Integer`, `Long`, `Boolean`) a nullable one, since Hibernate cannot put a `NULL` into a primitive.
@@ -341,7 +343,7 @@ written, and Spring Data JPA auditing sets it (`@CreatedDate`, `@LastModifiedDat
 A write based on a stale copy of a row fails instead of overwriting a newer one.
 
 - **A `VERSION BIGINT NOT NULL DEFAULT 0` column** on every table that is updated in place
-  (`ANALYSES`, `PRESETS`, `USERS`, `ROLES`, `ANALYSIS_DEFAULTS`), and `@Version @Column(name = "VERSION", nullable = false)
+  (`ANALYSES`, `PRESETS`, `USERS`, `ROLES`, `ANALYSIS_DEFAULTS`), and `@Version @Column(name = "VERSION")
   Long version` on its entity. A wrapper type, so Spring Data treats `version == null` as new. A
   collection table (`USER_ROLES`) has no column: Hibernate increments the owning row's version when
   the collection changes.
@@ -520,7 +522,8 @@ except `domain_core_does_not_depend_on_infrastructure`, which is in `Architectur
 | Persistent fields of entities and embeddables use only the Java types of [Mapping domain types](#mapping-domain-types); no `@Lob` | `entity_fields_use_the_types_of_the_convention` |
 | A `Duration` field carries `@JdbcTypeCode(SqlTypes.INTERVAL_SECOND)` | `durations_map_to_interval` |
 | The core has no persistence dependency | `domain_core_does_not_depend_on_infrastructure` |
-| Entities match their migrations | `ddl-auto=validate` in the adapter tests and the Spring Boot tests |
+| Entities match their migrations (column types and names; nullability is not compared) | `ddl-auto=validate` in the adapter tests and the Spring Boot tests |
+| A column mapping does not set `nullable`; `NOT NULL` lives in the migration only | Checkstyle `TAP-P1` (`config/checkstyle/checkstyle.xml`) |
 | Entities mapped to the domain's schema, types qualified | `entitiesAreMappedToTheDomainSchema` of the domain's `<D>PersistenceConventionsTest` |
 | Migrations create everything in the domain's schema, qualify every name, reference no other domain | `migrationsStayInTheDomainSchema`, `theDomainFlywayCreatesTheSchemaWithItsHistory` |
 | Names follow [database naming](backend-database-naming.md), the schema name included | `namesFollowTheConvention` |
