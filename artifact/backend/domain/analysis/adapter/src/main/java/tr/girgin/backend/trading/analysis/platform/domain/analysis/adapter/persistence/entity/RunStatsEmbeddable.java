@@ -10,22 +10,22 @@ import org.hibernate.type.SqlTypes;
 @Embeddable
 public class RunStatsEmbeddable {
 
-    @Column(name = "LLM_CALLS", nullable = false)
+    @Column(name = "LLM_CALLS")
     private long llmCalls;
 
-    @Column(name = "TOOL_CALLS", nullable = false)
+    @Column(name = "TOOL_CALLS")
     private long toolCalls;
 
-    @Column(name = "TOKENS_IN", nullable = false)
+    @Column(name = "TOKENS_IN")
     private long tokensIn;
 
-    @Column(name = "TOKENS_OUT", nullable = false)
+    @Column(name = "TOKENS_OUT")
     private long tokensOut;
 
     @Column(name = "COST_USD")
     private BigDecimal costUsd;
 
-    @Column(name = "ELAPSED", nullable = false)
+    @Column(name = "ELAPSED")
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
     private Duration elapsed;
 

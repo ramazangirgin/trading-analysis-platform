@@ -133,8 +133,8 @@ built-in check such as `IllegalImport`, `TodoComment` or `RegexpSingleline`, lin
 `TreeWalker` in `checkstyle.xml`. A finding starts with the rule's id and ends with its advice:
 `TAP-L1: Field 'System#out' is not allowed. Use an SLF4J logger: log.info(...).`
 
-**Ids** are `TAP-<group><n>`, with a group per topic (`L`, `D`, `T`, `C`, `J`, `S`, `X`, `A`, `M`; `L` is
-logging, `D` Spring, `A` access control, `M` MapStruct and mapping, `C` comments, `J` Javadoc). Ids are not reused.
+**Ids** are `TAP-<group><n>`, with a group per topic (`L`, `D`, `T`, `C`, `J`, `S`, `X`, `A`, `M`, `P`; `L` is
+logging, `D` Spring, `A` access control, `M` MapStruct and mapping, `P` persistence, `C` comments, `J` Javadoc). Ids are not reused.
 
 **Suppressing** one is as for any check, with the id: `@SuppressWarnings("checkstyle:TAP-L1")` and a
 reason on the same line or the line above (see [Suppressing a finding](#suppressing-a-finding)).
@@ -161,6 +161,7 @@ the repository.
 | `TAP-M1` | Every `@Mapper` sets `config`, the shared `SharedMapperConfig` | main and test | [`RequiredAnnotationAttributeCheck`](../../build-logic/checkstyle-rules/docs/RequiredAnnotationAttributeCheck.md) | `annotations = org.mapstruct.Mapper`, `attributes = config` | One place sets deep copying and the unmapped target policy; a mapper without it silently shares state with its source and leaves target fields unset | `@Mapper(uses = X.class)` / `@Mapper(config = SharedMapperConfig.class, uses = X.class)` |
 | `TAP-M2` | A mapper takes no `@Context` parameter | main | [`ForbiddenAnnotationCheck`](../../build-logic/checkstyle-rules/docs/ForbiddenAnnotationCheck.md) | `annotations = org.mapstruct.Context` | The data comes with the source object, which the delegate or a use case builds; a context parameter lets a mapper depend on data its source does not carry | `String map(Integer v, @Context Set<String> names)` / a source object that carries the names |
 | `TAP-M3` | A `@Mapping` sets none of `expression`, `defaultExpression` and `conditionExpression` | main | [`ForbiddenAnnotationCheck`](../../build-logic/checkstyle-rules/docs/ForbiddenAnnotationCheck.md) | `annotations = org.mapstruct.Mapping`, `attributes = expression, defaultExpression, conditionExpression` | Java in a string is not compiled until MapStruct generates the code, so a mistake shows late and the IDE cannot help; a computed value comes from the service that builds the source, a nested value through `source = "a.b"` or a typed method, an empty list from `nullValueIterableMappingStrategy`. `constant` and `defaultValue` are literals and stay allowed | `@Mapping(target = "ticker", expression = "java(s.key().ticker())")` / `@Mapping(target = "ticker", source = "key.ticker")` |
+| `TAP-P1` | A JPA column mapping (`@Column`, `@JoinColumn`, `@MapKeyColumn`, `@MapKeyJoinColumn`, `@OrderColumn`) does not set `nullable` | main | [`ForbiddenAnnotationCheck`](../../build-logic/checkstyle-rules/docs/ForbiddenAnnotationCheck.md) | `annotations = jakarta.persistence.Column, jakarta.persistence.JoinColumn, jakarta.persistence.MapKeyColumn, jakarta.persistence.MapKeyJoinColumn, jakarta.persistence.OrderColumn`, `attributes = nullable` | Flyway owns the schema and `ddl-auto=validate` does not compare nullability, so `nullable = false` repeats the migration's `NOT NULL` and can drift from it; `nullable = true` is the default | `@Column(name = "NAME", nullable = false)` / `@Column(name = "NAME")` |
 
 ## Suppressing a finding
 
@@ -181,7 +182,7 @@ class ArchitectureTest {
 
 The check's name comes after `checkstyle:` (the name in the report, without `Check`). There is no
 central suppressions file, so each exception is visible where it applies and is reviewed with the
-code around it. Six settings in `checkstyle.xml` limit where a check applies. They are not
+code around it. Seven settings in `checkstyle.xml` limit where a check applies. They are not
 suppressions:
 
 - `TAP-J1` does not apply to `package-info.java` (`SuppressionSingleFilter`).
@@ -189,6 +190,7 @@ suppressions:
 - `TAP-D8` applies to the main sources of `bff/api` only (`SuppressionSingleFilter`).
 - `TAP-M2` applies to main sources only (`SuppressionSingleFilter`).
 - `TAP-M3` applies to main sources only (`SuppressionSingleFilter`).
+- `TAP-P1` applies to main sources only (`SuppressionSingleFilter`).
 - `MagicNumber` applies to main sources only: the build turns it off for test sources, where tests
   spell out the values they expect.
 

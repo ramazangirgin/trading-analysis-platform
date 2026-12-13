@@ -15,43 +15,43 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.As
 @Embeddable
 public class AnalysisSpecEmbeddable {
 
-    @Column(name = "TICKER", nullable = false)
+    @Column(name = "TICKER")
     private String ticker;
 
-    @Column(name = "TRADE_DATE", nullable = false)
+    @Column(name = "TRADE_DATE")
     private LocalDate tradeDate;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "ASSET_TYPE", nullable = false, columnDefinition = "\"ANALYSIS\".\"ASSET_TYPE\"")
+    @Column(name = "ASSET_TYPE", columnDefinition = "\"ANALYSIS\".\"ASSET_TYPE\"")
     private AssetType assetType;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.ARRAY)
     // Hibernate binds the array of an enum as varchar[], which PostgreSQL rejects for an enum array column.
     @ColumnTransformer(write = "cast(? as \"ANALYSIS\".\"ANALYST\"[])")
-    @Column(name = "ANALYSTS", nullable = false, columnDefinition = "\"ANALYSIS\".\"ANALYST\"[]")
+    @Column(name = "ANALYSTS", columnDefinition = "\"ANALYSIS\".\"ANALYST\"[]")
     private List<Analyst> analysts;
 
-    @Column(name = "LLM_PROVIDER", nullable = false)
+    @Column(name = "LLM_PROVIDER")
     private String llmProvider;
 
-    @Column(name = "DEEP_THINK_LLM", nullable = false)
+    @Column(name = "DEEP_THINK_LLM")
     private String deepThinkLlm;
 
-    @Column(name = "QUICK_THINK_LLM", nullable = false)
+    @Column(name = "QUICK_THINK_LLM")
     private String quickThinkLlm;
 
-    @Column(name = "MAX_DEBATE_ROUNDS", nullable = false)
+    @Column(name = "MAX_DEBATE_ROUNDS")
     private int maxDebateRounds;
 
-    @Column(name = "MAX_RISK_DISCUSS_ROUNDS", nullable = false)
+    @Column(name = "MAX_RISK_DISCUSS_ROUNDS")
     private int maxRiskDiscussRounds;
 
-    @Column(name = "OUTPUT_LANGUAGE", nullable = false)
+    @Column(name = "OUTPUT_LANGUAGE")
     private String outputLanguage;
 
-    @Column(name = "CHECKPOINT_ENABLED", nullable = false)
+    @Column(name = "CHECKPOINT_ENABLED")
     private boolean checkpointEnabled;
 
     public AnalysisSpecEmbeddable() {}

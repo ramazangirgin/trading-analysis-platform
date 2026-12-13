@@ -35,12 +35,12 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "STATUS", nullable = false, columnDefinition = "\"ANALYSIS\".\"ANALYSIS_STATUS\"")
+    @Column(name = "STATUS", columnDefinition = "\"ANALYSIS\".\"ANALYSIS_STATUS\"")
     private AnalysisStatus status;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "SOURCE", nullable = false, columnDefinition = "\"ANALYSIS\".\"ANALYSIS_SOURCE\"")
+    @Column(name = "SOURCE", columnDefinition = "\"ANALYSIS\".\"ANALYSIS_SOURCE\"")
     private AnalysisSource source;
 
     @Enumerated(EnumType.STRING)
@@ -54,7 +54,7 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
     @Embedded
     private RunStatsEmbeddable stats;
 
-    @Column(name = "CREATED_AT", nullable = false)
+    @Column(name = "CREATED_AT")
     private Instant createdAt;
 
     @Column(name = "STARTED_AT")
@@ -81,14 +81,14 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "VISIBILITY", nullable = false, columnDefinition = "\"ANALYSIS\".\"VISIBILITY\"")
+    @Column(name = "VISIBILITY", columnDefinition = "\"ANALYSIS\".\"VISIBILITY\"")
     private Visibility visibility;
 
     @Column(name = "VISIBILITY_CHANGED_AT")
     private Instant visibilityChangedAt;
 
     @Version
-    @Column(name = "VERSION", nullable = false)
+    @Column(name = "VERSION")
     private Long version;
 
     // An entity the mapper built is new, one the database returned is not, so an insert is a plain persist

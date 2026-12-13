@@ -30,20 +30,20 @@ public class UserEntity {
     private UserIdEmbeddable id;
 
     @Convert(converter = UsernameAttributeConverter.class)
-    @Column(name = "USERNAME", nullable = false)
+    @Column(name = "USERNAME")
     private Username username;
 
     @Convert(converter = PasswordHashAttributeConverter.class)
-    @Column(name = "PASSWORD_HASH", nullable = false)
+    @Column(name = "PASSWORD_HASH")
     private PasswordHash passwordHash;
 
-    @Column(name = "ENABLED", nullable = false)
+    @Column(name = "ENABLED")
     private boolean enabled;
 
-    @Column(name = "MUST_CHANGE_PASSWORD", nullable = false)
+    @Column(name = "MUST_CHANGE_PASSWORD")
     private boolean mustChangePassword;
 
-    @Column(name = "FAILED_LOGIN_COUNT", nullable = false)
+    @Column(name = "FAILED_LOGIN_COUNT")
     private int failedLoginCount;
 
     @Column(name = "LOCKED_UNTIL")
@@ -53,15 +53,15 @@ public class UserEntity {
     private Instant lastLoginAt;
 
     @CreatedDate
-    @Column(name = "CREATED_AT", nullable = false, updatable = false)
+    @Column(name = "CREATED_AT", updatable = false)
     private Instant createdAt;
 
     @LastModifiedDate
-    @Column(name = "UPDATED_AT", nullable = false)
+    @Column(name = "UPDATED_AT")
     private Instant updatedAt;
 
     @Version
-    @Column(name = "VERSION", nullable = false)
+    @Column(name = "VERSION")
     private Long version;
 
     @ElementCollection
@@ -69,7 +69,7 @@ public class UserEntity {
             name = "USER_ROLES",
             schema = IdentityPersistenceConfiguration.SCHEMA,
             joinColumns = @JoinColumn(name = "USER_ID"))
-    @Column(name = "ROLE_ID", nullable = false)
+    @Column(name = "ROLE_ID")
     @Convert(converter = RoleIdAttributeConverter.class)
     private Set<RoleId> roleIds = new HashSet<>();
 
