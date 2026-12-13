@@ -5,14 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Map;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import tr.girgin.backend.trading.analysis.platform.bff.controller.api.error.ApiException;
+import org.springframework.http.ResponseEntity;
+import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.ApiErrorDto;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 
-class IdentityExceptionToApiExceptionMapperTest {
+class IdentityExceptionToResponseEntityMapperTest {
 
-    private final IdentityExceptionToApiExceptionMapper identityExceptionToApiExceptionMapper =
-            new IdentityExceptionToApiExceptionMapperImpl();
+    private final IdentityExceptionToResponseEntityMapper identityExceptionToResponseEntityMapper =
+            new IdentityExceptionToResponseEntityMapperImpl();
 
     @ParameterizedTest
     @CsvSource({
@@ -31,12 +32,12 @@ class IdentityExceptionToApiExceptionMapperTest {
         "UNKNOWN_PERMISSION, 500, unknown_permission"
     })
     void mapsEveryErrorCodeToItsStatusAndErrorCode(IdentityError error, int status, String errorCode) {
-        ApiException mapped =
-                identityExceptionToApiExceptionMapper.map(new IdentityException(error, "failed", Map.of("k", "v")));
+        ResponseEntity<ApiErrorDto> mapped =
+                identityExceptionToResponseEntityMapper.map(new IdentityException(error, "failed", Map.of("k", "v")));
 
-        assertThat(mapped.status().value()).isEqualTo(status);
-        assertThat(mapped.errorCode()).isEqualTo(errorCode);
-        assertThat(mapped.getMessage()).isEqualTo("failed");
-        assertThat(mapped.params()).containsEntry("k", "v");
+        assertThat(mapped.getStatusCode().value()).isEqualTo(status);
+        assertThat(mapped.getBody().errorCode()).isEqualTo(errorCode);
+        assertThat(mapped.getBody().message()).isEqualTo("failed");
+        assertThat(mapped.getBody().params()).containsEntry("k", "v");
     }
 }

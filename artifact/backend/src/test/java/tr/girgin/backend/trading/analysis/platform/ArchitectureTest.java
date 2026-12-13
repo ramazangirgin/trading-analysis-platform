@@ -263,7 +263,7 @@ class ArchitectureTest {
             .that()
             .areAnnotatedWith(Mapper.class)
             .and()
-            .haveSimpleNameEndingWith("ExceptionToApiExceptionMapper")
+            .haveSimpleNameEndingWith("ExceptionToResponseEntityMapper")
             .should()
             .resideInAPackage(BFF_IMPL_ROOT + ".mapper.error");
 
@@ -272,7 +272,7 @@ class ArchitectureTest {
             .and()
             .resideInAPackage(BFF_IMPL_ROOT + ".mapper.error")
             .should()
-            .haveNameMatching(".*ExceptionToApiExceptionMapper(Impl)?");
+            .haveNameMatching(".*ExceptionToResponseEntityMapper(Impl)?");
 
     @ArchTest
     static final ArchRule exception_mappers_are_used_only_by_exception_handlers = classes()

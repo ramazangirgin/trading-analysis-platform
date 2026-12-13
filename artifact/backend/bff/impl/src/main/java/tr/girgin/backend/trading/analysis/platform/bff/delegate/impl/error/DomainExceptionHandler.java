@@ -3,12 +3,11 @@ package tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.error;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import tr.girgin.backend.trading.analysis.platform.bff.controller.api.error.ApiExceptionHandler;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.ApiErrorDto;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.AnalysisExceptionToApiExceptionMapper;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.CatalogExceptionToApiExceptionMapper;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.IdentityExceptionToApiExceptionMapper;
-import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.SettingsExceptionToApiExceptionMapper;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.AnalysisExceptionToResponseEntityMapper;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.CatalogUnavailableExceptionToResponseEntityMapper;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.IdentityExceptionToResponseEntityMapper;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.error.SettingsExceptionToResponseEntityMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.exception.CatalogUnavailableException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
@@ -18,42 +17,39 @@ import tr.girgin.backend.trading.analysis.platform.domain.settings.core.exceptio
 @RestControllerAdvice
 public class DomainExceptionHandler {
 
-    private final ApiExceptionHandler apiErrors;
-    private final AnalysisExceptionToApiExceptionMapper analysisExceptionToApiExceptionMapper;
-    private final CatalogExceptionToApiExceptionMapper catalogExceptionToApiExceptionMapper;
-    private final IdentityExceptionToApiExceptionMapper identityExceptionToApiExceptionMapper;
-    private final SettingsExceptionToApiExceptionMapper settingsExceptionToApiExceptionMapper;
+    private final AnalysisExceptionToResponseEntityMapper analysisExceptionToResponseEntityMapper;
+    private final CatalogUnavailableExceptionToResponseEntityMapper catalogUnavailableExceptionToResponseEntityMapper;
+    private final IdentityExceptionToResponseEntityMapper identityExceptionToResponseEntityMapper;
+    private final SettingsExceptionToResponseEntityMapper settingsExceptionToResponseEntityMapper;
 
     DomainExceptionHandler(
-            ApiExceptionHandler apiErrors,
-            AnalysisExceptionToApiExceptionMapper analysisExceptionToApiExceptionMapper,
-            CatalogExceptionToApiExceptionMapper catalogExceptionToApiExceptionMapper,
-            IdentityExceptionToApiExceptionMapper identityExceptionToApiExceptionMapper,
-            SettingsExceptionToApiExceptionMapper settingsExceptionToApiExceptionMapper) {
-        this.apiErrors = apiErrors;
-        this.analysisExceptionToApiExceptionMapper = analysisExceptionToApiExceptionMapper;
-        this.catalogExceptionToApiExceptionMapper = catalogExceptionToApiExceptionMapper;
-        this.identityExceptionToApiExceptionMapper = identityExceptionToApiExceptionMapper;
-        this.settingsExceptionToApiExceptionMapper = settingsExceptionToApiExceptionMapper;
+            AnalysisExceptionToResponseEntityMapper analysisExceptionToResponseEntityMapper,
+            CatalogUnavailableExceptionToResponseEntityMapper catalogUnavailableExceptionToResponseEntityMapper,
+            IdentityExceptionToResponseEntityMapper identityExceptionToResponseEntityMapper,
+            SettingsExceptionToResponseEntityMapper settingsExceptionToResponseEntityMapper) {
+        this.analysisExceptionToResponseEntityMapper = analysisExceptionToResponseEntityMapper;
+        this.catalogUnavailableExceptionToResponseEntityMapper = catalogUnavailableExceptionToResponseEntityMapper;
+        this.identityExceptionToResponseEntityMapper = identityExceptionToResponseEntityMapper;
+        this.settingsExceptionToResponseEntityMapper = settingsExceptionToResponseEntityMapper;
     }
 
     @ExceptionHandler(AnalysisException.class)
     public ResponseEntity<ApiErrorDto> handleAnalysisException(AnalysisException ex) {
-        return apiErrors.response(analysisExceptionToApiExceptionMapper.map(ex));
+        return analysisExceptionToResponseEntityMapper.map(ex);
     }
 
     @ExceptionHandler(CatalogUnavailableException.class)
     public ResponseEntity<ApiErrorDto> handleCatalogUnavailable(CatalogUnavailableException ex) {
-        return apiErrors.response(catalogExceptionToApiExceptionMapper.map(ex));
+        return catalogUnavailableExceptionToResponseEntityMapper.map(ex);
     }
 
     @ExceptionHandler(IdentityException.class)
     public ResponseEntity<ApiErrorDto> handleIdentityException(IdentityException ex) {
-        return apiErrors.response(identityExceptionToApiExceptionMapper.map(ex));
+        return identityExceptionToResponseEntityMapper.map(ex);
     }
 
     @ExceptionHandler(SettingsException.class)
     public ResponseEntity<ApiErrorDto> handleSettingsException(SettingsException ex) {
-        return apiErrors.response(settingsExceptionToApiExceptionMapper.map(ex));
+        return settingsExceptionToResponseEntityMapper.map(ex);
     }
 }
