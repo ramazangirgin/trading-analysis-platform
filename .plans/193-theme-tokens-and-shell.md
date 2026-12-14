@@ -128,7 +128,7 @@ is retaken, in dark and, new, in light. Later plans restyle the pages' own parts
 
 ### WP6: Narrow-width check
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP3
 - **Files**: `e2e/tests/narrow-width.e2e.ts`
 - **Tests**: at a 390×844 viewport, for the dashboard, the About page and the not-found page,
