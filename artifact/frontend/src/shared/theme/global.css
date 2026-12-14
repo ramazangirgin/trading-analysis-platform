@@ -2,8 +2,8 @@ body {
   margin: 0;
   background: var(--app-bg);
   color: var(--app-text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif;
-  font-size: 13px;
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-size);
 }
 
 table,
