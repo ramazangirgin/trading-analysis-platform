@@ -200,3 +200,12 @@ language rather than the screen language.
 
 The UI is in English. Reports are written in the language chosen in the New Analysis form's
 "Report language" field; the analysis page shows it as a tag.
+
+## Appearance
+
+The app follows the light or dark mode of your system; there is no switch of its own. The
+dashboard in both:
+
+| Dark | Light |
+|---|---|
+| ![Dashboard, dark](screenshots/dashboard.png) | ![Dashboard, light](screenshots/light/dashboard.png) |
