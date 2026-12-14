@@ -109,7 +109,7 @@ is retaken, in dark and, new, in light. Later plans restyle the pages' own parts
 
 ### WP4: Rating and status tags
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `artifact/frontend/src/shared/ui/RatingTag.vue`, `RatingTag.spec.ts`, `StatusTag.vue`,
   `StatusTag.spec.ts` (all in `src/shared/ui/`)
