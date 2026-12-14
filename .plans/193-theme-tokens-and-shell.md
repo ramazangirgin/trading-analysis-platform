@@ -95,14 +95,14 @@ is retaken, in dark and, new, in light. Later plans restyle the pages' own parts
 
 ### WP3: App shell and header
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `artifact/frontend/src/app/App.vue`, `src/app/main.ts`, `src/shared/ui/DisclaimerNotice.vue`,
   `src/shared/ui/LocaleSwitcher.vue`, `src/features/auth/components/UserMenu.vue`
 - **Steps**:
-  - [ ] `App.vue` takes theme and overrides from `useAppTheme()`; header, nav, admin dropdown
+  - [x] `App.vue` takes theme and overrides from `useAppTheme()`; header, nav, admin dropdown
         button, footer and content padding as in "Design".
-  - [ ] `DisclaimerNotice`, `LocaleSwitcher`, `UserMenu`: their literals and opacity tricks replaced
+  - [x] `DisclaimerNotice`, `LocaleSwitcher`, `UserMenu`: their literals and opacity tricks replaced
         by `var(--app-…)`, sized for the 48px bar.
 - **Tests**: `DisclaimerNotice.spec.ts` still passes; the colour-literal guard passes for these
   files.

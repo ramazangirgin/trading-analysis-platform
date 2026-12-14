@@ -20,7 +20,6 @@ const allowlist = new Set([
   '/src/features/reports/model/reportDocument.ts',
   '/src/features/preview/components/PreviewCard.vue',
   '/src/features/preview/components/LockedSection.vue',
-  '/src/shared/ui/DisclaimerNotice.vue',
 ])
 
 const files = Object.entries(sources).filter(([path]) => !path.startsWith(themeFolder))

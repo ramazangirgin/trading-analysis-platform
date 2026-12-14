@@ -15,7 +15,7 @@ const { t } = useI18n()
 <style scoped>
 .disclaimer {
   margin: 0;
-  color: var(--n-text-color-3, #767c82);
+  color: var(--app-textMuted);
 }
 
 .compact {
