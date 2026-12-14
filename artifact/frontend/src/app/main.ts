@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { onPasswordChangeRequired, onSessionEnded, useSessionStore } from '@/features/auth'
 import { i18n } from '@/shared/i18n'
+import '@/shared/theme/global.css'
 import { router } from './router'
 
 const app = createApp(App).use(createPinia()).use(router).use(i18n)

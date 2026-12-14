@@ -75,7 +75,7 @@ is retaken, in dark and, new, in light. Later plans restyle the pages' own parts
 
 ### WP1: Theme module
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/shared/theme/tokens.ts`, `tokens.spec.ts`, `naiveOverrides.ts`,
   `naiveOverrides.spec.ts`, `useAppTheme.ts`, `global.css` (all in `src/shared/theme/`)
