@@ -119,7 +119,7 @@ is retaken, in dark and, new, in light. Later plans restyle the pages' own parts
 
 ### WP5: Screenshots in both themes
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `e2e/playwright.screenshots.config.ts`, `e2e/screenshots/support.ts`,
   `e2e/screenshots/run.shot.ts`, `mise.toml`
