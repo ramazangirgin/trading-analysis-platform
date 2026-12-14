@@ -87,7 +87,7 @@ is retaken, in dark and, new, in light. Later plans restyle the pages' own parts
 
 ### WP2: Colour-literal and brand guard
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/shared/theme/colourLiterals.spec.ts`
 - **Tests**: the spec itself; prove once by hand that it fails on a literal added to a file not on
