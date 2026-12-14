@@ -10,7 +10,7 @@ async function expectNoPageScroll(page: Page) {
 }
 
 async function expectNavReachable(page: Page) {
-  const settings = page.getByRole('link', { name: 'Settings' })
+  const settings = page.getByRole('navigation').getByRole('link', { name: 'Settings' })
   await settings.scrollIntoViewIfNeeded()
   await settings.click()
   await expect(page).toHaveURL('/settings')
