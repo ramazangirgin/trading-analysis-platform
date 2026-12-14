@@ -28,7 +28,7 @@ src/
     charts/         ECharts setup and useChart
     i18n/           vue-i18n setup, locales/*.json
     composables/    generic composables (usePolling, useLabels)
-    theme/          tokens.ts (light and dark palettes), naiveOverrides.ts, useAppTheme.ts,
+    theme/          tokens.ts (light and dark palettes), naiveOverrides.ts, useAppPalette.ts (shared mode and palette), useAppTheme.ts,
                     global.css
 ```
 
@@ -70,7 +70,7 @@ app  ->  pages  ->  features  ->  shared
 | Generic composable | `shared/composables/` |
 | Pure logic (parsing, derived view data) | `features/<feature>/model/`, without Vue or HTTP imports |
 | API data shape | `shared/api/types.ts` (derived from `schema.d.ts`) |
-| Colour | `shared/theme/tokens.ts`; styles use `var(--app-<token>)` (set by `useAppTheme`), TypeScript uses the palette from `useAppTheme()` |
+| Colour | `shared/theme/tokens.ts`; styles use `var(--app-<token>)` (set by `useAppTheme`), TypeScript uses the palette from `useAppPalette()` |
 | Translation | `shared/i18n/locales/<locale>.json` |
 | Test | next to the module it tests: `<module>.spec.ts` (Vitest) |
 | Lazily loaded component | exported from the feature's `index.ts` as `defineAsyncComponent(() => import('./components/X.vue'))`, so callers keep the code split (e.g. `PriceChart`, which pulls in ECharts) |

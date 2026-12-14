@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { usePreferredDark } from '@vueuse/core'
 import { NTag } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import type { Rating } from '@/shared/api/types'
-import { dark, light } from '@/shared/theme/tokens'
+import { useAppPalette } from '@/shared/theme/useAppPalette'
 
 /** Accepts the enum ("OVERWEIGHT") or upstream's spelling ("Overweight"). */
 const props = defineProps<{ rating: string | null; size?: 'small' | 'medium' | 'large' }>()
 const { t } = useI18n()
-const preferredDark = usePreferredDark()
+const { palette } = useAppPalette()
 
 const tones: Record<Rating, 'up' | 'down' | 'warn' | 'accent'> = {
   BUY: 'up',
@@ -27,12 +26,11 @@ const key = computed<Rating | null>(() => {
 
 const color = computed(() => {
   if (!key.value) return undefined
-  const palette = preferredDark.value ? dark : light
   const tone = tones[key.value]
   return {
-    color: palette[`${tone}Soft`],
-    textColor: palette[`${tone}Text`],
-    borderColor: palette[tone],
+    color: palette.value[`${tone}Soft`],
+    textColor: palette.value[`${tone}Text`],
+    borderColor: palette.value[tone],
   }
 })
 </script>

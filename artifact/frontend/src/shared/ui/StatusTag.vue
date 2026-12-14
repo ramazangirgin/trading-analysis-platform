@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { usePreferredDark } from '@vueuse/core'
 import { NTag } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import type { AnalysisStatus } from '@/shared/api/types'
-import { dark, light } from '@/shared/theme/tokens'
+import { useAppPalette } from '@/shared/theme/useAppPalette'
 
 const props = defineProps<{ status: AnalysisStatus }>()
 const { t } = useI18n()
-const preferredDark = usePreferredDark()
+const { palette } = useAppPalette()
 
 const tones = {
   QUEUED: 'muted',
@@ -19,15 +18,15 @@ const tones = {
 } as const
 
 const color = computed(() => {
-  const palette = preferredDark.value ? dark : light
+  const p = palette.value
   const tone = tones[props.status]
   if (tone === 'muted') {
-    return { color: palette.hover, textColor: palette.textMuted, borderColor: palette.border }
+    return { color: p.hover, textColor: p.textMuted, borderColor: p.border }
   }
   return {
-    color: palette[`${tone}Soft`],
-    textColor: palette[`${tone}Text`],
-    borderColor: palette[tone],
+    color: p[`${tone}Soft`],
+    textColor: p[`${tone}Text`],
+    borderColor: p[tone],
   }
 })
 </script>

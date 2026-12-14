@@ -1,12 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createSSRApp, h, ref } from 'vue'
+import { computed, createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { i18n } from '@/shared/i18n'
 import { dark, light, type Palette } from '@/shared/theme/tokens'
 import RatingTag from './RatingTag.vue'
 
 const preferredDark = vi.hoisted(() => ({ value: false }))
-vi.mock('@vueuse/core', () => ({ usePreferredDark: () => ref(preferredDark.value) }))
+vi.mock('@/shared/theme/useAppPalette', async () => {
+  const tokens = await import('@/shared/theme/tokens')
+  return {
+    useAppPalette: () => ({
+      palette: computed(() => (preferredDark.value ? tokens.dark : tokens.light)),
+    }),
+  }
+})
 
 async function render(rating: string | null) {
   const app = createSSRApp({ render: () => h(RatingTag, { rating }) })
