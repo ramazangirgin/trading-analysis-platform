@@ -49,4 +49,8 @@ describe.each([
   it.each(Object.entries(softOf))('%s on its tag background is readable', (token, soft) => {
     expect(contrast(palette[token as PaletteToken], palette[soft])).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('textMuted on hover (the QUEUED tag) has contrast of at least 4.5', () => {
+    expect(contrast(palette.textMuted, palette.hover)).toBeGreaterThanOrEqual(4.5)
+  })
 })
