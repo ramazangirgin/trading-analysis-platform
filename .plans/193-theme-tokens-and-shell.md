@@ -160,15 +160,9 @@ the shell (WP6). `pnpm build`, `pnpm lint`, `pnpm test` and `mise run e2e` stay 
   Login, change password, landing and preview pages: `193-login-and-public-pages`.
 - A manual light / dark switch: the app keeps following the system setting.
 
-## Open questions
+## Decided questions
 
-- Commit the light screenshots (`docs/screenshots/light/`, about 22 more PNGs retaken with every
-  page change), or take them only for the pull request? **Recommended: commit them**, so the pull
-  request's *Files changed* shows each page in both themes, as the issue asks, without manual
-  uploads; the alternative is `SCREENSHOT_COLOR_SCHEME=light` writing into `build/` and the
-  developer attaching them by hand.
-- The issue's light `up` / `down` and dark muted grey fail AA as text. **Recommended: keep them for
-  fills and chart lines, and add darker / lighter `*Text` variants for text and tag labels** (WP1's
-  test decides the exact values).
-- A new frontend convention (colours only from `shared/theme`, checked by a spec) is introduced.
-  **Recommended: yes**, as described, instead of a new tool such as Stylelint.
+- Light screenshots are committed under `docs/screenshots/light/`, next to the dark ones.
+- The issue's colours stay for fills and chart lines; text and tag labels use darker / lighter
+  `*Text` variants where a base colour fails AA (WP1's test decides the values).
+- Colours come only from `shared/theme`, checked by a Vitest spec; no new tool.
