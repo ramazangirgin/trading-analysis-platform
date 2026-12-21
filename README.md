@@ -77,7 +77,7 @@ Next: [log in, add an API key and start an analysis](docs/user-guide.md#3-log-in
 
 | File | What it covers | Who reads it |
 |---|---|---|
-| [docs/user-guide.md](docs/user-guide.md) | Quick start steps 3 to 8: log in and users, API keys, starting an analysis, watching and sharing it, past analyses, reports and export, language | Users |
+| [docs/user-guide.md](docs/user-guide.md) | Quick start steps 3 to 8: log in and users, API keys, starting an analysis, watching and sharing it, past analyses, reports and export, language, appearance | Users |
 | [docs/docker-compose.md](docs/docker-compose.md) | Running the platform, PostgreSQL and the analyses as containers, data, security notes, upgrading between major versions | Operators |
 | [docs/configuration.md](docs/configuration.md) | Where the platform keeps its data, and the LLM prices | Users, operators |
 | [docs/login-and-backend.md](docs/login-and-backend.md) | The session login, password policy, lockout, public routes, users, roles, permissions and the endpoints behind them | Operators, developers |

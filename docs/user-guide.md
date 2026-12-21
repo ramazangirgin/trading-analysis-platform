@@ -203,8 +203,8 @@ The UI is in English. Reports are written in the language chosen in the New Anal
 
 ## Appearance
 
-The app follows the light or dark mode of your system; there is no switch of its own. The
-dashboard in both:
+The app follows the light or dark mode of your system; there is no switch of its own. On a
+narrow screen the navigation scrolls sideways inside the header. The dashboard in both:
 
 | Dark | Light |
 |---|---|
