@@ -48,7 +48,7 @@ session; the agents headless, with the developer's login). Grey: GitHub, CI and 
 |---|---|---|---|
 | 1 | Plan: read the issue and the documents of every part it touches; one plan per reviewable pull request | Claude Code skill `plan-from-issue` | `.plans/<issue>-<slug>.md` (asks for no comments, [see](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) |
 | 2 | One branch per plan, holding only that plan file, and a **draft** pull request for it | `scripts/agent/plan-branch.sh` (the skill runs it) | `plan/<issue>-<slug>` pushed, draft PR labelled `plan`, linked on the issue |
-| 3 | Plan review: comment on the pull request (inline on the plan's lines, or a comment) or in the session; the session addresses every open comment with `/address-pr-comments` (`.claude/skills/address-pr-comments/SKILL.md`); or approve it | Developer, the skill | Plan commits, replies |
+| 3 | Plan review: comment on the pull request (inline on the plan's lines, or a comment) or in the session; the session addresses every open comment with [`/address-pr-comments`](../.claude/skills/address-pr-comments/SKILL.md); or approve it | Developer, the skill | Plan commits, replies |
 | 4 | Start the agents (the approval) | Developer: `mise run agent:run plan/<issue>-<slug>` | — |
 | 5 | Implement one work package per agent run, with tests, and push after each; `mise run check`, version bump; the plan's pull request becomes the implementation's (label `plan` → `agent`); fix a red CI; check its own comments before the last commit ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | Developer agent: `implement.sh`, `fix-ci.sh` | Draft PR labelled `agent`, **CI passed** green |
 | 6 | When the branch is behind `main`, or conflicts with it while CI is awaited, update it first (merge `main` in); then review against the plan and the conventions: one inline comment per finding, with priority and possible solutions; comments that restate the code are findings ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | `update-main.sh` (run by `next.sh`); review agent: `review.sh` | Merge commit, PR review + summary comment |
@@ -226,7 +226,7 @@ This is the first of the two decisions that are yours. Read the plan on the draf
 
 Say what to change where you prefer: inline on the plan's lines or as a comment on the pull request,
 or to Claude in the session. The session addresses the pull request's open comments with the
-`/address-pr-comments` skill (`.claude/skills/address-pr-comments/SKILL.md`, described under
+[`/address-pr-comments`](../.claude/skills/address-pr-comments/SKILL.md) skill (described under
 [7. More changes](#7-more-changes)): it changes the plan on its branch (commit `Plan: …`, push) and
 answers every comment, saying what changed or why not. It never resolves a thread: you do. You can
 also edit, commit and push the plan yourself.
@@ -558,8 +558,8 @@ summary" comment after it: what the session checked itself and what is worth che
   The review agent runs a third round and the developer agent fixes its findings. Open comments of
   yours are addressed first with `/address-pr-comments <pr>`; the round does not need the plan
   changed first.
-- **Your own comments**: `/address-pr-comments [<pr>]` on any pull request of the repository, a
-  plan or an implementation (`.claude/skills/address-pr-comments/SKILL.md`). It lists the comments of
+- **Your own comments**: [`/address-pr-comments [<pr>]`](../.claude/skills/address-pr-comments/SKILL.md)
+  on any pull request of the repository, a plan or an implementation. It lists the comments of
   the agent login that have no answer yet (`mise run agent:pr-comments <pr | branch>`; replies carry
   a hidden `pr-reply` marker), and for each one changes the code (on a plan pull request only the
   plan file), declines it with a reason, or answers the question. It commits (`Plan: …`,

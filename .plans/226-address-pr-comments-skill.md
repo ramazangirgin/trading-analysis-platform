@@ -147,14 +147,14 @@ How the callers use it:
 
 ### WP4: The skills
 
-- **Status**: not done: manual, headless agents cannot write under `.claude/`; done in the interactive session on this branch after the run, before the pull request is handed over
+- **Status**: done (in the interactive session)
 - **Depends on**: WP1, WP3
 - **Files**: `.claude/skills/address-pr-comments/SKILL.md`, `.claude/skills/plan-from-issue/SKILL.md`,
   `.claude/skills/develop-issue/SKILL.md`, `docs/agentic-development.md`
 - **Steps**:
-  - [ ] Write the skill
-  - [ ] `plan-from-issue` and `develop-issue` as in "How the callers use it"; the run summary's marker
-  - [ ] Turn the skill's path in the docs into a link
+  - [x] Write the skill
+  - [x] `plan-from-issue` and `develop-issue` as in "How the callers use it"; the run summary's marker
+  - [x] Turn the skill's path in the docs into a link
 - **Tests**: the manual checks under "Tests".
 
 ## Tests
