@@ -28,6 +28,8 @@ src/
     charts/         ECharts setup and useChart
     i18n/           vue-i18n setup, locales/*.json
     composables/    generic composables (usePolling, useLabels)
+    theme/          tokens.ts (light and dark palettes), naiveOverrides.ts, useAppPalette.ts (shared mode and palette), useAppTheme.ts,
+                    global.css
 ```
 
 A feature has only the folders it needs. `@/` points at `src/` (`tsconfig.json`,
@@ -68,6 +70,7 @@ app  ->  pages  ->  features  ->  shared
 | Generic composable | `shared/composables/` |
 | Pure logic (parsing, derived view data) | `features/<feature>/model/`, without Vue or HTTP imports |
 | API data shape | `shared/api/types.ts` (derived from `schema.d.ts`) |
+| Colour | `shared/theme/tokens.ts`; styles use `var(--app-<token>)` (set by `useAppTheme`), TypeScript uses the palette from `useAppPalette()` |
 | Translation | `shared/i18n/locales/<locale>.json` |
 | Test | next to the module it tests: `<module>.spec.ts` (Vitest) |
 | Lazily loaded component | exported from the feature's `index.ts` as `defineAsyncComponent(() => import('./components/X.vue'))`, so callers keep the code split (e.g. `PriceChart`, which pulls in ECharts) |
@@ -83,6 +86,7 @@ meant to shrink that way over time.
 | The dependency matrix above; features and pages entered through `index.ts` only | `boundaries/dependencies` (elements `app`, `pages`, `feature`, `shared` in `boundaries/elements`) |
 | Every file under `src/` belongs to one of those folders | `boundaries/no-unknown-files` |
 | Only `features/*/api.ts` imports `shared/api/client`; only `shared/api` imports `schema` | `no-restricted-imports` (turned off for `src/features/*/api.ts` and `src/shared/api/**`) |
+| No hex, `rgb()` or `hsl()` colour literal outside `shared/theme`, and no brand name | `shared/theme/colourLiterals.spec.ts` (Vitest; no exceptions) |
 
 Imports inside one element (one feature, one `shared` segment, `pages`, `app`) are not checked by
 `boundaries/dependencies`; use relative paths there.

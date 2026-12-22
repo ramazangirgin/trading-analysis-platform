@@ -19,16 +19,19 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   // On the project, not on `use`: the project's device (Desktop Chrome) would override the size.
-  projects: (base.projects ?? []).map((project) => ({
-    ...project,
-    use: {
-      ...project.use,
-      // The size and theme of the existing screenshots.
-      viewport: { width: 1440, height: 900 },
-      deviceScaleFactor: 1,
-      colorScheme: 'dark' as const,
-      screenshot: 'off' as const,
-      trace: 'off' as const,
-    },
-  })),
+  projects: (['dark', 'light'] as const).flatMap((colorScheme) =>
+    (base.projects ?? []).map((project) => ({
+      ...project,
+      // shot() writes the light project's images to docs/screenshots/light/.
+      name: colorScheme,
+      use: {
+        ...project.use,
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 1,
+        colorScheme,
+        screenshot: 'off' as const,
+        trace: 'off' as const,
+      },
+    })),
+  ),
 })

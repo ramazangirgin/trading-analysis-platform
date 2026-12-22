@@ -55,7 +55,7 @@ async function submit() {
 
 <template>
   <NForm @submit.prevent="submit">
-    <NAlert v-if="error" type="error" style="margin-bottom: 16px">{{ error }}</NAlert>
+    <NAlert v-if="error" type="error" class="password-form__alert">{{ error }}</NAlert>
     <NFormItem
       :label="t('password.current')"
       :validation-status="fieldError === 'wrong_current_password' ? 'error' : undefined"
@@ -109,3 +109,9 @@ async function submit() {
     </NButton>
   </NForm>
 </template>
+
+<style scoped>
+.password-form__alert {
+  margin-bottom: 16px;
+}
+</style>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import MarkdownIt from 'markdown-it'
 import type { Analysis } from '@/shared/api/types'
+import { light } from '@/shared/theme/tokens'
 import {
   demoteHeadings,
   type ExportDocument,
@@ -135,6 +136,19 @@ describe('exportHtml', () => {
     expect(html).toContain('<table>')
     expect(html).not.toContain('<script>')
     expect(html).not.toMatch(/<link|src=/)
+  })
+
+  it('styles the page with the light tokens only', () => {
+    const markdown = new MarkdownIt({ html: false })
+    const html = exportHtml(doc, (source) => markdown.render(source), 'en')
+    const style = html.match(/<style>([\s\S]*)<\/style>/)![1]!
+    const tokens = new Set(Object.values(light).map((value) => value.toLowerCase()))
+
+    const colours = style.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []
+    expect(colours.length).toBeGreaterThan(0)
+    for (const colour of colours) expect(tokens).toContain(colour.toLowerCase())
+    expect(style).toContain(`background: ${light.panel}`)
+    expect(style).toContain(`color: ${light.text}`)
   })
 
   it('ends the report with the disclaimer', () => {

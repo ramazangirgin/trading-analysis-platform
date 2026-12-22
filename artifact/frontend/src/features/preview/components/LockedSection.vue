@@ -17,7 +17,8 @@ const LINES = [96, 88, 92, 70, 84, 55]
 
 <style scoped>
 .locked {
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
   border-radius: 6px;
   padding: 12px 16px;
 }
@@ -38,6 +39,6 @@ const LINES = [96, 88, 92, 70, 84, 55]
   display: block;
   height: 10px;
   border-radius: 5px;
-  background: rgba(128, 128, 128, 0.45);
+  background: var(--app-border);
 }
 </style>

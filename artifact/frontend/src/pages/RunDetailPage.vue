@@ -228,7 +228,7 @@ async function rerun() {
 </script>
 
 <template>
-  <NSpace vertical :size="16" :wrap-item="false">
+  <NSpace vertical :size="12" :wrap-item="false">
     <NAlert v-if="failure" type="error" :title="errorLabel(failure)" />
 
     <NCard v-if="analysis">
@@ -302,7 +302,7 @@ async function rerun() {
         </NSpace>
       </template>
 
-      <NSpace vertical :size="16" :wrap-item="false">
+      <NSpace vertical :size="12" :wrap-item="false">
         <NAlert
           v-if="analysis.status === 'FAILED'"
           type="error"
@@ -491,7 +491,7 @@ async function rerun() {
 }
 
 .subtitle {
-  opacity: 0.7;
+  color: var(--app-textMuted);
 }
 
 .subtitle--small {
@@ -508,7 +508,7 @@ async function rerun() {
 
 .feed__item {
   padding: 8px 0;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  border-bottom: 1px solid var(--app-border);
 }
 
 .feed__meta {
@@ -520,7 +520,7 @@ async function rerun() {
 
 .feed__time {
   font-size: 12px;
-  opacity: 0.6;
+  color: var(--app-textMuted);
   margin-left: 8px;
 }
 
@@ -538,25 +538,25 @@ async function rerun() {
 }
 
 .debate__turn {
-  border-left: 3px solid rgba(128, 128, 128, 0.4);
+  border-left: 3px solid var(--app-border);
   padding: 4px 12px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .debate__turn--bull,
 .debate__turn--aggressive {
-  border-left-color: #18a058;
+  border-left-color: var(--app-up);
 }
 
 .debate__turn--bear,
 .debate__turn--conservative {
-  border-left-color: #d03050;
+  border-left-color: var(--app-down);
 }
 
 .debate__turn--judge,
 .debate__turn--research_judge,
 .debate__turn--risk_judge {
-  border-left-color: #2080f0;
+  border-left-color: var(--app-accent);
 }
 
 .debate__speaker {
@@ -566,8 +566,9 @@ async function rerun() {
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .spec {

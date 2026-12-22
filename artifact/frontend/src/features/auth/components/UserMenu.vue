@@ -42,9 +42,16 @@ async function onSelect(key: string) {
 .user-menu {
   background: none;
   border: none;
-  color: inherit;
+  color: var(--app-text);
   font: inherit;
   cursor: pointer;
   padding: 0;
+  flex: none;
+  height: 48px;
+  white-space: nowrap;
+}
+
+.user-menu:hover {
+  color: var(--app-accentText);
 }
 </style>

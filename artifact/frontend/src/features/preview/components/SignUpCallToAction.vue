@@ -22,6 +22,8 @@ const { t } = useI18n()
 <style scoped>
 .cta {
   text-align: center;
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
 }
 
 .cta__title {

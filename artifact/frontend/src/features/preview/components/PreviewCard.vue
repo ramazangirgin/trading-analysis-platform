@@ -35,6 +35,8 @@ const { t } = useI18n()
 
 .card {
   height: 100%;
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
 }
 
 .card__head {
@@ -44,7 +46,7 @@ const { t } = useI18n()
 }
 
 .card__date {
-  opacity: 0.7;
+  color: var(--app-textMuted);
   font-size: 13px;
   flex: 1;
 }
@@ -68,7 +70,7 @@ const { t } = useI18n()
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 4px;
-  background: linear-gradient(to bottom, transparent 10%, var(--n-color, #fff) 85%);
+  background: linear-gradient(to bottom, transparent 10%, var(--app-panel) 85%);
 }
 
 .card__lock {

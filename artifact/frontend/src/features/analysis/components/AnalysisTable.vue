@@ -77,6 +77,8 @@ const columns = computed<DataTableColumns<Analysis>>(() => {
       {
         title: t('runs.duration'),
         key: 'duration',
+        align: 'right',
+        className: 'num',
         render: (row) => duration(row.stats.elapsedMs),
       },
     )
@@ -112,7 +114,7 @@ const rowProps = (row: Analysis) => ({
 <style scoped>
 :deep(.started) {
   font-size: 12px;
-  opacity: 0.6;
+  color: var(--app-textMuted);
   white-space: nowrap;
 }
 </style>

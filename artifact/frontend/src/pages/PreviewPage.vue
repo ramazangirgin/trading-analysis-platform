@@ -84,6 +84,6 @@ watch(id, load, { immediate: true })
 }
 
 .subtitle {
-  opacity: 0.7;
+  color: var(--app-textMuted);
 }
 </style>
