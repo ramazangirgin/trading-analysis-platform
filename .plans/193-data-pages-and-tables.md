@@ -78,12 +78,12 @@ colours, and no colour literal left in these files. They work at 390px width.
 
 ### WP5: Guards
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `artifact/frontend/src/shared/theme/colourLiterals.spec.ts`, `e2e/tests/narrow-width.e2e.ts`
 - **Steps**:
-  - [ ] Remove `RunDetailPage.vue`, `CompareTable.vue` and `RunLog.vue` from the allowlist.
-  - [ ] Add the analyses, run detail (replayed run), compare, new analysis, settings, users and
+  - [x] Remove `RunDetailPage.vue`, `CompareTable.vue` and `RunLog.vue` from the allowlist.
+  - [x] Add the analyses, run detail (replayed run), compare, new analysis, settings, users and
         roles pages to the 390px check.
 - **Tests**: both files pass.
 
