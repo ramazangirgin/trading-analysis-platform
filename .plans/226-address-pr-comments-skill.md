@@ -138,11 +138,11 @@ How the callers use it:
 
 ### WP3: Docs and version
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `docs/agentic-development.md`, `README.md`, and the version files through `mise run version:bump minor`
 - **Steps**:
-  - [ ] "Docs to update"; name the skill's path as code, not as a link, because the link check fails until WP4 adds the file
+  - [x] "Docs to update"; name the skill's path as code, not as a link, because the link check fails until WP4 adds the file
 - **Tests**: `mise run check` (link check included).
 
 ### WP4: The skills
