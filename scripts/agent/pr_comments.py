@@ -185,8 +185,10 @@ def findings(threads, agent_login):
     result = {}
     for thread in thread_nodes(threads):
         comments = thread["comments"]["nodes"]
+        if not comments or not is_mine(comments[0], agent_login):
+            continue
         finding = finding_id(comments)
-        if finding is None or not comments:
+        if finding is None:
             continue
         result[finding] = {
             "comment": comments[0]["databaseId"],
