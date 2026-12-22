@@ -187,6 +187,6 @@ onMounted(load)
 
 .note {
   margin: 0;
-  opacity: 0.75;
+  color: var(--app-textMuted);
 }
 </style>

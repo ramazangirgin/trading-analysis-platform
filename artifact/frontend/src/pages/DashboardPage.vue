@@ -32,7 +32,7 @@ usePolling(refresh, () => active.value.length > 0 || failure.value !== null)
 </script>
 
 <template>
-  <NSpace vertical :size="16">
+  <NSpace vertical :size="12">
     <HealthAlerts
       v-if="session.can(PERMISSIONS.analysisRun) || session.can(PERMISSIONS.settingsRead)"
     />

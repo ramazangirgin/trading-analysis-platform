@@ -38,6 +38,9 @@ function text(row: CompareRow, column: CompareColumn): string {
   return String(v)
 }
 
+const isNumeric = (row: CompareRow) =>
+  row.format === 'integer' || row.format === 'usd' || row.format === 'duration'
+
 const model = (column: CompareColumn) => {
   const spec = column.run?.analysis.spec
   return spec ? `${spec.llmProvider} / ${spec.deepThinkLlm}` : ''
@@ -77,7 +80,7 @@ const model = (column: CompareColumn) => {
             <td
               v-for="column in columns"
               :key="column.id"
-              :class="{ compare__differs: row.differs }"
+              :class="{ compare__differs: row.differs, num: isNumeric(row) }"
             >
               <RatingTag
                 v-if="row.format === 'rating' && value(row, column)"
@@ -131,14 +134,15 @@ const model = (column: CompareColumn) => {
   gap: 6px;
   margin: 0 0 8px;
   font-size: 0.85em;
-  opacity: 0.8;
+  color: var(--app-textMuted);
 }
 
 .compare__swatch {
   width: 12px;
   height: 12px;
   border-radius: 2px;
-  background: rgba(240, 160, 32, 0.25);
+  background: var(--app-warnSoft);
+  border: 1px solid var(--app-border);
 }
 
 .compare__scroll {
@@ -155,7 +159,7 @@ const model = (column: CompareColumn) => {
 .compare__table td {
   min-width: 220px;
   padding: 6px 10px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid var(--app-border);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -168,8 +172,12 @@ const model = (column: CompareColumn) => {
   z-index: 1;
   min-width: 160px;
   width: 160px;
-  background: var(--n-color, var(--n-merged-color, inherit));
+  background: var(--app-panel);
   font-weight: 600;
+}
+
+.compare__table td.num {
+  text-align: right;
 }
 
 .compare__head a {
@@ -179,7 +187,7 @@ const model = (column: CompareColumn) => {
 .compare__sub {
   font-size: 0.85em;
   font-weight: normal;
-  opacity: 0.7;
+  color: var(--app-textMuted);
 }
 
 .compare__error {
@@ -187,7 +195,7 @@ const model = (column: CompareColumn) => {
 }
 
 .compare__differs {
-  background: rgba(240, 160, 32, 0.15);
+  background: var(--app-warnSoft);
 }
 
 .compare__sections {
