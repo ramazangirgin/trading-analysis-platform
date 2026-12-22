@@ -83,6 +83,9 @@ test.describe('without a session', () => {
   test('the landing page fits a 390px viewport', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Multi-agent stock analysis' })).toBeVisible()
+    await expect(
+      page.locator('a[href^="/preview/"]').first().or(page.locator('.empty')),
+    ).toBeVisible()
     await expectNoPageScroll(page)
   })
 })
