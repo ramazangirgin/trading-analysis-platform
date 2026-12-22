@@ -48,7 +48,7 @@ light and dark. The exported HTML report uses the light palette instead of its o
 
 ### WP2: Report components
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `artifact/frontend/src/features/reports/components/PriceChart.vue`,
   `ReportTableChart.vue`, `MarkdownView.vue`, `artifact/frontend/src/features/reports/model/reportDocument.ts`,

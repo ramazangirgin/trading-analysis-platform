@@ -75,6 +75,7 @@ const option = computed<ChartOption>(() => {
   })
   return {
     color: c.series,
+    backgroundColor: c.panel,
     animation: false,
     textStyle: { fontFamily: c.font },
     legend: {
@@ -84,8 +85,8 @@ const option = computed<ChartOption>(() => {
       itemWidth: 12,
       itemHeight: 4,
       textStyle: { color: c.text, fontSize: 12 },
-      inactiveColor: c.disabled,
-      inactiveBorderColor: c.disabled,
+      inactiveColor: c.textMuted,
+      inactiveBorderColor: c.textMuted,
       data: [t('prices.close'), '10 EMA', '50 SMA', '200 SMA'],
     },
     axisPointer: { link: [{ xAxisIndex: 'all' }] },
@@ -106,7 +107,7 @@ const option = computed<ChartOption>(() => {
         type: 'value',
         gridIndex: 0,
         scale: true,
-        splitLine: { lineStyle: { color: c.divider } },
+        splitLine: { lineStyle: c.splitLine },
         axisLabel: { color: c.muted, fontSize: 11, formatter: compact },
       },
       {
@@ -136,8 +137,13 @@ const option = computed<ChartOption>(() => {
         name: t('prices.volume'),
         xAxisIndex: 1,
         yAxisIndex: 1,
-        data: points.value.map((p) => p.volume),
-        itemStyle: { color: c.muted, opacity: 0.45, borderRadius: [2, 2, 0, 0] },
+        data: points.value.map((p, i) => ({
+          value: p.volume,
+          itemStyle: {
+            color: i > 0 && (p.close ?? 0) < (points.value[i - 1]?.close ?? 0) ? c.down : c.up,
+          },
+        })),
+        itemStyle: { opacity: 0.55, borderRadius: [2, 2, 0, 0] },
         tooltip: { valueFormatter: compact },
       },
     ],

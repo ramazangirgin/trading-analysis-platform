@@ -85,8 +85,22 @@ const parts = computed<Part[]>(() => {
 
 <style scoped>
 .markdown {
+  max-width: 80ch;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.markdown :deep(h1),
+.markdown :deep(h2),
+.markdown :deep(h3),
+.markdown :deep(h4) {
+  color: var(--app-text);
+  line-height: 1.3;
+}
+
+.markdown :deep(h2) {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .markdown :deep(table) {
@@ -98,12 +112,36 @@ const parts = computed<Part[]>(() => {
 
 .markdown :deep(th),
 .markdown :deep(td) {
-  border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.35));
+  border: 1px solid var(--app-border);
   padding: 4px 8px;
+}
+
+.markdown :deep(th) {
+  background: var(--app-bg);
+  color: var(--app-text);
+  text-align: left;
+}
+
+.markdown :deep(td) {
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown :deep(pre),
+.markdown :deep(code) {
+  background: var(--app-bg);
+  border-radius: 4px;
 }
 
 .markdown :deep(pre) {
   overflow-x: auto;
+  padding: 8px 12px;
+}
+
+.markdown :deep(blockquote) {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--app-border);
+  color: var(--app-textMuted);
 }
 
 /* The table and its chart side by side; the chart drops below when there is no room. */
