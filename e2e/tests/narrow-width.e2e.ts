@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { completedAnalysis, DECISION_TEXT } from './support'
+import { completedAnalysis, csrfHeaders, DECISION_TEXT } from './support'
 
 const WIDTH = 390
 
@@ -62,6 +62,54 @@ for (const { name, path, ready } of pages) {
     await expectNavReachable(page)
   })
 }
+
+test('the change-password page fits a 390px viewport', async ({ page }) => {
+  await page.goto('/password')
+  await expect(page.getByPlaceholder('Current password')).toBeVisible()
+  await expectNoPageScroll(page)
+  await expectNavReachable(page)
+})
+
+test.describe('without a session', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('the login page fits a 390px viewport', async ({ page }) => {
+    await page.goto('/login')
+    await expect(page.getByPlaceholder('Username')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
+    await expectNoPageScroll(page)
+  })
+
+  test('the landing page fits a 390px viewport', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Multi-agent stock analysis' })).toBeVisible()
+    await expectNoPageScroll(page)
+  })
+})
+
+test('the preview page of a partial run fits a 390px viewport', async ({ browser, request }) => {
+  const id = await completedAnalysis(request, 'NARP')
+  const analysis = await request.get(`/api/analyses/${id}`)
+  const { version } = (await analysis.json()) as { version: number }
+  const changed = await request.put(`/api/analyses/${id}/visibility`, {
+    headers: await csrfHeaders(request),
+    data: { visibility: 'PARTIAL', version },
+  })
+  expect(changed.ok(), await changed.text()).toBe(true)
+
+  const context = await browser.newContext({
+    viewport: { width: WIDTH, height: 844 },
+    storageState: { cookies: [], origins: [] },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(`/preview/${id}`)
+    await expect(page.getByText('Market Analysis')).toBeVisible()
+    await expectNoPageScroll(page)
+  } finally {
+    await context.close()
+  }
+})
 
 test('a replayed run fits a 390px viewport', async ({ page, request }) => {
   const id = await completedAnalysis(request, 'NARW')

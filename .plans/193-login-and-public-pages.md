@@ -62,12 +62,12 @@ This plan closes the issue.
 
 ### WP4: Guards
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2, WP3
 - **Files**: `artifact/frontend/src/shared/theme/colourLiterals.spec.ts`, `e2e/tests/narrow-width.e2e.ts`
 - **Steps**:
-  - [ ] Remove the allowlist.
-  - [ ] Add login and landing (without a session), change password, preview (a partial run) and
+  - [x] Remove the allowlist.
+  - [x] Add login and landing (without a session), change password, preview (a partial run) and
         About to the 390px check, so every route of `app/router/routes.ts` is in it.
 - **Tests**: both files pass; the guard fails on a literal added to any file outside `shared/theme`.
 

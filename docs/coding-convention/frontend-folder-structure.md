@@ -86,7 +86,7 @@ meant to shrink that way over time.
 | The dependency matrix above; features and pages entered through `index.ts` only | `boundaries/dependencies` (elements `app`, `pages`, `feature`, `shared` in `boundaries/elements`) |
 | Every file under `src/` belongs to one of those folders | `boundaries/no-unknown-files` |
 | Only `features/*/api.ts` imports `shared/api/client`; only `shared/api` imports `schema` | `no-restricted-imports` (turned off for `src/features/*/api.ts` and `src/shared/api/**`) |
-| No hex, `rgb()` or `hsl()` colour literal outside `shared/theme`, and no brand name | `shared/theme/colourLiterals.spec.ts` (Vitest; an explicit allowlist of files that a later restyling removes) |
+| No hex, `rgb()` or `hsl()` colour literal outside `shared/theme`, and no brand name | `shared/theme/colourLiterals.spec.ts` (Vitest; no exceptions) |
 
 Imports inside one element (one feature, one `shared` segment, `pages`, `app`) are not checked by
 `boundaries/dependencies`; use relative paths there.
