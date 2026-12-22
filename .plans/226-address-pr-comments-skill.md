@@ -125,14 +125,14 @@ How the callers use it:
 
 ### WP2: `fix.sh` uses it
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `scripts/agent/fix.sh`, `scripts/agent/review.py`, `scripts/agent/test_review.py`,
   `scripts/agent/prompts/fix.md`
 - **Steps**:
-  - [ ] Threads, resolved state and replies through `pr-comments.sh`; remove what `review.py` no longer needs
-  - [ ] The developer's replies in the finding's prompt
-  - [ ] The marker of the review body
+  - [x] Threads, resolved state and replies through `pr-comments.sh`; remove what `review.py` no longer needs
+  - [x] The developer's replies in the finding's prompt
+  - [x] The marker of the review body
 - **Tests**: `test_review.py` (new): the review body starts with the marker with and without findings,
   and `pr_comments.py` does not list it.
 
