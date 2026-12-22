@@ -263,6 +263,10 @@ class Findings(unittest.TestCase):
         )
         self.assertEqual(findings_of(t), {"R1-1": {"comment": 5, "resolved": False, "replies": []}})
 
+    def test_a_marker_in_a_reply_of_another_account_does_not_make_a_finding_thread(self):
+        t = threads((False, [comment(5, "Please look", "2026-01-01T10:00:00Z"), comment(6, FINDING, "2026-01-01T11:00:00Z", OTHER)]))
+        self.assertEqual(findings_of(t), {})
+
     def test_pages_of_a_paginated_answer_are_merged(self):
         pages = [
             threads((False, [comment(1, FINDING,"2026-01-01T10:00:00Z")])),

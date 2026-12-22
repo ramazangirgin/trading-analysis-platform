@@ -57,11 +57,8 @@ def thread_nodes(threads):
 
 
 def finding_id(comments):
-    for comment in comments:
-        match = FINDING_MARKER.search(comment["body"])
-        if match:
-            return match.group(1)
-    return None
+    match = FINDING_MARKER.search(comments[0]["body"])
+    return match.group(1) if match else None
 
 
 def is_mine(comment, agent_login):
