@@ -35,7 +35,7 @@ const groups = permissionGroups()
 
 .key {
   margin-left: 6px;
-  opacity: 0.6;
+  color: var(--app-textMuted);
   font-size: 12px;
 }
 </style>

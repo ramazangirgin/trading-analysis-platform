@@ -67,7 +67,7 @@ colours, and no colour literal left in these files. They work at 390px width.
 
 ### WP4: Settings, users and roles components
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/features/settings/components/PresetManager.vue`,
   `features/settings/components/AnalysisDefaultsCard.vue`, `features/users/components/UserManager.vue`,
