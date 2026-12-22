@@ -61,7 +61,9 @@ onMounted(loadNext)
 <style scoped>
 .hero {
   text-align: center;
-  padding: 24px 0;
+  padding: 32px 16px;
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
 }
 
 .hero__headline {
@@ -71,7 +73,7 @@ onMounted(loadNext)
 .hero__description {
   max-width: 640px;
   margin: 0 auto 20px;
-  opacity: 0.8;
+  color: var(--app-textMuted);
 }
 
 .cards {
@@ -82,7 +84,7 @@ onMounted(loadNext)
 
 .empty {
   text-align: center;
-  opacity: 0.7;
+  color: var(--app-textMuted);
 }
 
 .more {

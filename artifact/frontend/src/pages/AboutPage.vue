@@ -7,7 +7,15 @@ const { t } = useI18n()
 
 <template>
   <section>
-    <h1>{{ t('about.title') }}</h1>
+    <h1 class="about__title">{{ t('about.title') }}</h1>
     <DisclaimerNotice />
   </section>
 </template>
+
+<style scoped>
+.about__title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  color: var(--app-text);
+}
+</style>

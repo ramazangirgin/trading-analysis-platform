@@ -37,7 +37,7 @@ This plan closes the issue.
 
 ### WP1: Public and auth pages
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/pages/LoginPage.vue`, `ChangePasswordPage.vue`, `LandingPage.vue`,
   `PreviewPage.vue`, `AboutPage.vue`, `NotFoundPage.vue` (all in `src/pages/`)
