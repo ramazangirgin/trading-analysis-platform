@@ -71,6 +71,16 @@ test('a replayed run fits a 390px viewport', async ({ page, request }) => {
   await expectNavReachable(page)
 })
 
+test('the reports page with an opened report fits a 390px viewport', async ({ page, request }) => {
+  await completedAnalysis(request, 'NARR')
+  await page.goto('/reports')
+  await page.locator('.reports__index-select').click()
+  await page.locator('.n-base-select-option', { hasText: 'NARR' }).click()
+  await expect(page.getByText(DECISION_TEXT).first()).toBeVisible()
+  await expectNoPageScroll(page)
+  await expectNavReachable(page)
+})
+
 test('the compare page fits a 390px viewport', async ({ page, request }) => {
   const first = await completedAnalysis(request, 'NARC')
   const second = await completedAnalysis(request, 'NARD')

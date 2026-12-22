@@ -362,11 +362,11 @@ onMounted(loadIndex)
 }
 
 .reports__entry:hover {
-  background: rgba(128, 128, 128, 0.1);
+  background: var(--app-hover);
 }
 
 .reports__entry--active {
-  background: rgba(128, 128, 128, 0.18);
+  background: var(--app-accentSoft);
 }
 
 .reports__entry-main {
@@ -467,7 +467,7 @@ onMounted(loadIndex)
 .reports__part-title {
   margin: 24px 0 8px;
   padding-bottom: 4px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  border-bottom: 1px solid var(--app-border);
 }
 
 /* Medium: the contents pane folds into the reader. */

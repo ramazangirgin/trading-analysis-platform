@@ -49,6 +49,7 @@ const el = ref<HTMLDivElement | null>(null)
 const option = computed<ChartOption>(() => {
   const c = theme.value
   const dates = points.value.map((p) => p.date)
+  const all = history.value?.points ?? []
   const axis = (gridIndex: number, labels: boolean) => ({
     type: 'category' as const,
     gridIndex,
@@ -58,7 +59,7 @@ const option = computed<ChartOption>(() => {
     axisTick: { show: false },
     axisLabel: {
       show: labels,
-      color: c.muted,
+      color: c.textMuted,
       fontSize: 11,
       hideOverlap: true,
       formatter: shortDate,
@@ -75,6 +76,7 @@ const option = computed<ChartOption>(() => {
   })
   return {
     color: c.series,
+    backgroundColor: c.panel,
     animation: false,
     textStyle: { fontFamily: c.font },
     legend: {
@@ -84,17 +86,17 @@ const option = computed<ChartOption>(() => {
       itemWidth: 12,
       itemHeight: 4,
       textStyle: { color: c.text, fontSize: 12 },
-      inactiveColor: c.disabled,
-      inactiveBorderColor: c.disabled,
+      inactiveColor: c.textMuted,
+      inactiveBorderColor: c.textMuted,
       data: [t('prices.close'), '10 EMA', '50 SMA', '200 SMA'],
     },
     axisPointer: { link: [{ xAxisIndex: 'all' }] },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'line', lineStyle: { color: c.muted } },
-      backgroundColor: c.popover,
+      axisPointer: { type: 'line', lineStyle: { color: c.textMuted } },
+      backgroundColor: c.panel,
       borderColor: c.border,
-      textStyle: { color: c.strong, fontSize: 12 },
+      textStyle: { color: c.text, fontSize: 12 },
     },
     grid: [
       { left: 8, right: 16, top: 32, height: 210, containLabel: true },
@@ -106,15 +108,15 @@ const option = computed<ChartOption>(() => {
         type: 'value',
         gridIndex: 0,
         scale: true,
-        splitLine: { lineStyle: { color: c.divider } },
-        axisLabel: { color: c.muted, fontSize: 11, formatter: compact },
+        splitLine: { lineStyle: c.splitLine },
+        axisLabel: { color: c.textMuted, fontSize: 11, formatter: compact },
       },
       {
         type: 'value',
         gridIndex: 1,
         splitNumber: 1,
         splitLine: { show: false },
-        axisLabel: { color: c.muted, fontSize: 11, formatter: compact },
+        axisLabel: { color: c.textMuted, fontSize: 11, formatter: compact },
       },
     ],
     series: [
@@ -123,7 +125,7 @@ const option = computed<ChartOption>(() => {
         markLine: {
           symbol: 'none',
           silent: true,
-          lineStyle: { color: c.muted, type: 'dashed', width: 1 },
+          lineStyle: { color: c.textMuted, type: 'dashed', width: 1 },
           label: { show: false },
           data: [{ xAxis: lastDate.value }],
         },
@@ -136,8 +138,12 @@ const option = computed<ChartOption>(() => {
         name: t('prices.volume'),
         xAxisIndex: 1,
         yAxisIndex: 1,
-        data: points.value.map((p) => p.volume),
-        itemStyle: { color: c.muted, opacity: 0.45, borderRadius: [2, 2, 0, 0] },
+        data: points.value.map((p, i) => {
+          const previous = all[all.length - points.value.length + i - 1]?.close
+          const down = p.close != null && previous != null && p.close < previous
+          return { value: p.volume, itemStyle: { color: down ? c.down : c.up } }
+        }),
+        itemStyle: { opacity: 0.55, borderRadius: [2, 2, 0, 0] },
         tooltip: { valueFormatter: compact },
       },
     ],

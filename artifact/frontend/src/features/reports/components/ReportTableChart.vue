@@ -27,6 +27,7 @@ const option = computed<ChartOption>(() => {
   const bars = series.length === 1
   return {
     color: c.series,
+    backgroundColor: c.panel,
     animation: false,
     textStyle: { fontFamily: c.font },
     grid: { left: 8, right: 16, top: series.length > 1 ? 36 : 12, bottom: 8, containLabel: true },
@@ -37,24 +38,23 @@ const option = computed<ChartOption>(() => {
             top: 0,
             left: 0,
             icon: 'roundRect',
-            pageTextStyle: { color: c.muted },
+            pageTextStyle: { color: c.textMuted },
             pageIconColor: c.text,
             pageIconInactiveColor: c.border,
             itemWidth: 12,
             itemHeight: 4,
             textStyle: { color: c.text, fontSize: 12 },
-            // Switched-off series must look off in both themes (ECharts' default is a light grey).
-            inactiveColor: c.disabled,
-            inactiveBorderColor: c.disabled,
+            inactiveColor: c.textMuted,
+            inactiveBorderColor: c.textMuted,
             selected: Object.fromEntries(series.map((s, i) => [s.name, i < visible])),
           }
         : undefined,
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: bars ? 'shadow' : 'line', lineStyle: { color: c.muted } },
-      backgroundColor: c.popover,
+      axisPointer: { type: bars ? 'shadow' : 'line', lineStyle: { color: c.textMuted } },
+      backgroundColor: c.panel,
       borderColor: c.border,
-      textStyle: { color: c.strong, fontSize: 12 },
+      textStyle: { color: c.text, fontSize: 12 },
       valueFormatter: (value) => format(value as number | null),
     },
     xAxis: {
@@ -63,13 +63,13 @@ const option = computed<ChartOption>(() => {
       boundaryGap: bars,
       axisLine: { lineStyle: { color: c.border } },
       axisTick: { show: false },
-      axisLabel: { color: c.muted, fontSize: 11, hideOverlap: true },
+      axisLabel: { color: c.textMuted, fontSize: 11, hideOverlap: true },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: c.divider } },
+      splitLine: { lineStyle: c.splitLine },
       axisLabel: {
-        color: c.muted,
+        color: c.textMuted,
         fontSize: 11,
         formatter: (value: number) =>
           new Intl.NumberFormat(locale.value, { notation: 'compact' }).format(value),
@@ -84,7 +84,10 @@ const option = computed<ChartOption>(() => {
             // Rounded at the data end only; the baseline end stays square.
             data: s.values.map((value) => ({
               value,
-              itemStyle: { borderRadius: (value ?? 0) < 0 ? [0, 0, 4, 4] : [4, 4, 0, 0] },
+              itemStyle: {
+                borderRadius: (value ?? 0) < 0 ? [0, 0, 4, 4] : [4, 4, 0, 0],
+                ...((value ?? 0) < 0 ? { color: c.down } : {}),
+              },
             })),
           } satisfies BarSeriesOption)
         : ({
@@ -95,7 +98,7 @@ const option = computed<ChartOption>(() => {
             lineStyle: { width: 2 },
             symbol: 'circle',
             symbolSize: 8,
-            itemStyle: { borderColor: c.surface, borderWidth: 2 },
+            itemStyle: { borderColor: c.panel, borderWidth: 2 },
             emphasis: { focus: 'series' },
           } satisfies LineSeriesOption),
     ),
