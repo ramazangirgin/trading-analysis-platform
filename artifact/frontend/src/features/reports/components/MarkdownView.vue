@@ -85,9 +85,13 @@ const parts = computed<Part[]>(() => {
 
 <style scoped>
 .markdown {
-  max-width: 80ch;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+/* The reading width limits prose only; tables and their charts use the full width. */
+.markdown :deep(:is(p, ul, ol, h1, h2, h3, h4, blockquote)) {
+  max-width: 80ch;
 }
 
 .markdown :deep(h1),
