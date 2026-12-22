@@ -1,6 +1,6 @@
 {
   "name": "trading-analysis-platform-frontend",
-  "version": "5.54.0",
+  "version": "5.57.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.9.1",
@@ -45,7 +45,7 @@
     "openapi-typescript": "7.13.0",
     "prettier": "3.9.9",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.3.3",
+    "vite": "8.3.7",
     "vitest": "5.0.3",
     "vue-tsc": "3.3.12"
   }

@@ -138,7 +138,13 @@ const columns = computed<DataTableColumns<Role>>(() => [
             ),
           ),
   },
-  { title: t('roles.columns.users'), key: 'userCount', minWidth: 70 },
+  {
+    title: t('roles.columns.users'),
+    key: 'userCount',
+    minWidth: 70,
+    align: 'right',
+    className: 'num',
+  },
   {
     title: t('roles.columns.actions'),
     key: 'actions',

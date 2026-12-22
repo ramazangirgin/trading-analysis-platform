@@ -644,7 +644,9 @@ against the plan and on its own (a user-visible change without its description o
 
 The docs' screenshots (`docs/screenshots/*.png`, shown in the topic files of `docs/` and the
 README) are taken by Playwright, the way the end-to-end tests run: the built jar with a throwaway
-home and ta-runner replaying a recording, in Google Chrome, at 1440×900 in the dark theme. One
+home and ta-runner replaying a recording, in Google Chrome, at 1440×900, once in the dark theme
+(`docs/screenshots/<name>.png`, what the docs show) and once in the light theme
+(`docs/screenshots/light/<name>.png`), each theme on a platform of its own. One
 `e2e/screenshots/<name>.shot.ts` per screenshot sets up the data it needs over the API, opens
 the page and saves it with `shot(page, '<name>')`:
 
@@ -656,9 +658,10 @@ mise run screenshots compare     # those whose file or title matches "compare"
 `SCREENSHOT_DIR=<dir>` writes them elsewhere (a relative path counts from the repository root), to
 try one out. The agents never open a PNG
 (`Read(**/*.png)` is denied): `mise run screenshots` ends with a report, one line per written image
-(dimensions, size, new, changed or unchanged), and fails on a likely blank or tiny image (under 100
+(dimensions, size, new, changed or unchanged) over both folders (the light ones as
+`light/<name>.png`), and fails on a likely blank or tiny image (under 100
 pixels, or nearly uniform). Whether a screenshot looks right is checked by the developer in the pull
-request. Screenshots taken by hand from real runs stay until a change retakes them.
+request.
 
 ## Measuring the usage
 
