@@ -22,8 +22,9 @@ function changed() {
 
 <template>
   <div class="password">
+    <div class="password__brand">{{ t('app.title') }}</div>
     <NCard :title="t('password.title')" class="password__card">
-      <NAlert v-if="forced" type="warning" style="margin-bottom: 16px">
+      <NAlert v-if="forced" type="warning" class="password__notice">
         {{ t('password.forced') }}
       </NAlert>
       <ChangePasswordForm @changed="changed" />
@@ -34,11 +35,24 @@ function changed() {
 <style scoped>
 .password {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   padding-top: 48px;
 }
 
+.password__brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
 .password__card {
-  max-width: 400px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.password__notice {
+  margin-bottom: 16px;
 }
 </style>

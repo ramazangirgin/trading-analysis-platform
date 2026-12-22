@@ -19,35 +19,46 @@ if (session.user) leave()
 
 <template>
   <div class="login">
+    <div class="login__brand">{{ t('app.title') }}</div>
     <NCard :title="t('login.title')" class="login__card">
       <LoginForm @logged-in="leave" />
-      <RouterLink :to="{ name: 'about' }" class="login__about">{{ t('nav.about') }}</RouterLink>
-      <RouterLink :to="{ name: 'dashboard' }" class="login__about login__about--next">{{
+    </NCard>
+    <div class="login__links">
+      <RouterLink :to="{ name: 'about' }" class="login__link">{{ t('nav.about') }}</RouterLink>
+      <RouterLink :to="{ name: 'dashboard' }" class="login__link">{{
         t('login.backToLanding')
       }}</RouterLink>
-    </NCard>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .login {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   padding-top: 48px;
 }
 
+.login__brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
 .login__card {
-  max-width: 400px;
+  width: 100%;
+  max-width: 360px;
 }
 
-.login__about {
-  display: inline-block;
-  margin-top: 16px;
+.login__links {
+  display: flex;
+  gap: 16px;
+}
+
+.login__link {
   font-size: 13px;
-  color: inherit;
-}
-
-.login__about--next {
-  margin-left: 16px;
+  color: var(--app-textMuted);
 }
 </style>
