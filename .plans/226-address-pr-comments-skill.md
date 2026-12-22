@@ -106,14 +106,14 @@ How the callers use it:
 
 ### WP1: The shared comment script
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `scripts/agent/pr-comments.sh`, `scripts/agent/pr_comments.py`,
   `scripts/agent/test_pr_comments.py`, `scripts/agent/plan-branch.sh`, `mise.toml`
 - **Steps**:
-  - [ ] Rename the three files, the task and the mentions in `plan-branch.sh` and `mise.toml`
-  - [ ] Markers, accounts and the printed thread as in "What counts as unanswered"
-  - [ ] `--findings`, and the paginated query
+  - [x] Rename the three files, the task and the mentions in `plan-branch.sh` and `mise.toml`
+  - [x] Markers, accounts and the printed thread as in "What counts as unanswered"
+  - [x] `--findings`, and the paginated query
 - **Tests**: `test_pr_comments.py`:
   - an implementation pull request with step comments, review body, run summary, answered finding,
     resolved finding, open finding and a developer comment lists only the last two;
