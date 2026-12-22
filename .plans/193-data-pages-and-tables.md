@@ -60,7 +60,7 @@ colours, and no colour literal left in these files. They work at 390px width.
 
 ### WP3: Settings and admin pages
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/pages/SettingsPage.vue`, `UsersPage.vue`, `RolesPage.vue`
 - **Tests**: `settings.e2e.ts`, `users.e2e.ts`, `roles.e2e.ts` stay green.
