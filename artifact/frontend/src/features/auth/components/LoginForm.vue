@@ -31,7 +31,7 @@ async function submit() {
 
 <template>
   <NForm @submit.prevent="submit">
-    <NAlert v-if="error" type="error" style="margin-bottom: 16px">{{ error }}</NAlert>
+    <NAlert v-if="error" type="error" class="login-form__alert">{{ error }}</NAlert>
     <NFormItem :label="t('login.username')">
       <NInput
         v-model:value="username"
@@ -53,3 +53,9 @@ async function submit() {
     </NButton>
   </NForm>
 </template>
+
+<style scoped>
+.login-form__alert {
+  margin-bottom: 16px;
+}
+</style>

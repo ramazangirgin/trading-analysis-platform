@@ -45,7 +45,7 @@ This plan closes the issue.
 
 ### WP2: Auth forms
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/features/auth/components/LoginForm.vue`,
   `features/auth/components/ChangePasswordForm.vue`
