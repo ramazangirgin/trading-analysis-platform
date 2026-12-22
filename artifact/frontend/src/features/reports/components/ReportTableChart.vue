@@ -38,7 +38,7 @@ const option = computed<ChartOption>(() => {
             top: 0,
             left: 0,
             icon: 'roundRect',
-            pageTextStyle: { color: c.muted },
+            pageTextStyle: { color: c.textMuted },
             pageIconColor: c.text,
             pageIconInactiveColor: c.border,
             itemWidth: 12,
@@ -51,10 +51,10 @@ const option = computed<ChartOption>(() => {
         : undefined,
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: bars ? 'shadow' : 'line', lineStyle: { color: c.muted } },
-      backgroundColor: c.popover,
+      axisPointer: { type: bars ? 'shadow' : 'line', lineStyle: { color: c.textMuted } },
+      backgroundColor: c.panel,
       borderColor: c.border,
-      textStyle: { color: c.strong, fontSize: 12 },
+      textStyle: { color: c.text, fontSize: 12 },
       valueFormatter: (value) => format(value as number | null),
     },
     xAxis: {
@@ -63,13 +63,13 @@ const option = computed<ChartOption>(() => {
       boundaryGap: bars,
       axisLine: { lineStyle: { color: c.border } },
       axisTick: { show: false },
-      axisLabel: { color: c.muted, fontSize: 11, hideOverlap: true },
+      axisLabel: { color: c.textMuted, fontSize: 11, hideOverlap: true },
     },
     yAxis: {
       type: 'value',
       splitLine: { lineStyle: c.splitLine },
       axisLabel: {
-        color: c.muted,
+        color: c.textMuted,
         fontSize: 11,
         formatter: (value: number) =>
           new Intl.NumberFormat(locale.value, { notation: 'compact' }).format(value),
@@ -98,7 +98,7 @@ const option = computed<ChartOption>(() => {
             lineStyle: { width: 2 },
             symbol: 'circle',
             symbolSize: 8,
-            itemStyle: { borderColor: c.surface, borderWidth: 2 },
+            itemStyle: { borderColor: c.panel, borderWidth: 2 },
             emphasis: { focus: 'series' },
           } satisfies LineSeriesOption),
     ),

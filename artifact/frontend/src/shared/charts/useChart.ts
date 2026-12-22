@@ -19,12 +19,6 @@ export function useChartTheme() {
       textMuted: p.textMuted,
       font: fontFamily,
       text: p.text,
-      muted: p.textMuted,
-      disabled: p.textMuted,
-      divider: p.border,
-      surface: p.panel,
-      popover: p.panel,
-      strong: p.text,
       splitLine: { type: 'dashed' as const, width: 1, color: p.border },
     }
   })

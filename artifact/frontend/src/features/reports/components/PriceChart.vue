@@ -59,7 +59,7 @@ const option = computed<ChartOption>(() => {
     axisTick: { show: false },
     axisLabel: {
       show: labels,
-      color: c.muted,
+      color: c.textMuted,
       fontSize: 11,
       hideOverlap: true,
       formatter: shortDate,
@@ -93,10 +93,10 @@ const option = computed<ChartOption>(() => {
     axisPointer: { link: [{ xAxisIndex: 'all' }] },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'line', lineStyle: { color: c.muted } },
-      backgroundColor: c.popover,
+      axisPointer: { type: 'line', lineStyle: { color: c.textMuted } },
+      backgroundColor: c.panel,
       borderColor: c.border,
-      textStyle: { color: c.strong, fontSize: 12 },
+      textStyle: { color: c.text, fontSize: 12 },
     },
     grid: [
       { left: 8, right: 16, top: 32, height: 210, containLabel: true },
@@ -109,14 +109,14 @@ const option = computed<ChartOption>(() => {
         gridIndex: 0,
         scale: true,
         splitLine: { lineStyle: c.splitLine },
-        axisLabel: { color: c.muted, fontSize: 11, formatter: compact },
+        axisLabel: { color: c.textMuted, fontSize: 11, formatter: compact },
       },
       {
         type: 'value',
         gridIndex: 1,
         splitNumber: 1,
         splitLine: { show: false },
-        axisLabel: { color: c.muted, fontSize: 11, formatter: compact },
+        axisLabel: { color: c.textMuted, fontSize: 11, formatter: compact },
       },
     ],
     series: [
@@ -125,7 +125,7 @@ const option = computed<ChartOption>(() => {
         markLine: {
           symbol: 'none',
           silent: true,
-          lineStyle: { color: c.muted, type: 'dashed', width: 1 },
+          lineStyle: { color: c.textMuted, type: 'dashed', width: 1 },
           label: { show: false },
           data: [{ xAxis: lastDate.value }],
         },
