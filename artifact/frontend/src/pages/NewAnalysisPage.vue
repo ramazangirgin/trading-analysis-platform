@@ -397,7 +397,7 @@ const futureDate = (millis: number) => {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  column-gap: 16px;
+  column-gap: 12px;
 }
 
 .presets {
@@ -414,6 +414,6 @@ const futureDate = (millis: number) => {
 .hint {
   margin: -8px 0 16px;
   font-size: 12px;
-  opacity: 0.7;
+  color: var(--app-textMuted);
 }
 </style>

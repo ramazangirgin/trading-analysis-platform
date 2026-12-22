@@ -12,7 +12,6 @@ const brandName = /tradingview/i
 
 const allowlist = new Set([
   '/src/shared/charts/useChart.ts',
-  '/src/pages/RunDetailPage.vue',
   '/src/pages/ReportsPage.vue',
   '/src/features/reports/components/MarkdownView.vue',
   '/src/features/reports/model/reportDocument.ts',

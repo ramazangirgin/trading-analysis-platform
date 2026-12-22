@@ -52,7 +52,7 @@ colours, and no colour literal left in these files. They work at 390px width.
 
 ### WP2: Run pages
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/pages/DashboardPage.vue`, `RunsPage.vue`, `RunDetailPage.vue`,
   `ComparePage.vue`, `NewAnalysisPage.vue` (all in `src/pages/`)
