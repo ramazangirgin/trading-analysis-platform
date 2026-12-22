@@ -34,8 +34,11 @@ only `:backend:test` (not the adapter modules), and no script runs the tests bef
 - `mise run e2e` failed two tests shortly after midnight and passed all 45 with `TZ=UTC`: the form
   proposes the browser's date, which the backend (UTC clock) refuses as a future date. The e2e browser
   runs in UTC, as on CI.
-- A repeat of the e2e run failed three more tests under load. An agent's run gets the one retry that
-  CI has.
+- A repeat of the e2e run failed three more tests, in twice the time. An agent's run gets the one retry
+  that CI has.
+- `scripts/postgres.sh throwaway` removes every container with the e2e label, also the database of an
+  e2e run that is active in another worktree. The label gets the checkout's path, and only leftovers of
+  the same checkout are removed.
 
 WP1 fixes these first; otherwise the new step would send agents after failures that are not theirs.
 
@@ -91,10 +94,11 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 
 - **Status**: open
 - **Depends on**: none
-- **Files**: `artifact/backend/library/persistence/src/testFixtures/java/tr/girgin/backend/trading/analysis/platform/library/persistence/TestDatabaseConfiguration.java`, `artifact/backend/library/persistence/src/testFixtures/java/tr/girgin/backend/trading/analysis/platform/library/persistence/PostgresTestContainer.java`, `e2e/playwright.config.ts`, `mise.toml`
+- **Files**: `artifact/backend/library/persistence/src/testFixtures/java/tr/girgin/backend/trading/analysis/platform/library/persistence/TestDatabaseConfiguration.java`, `artifact/backend/library/persistence/src/testFixtures/java/tr/girgin/backend/trading/analysis/platform/library/persistence/PostgresTestContainer.java`, `e2e/playwright.config.ts`, `mise.toml`, `scripts/postgres.sh`
 - **Steps**:
   - [ ] Startup attempts on both PostgreSQL containers, set in one place
   - [ ] Browser time zone UTC; one retry with `AGENT_QUIET=1` as with `CI`
+  - [ ] `postgres.sh throwaway` leaves other checkouts' containers alone
   - [ ] The steps of the `e2e` task through `scripts/quiet.sh`; an argument still filters the specs
 - **Tests**: `mise run gradle :backend:test --rerun` three times in a row and `mise run e2e` pass locally;
   a failure with another cause is fixed at its cause or recorded in the plan as not done, never skipped
@@ -143,6 +147,7 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 - **Steps**:
   - [ ] With `DOCKER_HOST` unset, a headless agent's stream shows a passing Testcontainers test and a passing e2e spec
   - [ ] With the Podman machine stopped, a detached step starts it, and `kill -- -<pid>` of the run leaves it running
+  - [ ] `mise run e2e` in two worktrees at the same time, with different `E2E_PORT`s: both keep their database
   - [ ] The local tests of a real run pass, and their duration is noted on the pull request
 - **Tests**: the steps themselves; the headless agents cannot stop the machine or start another agent
 
