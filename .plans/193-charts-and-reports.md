@@ -58,14 +58,14 @@ light and dark. The exported HTML report uses the light palette instead of its o
 
 ### WP3: Reports page and guards
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `artifact/frontend/src/pages/ReportsPage.vue`,
   `artifact/frontend/src/shared/theme/colourLiterals.spec.ts`, `e2e/tests/narrow-width.e2e.ts`
 - **Steps**:
-  - [ ] Remove `useChart.ts`, `ReportsPage.vue`, `MarkdownView.vue` and `reportDocument.ts` from the
+  - [x] Remove `useChart.ts`, `ReportsPage.vue`, `MarkdownView.vue` and `reportDocument.ts` from the
         guard's allowlist.
-  - [ ] Add the reports page with an opened report to the 390px check (the side panes stack).
+  - [x] Add the reports page with an opened report to the 390px check (the side panes stack).
 - **Tests**: both files pass; `reports.e2e.ts` stays green.
 
 ## Tests

@@ -11,7 +11,6 @@ const colourLiteral = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/
 const brandName = /tradingview/i
 
 const allowlist = new Set([
-  '/src/pages/ReportsPage.vue',
   '/src/features/preview/components/PreviewCard.vue',
   '/src/features/preview/components/LockedSection.vue',
 ])
