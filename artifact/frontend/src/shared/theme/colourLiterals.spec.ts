@@ -10,11 +10,6 @@ const themeFolder = '/src/shared/theme/'
 const colourLiteral = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/
 const brandName = /tradingview/i
 
-const allowlist = new Set([
-  '/src/features/preview/components/PreviewCard.vue',
-  '/src/features/preview/components/LockedSection.vue',
-])
-
 const files = Object.entries(sources).filter(([path]) => !path.startsWith(themeFolder))
 
 describe('colour literals', () => {
@@ -22,19 +17,9 @@ describe('colour literals', () => {
     expect(files.length).toBeGreaterThan(20)
   })
 
-  it('appear only in shared/theme and the allowlisted files', () => {
-    const offenders = files
-      .filter(([path, text]) => colourLiteral.test(text) && !allowlist.has(path))
-      .map(([path]) => path)
+  it('appear only in shared/theme', () => {
+    const offenders = files.filter(([, text]) => colourLiteral.test(text)).map(([path]) => path)
     expect(offenders).toEqual([])
-  })
-
-  it('are still present in every allowlisted file', () => {
-    const stale = [...allowlist].filter((path) => {
-      const text = sources[path]
-      return text === undefined || !colourLiteral.test(text)
-    })
-    expect(stale).toEqual([])
   })
 })
 

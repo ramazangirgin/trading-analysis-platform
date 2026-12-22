@@ -53,7 +53,7 @@ This plan closes the issue.
 
 ### WP3: Preview components
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/features/preview/components/PreviewCard.vue`, `LockedSection.vue`,
   `SignUpCallToAction.vue`, `components.spec.ts` (all in `features/preview/components/`)
