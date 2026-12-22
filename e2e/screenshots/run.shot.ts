@@ -46,6 +46,60 @@ test('running analysis', async ({ page, request }) => {
   await shot(page, 'run-live', undefined, { ...PAGE, height: 1100 })
 })
 
+// User guide, "Watch it and read the results": the tabs of a finished analysis.
+test('run tabs', async ({ page, request }) => {
+  const id = await replayedRun(request, 'AMD', '2026-09-28')
+  await page.goto(`/analyses/${id}`)
+  await expect(page.getByText('Completed')).toBeVisible()
+
+  await page.locator('.n-tabs-tab', { hasText: 'Reports' }).click()
+  await expect(page.getByText('Market report', { exact: true })).toBeVisible()
+  await shot(page, 'run-reports', undefined, { ...PAGE, height: 1000 })
+
+  await page.locator('.n-tabs-tab', { hasText: 'Debates' }).click()
+  await expect(page.getByText('Bull Researcher').first()).toBeVisible()
+  await shot(page, 'run-debates', undefined, { ...PAGE, height: 1000 })
+
+  await page.locator('.n-tabs-tab', { hasText: 'Stats' }).click()
+  await expect(page.getByText('gpt-5.4-mini').first()).toBeVisible()
+  await shot(page, 'run-stats', undefined, { ...PAGE, height: 900 })
+})
+
+// User guide: a report table that is a series over periods, with the chart beside it. The recording
+// has no such table: the run page reads its report from the API, with an empty event stream and the
+// fundamentals report replaced by one.
+test('table with chart', async ({ page, request }) => {
+  const id = await replayedRun(request, 'AMD', '2026-09-27')
+  await page.route(`**/api/analyses/${id}/events`, (route) =>
+    route.fulfill({ contentType: 'text/event-stream', body: 'event: end\ndata: end\n\n' }),
+  )
+  await page.route(`**/api/analyses/${id}/report`, async (route) => {
+    const response = await route.fetch()
+    const report = (await response.json()) as { sections: Record<string, string> }
+    const table = [
+      '## Quarterly figures',
+      '',
+      '| Metric | Q3 FY25 | Q4 FY25 | Q1 FY26 | Q2 FY26 | Q3 FY26 | TTM |',
+      '|---|---|---|---|---|---|---|',
+      '| Gross Margin | 37.7% | 44.7% | 56.0% | 74.4% | **84.6%** | 72.6% |',
+      '| Operating Margin | 12.1% | 19.8% | 31.2% | 54.9% | **63.4%** | 48.0% |',
+      '| Net Margin | 20.3% | 28.3% | 38.4% | 57.8% | **68.1%** | 55.9% |',
+    ].join('\n')
+    await route.fulfill({
+      response,
+      json: { ...report, sections: { ...report.sections, fundamentals_report: table } },
+    })
+  })
+  await page.goto(`/analyses/${id}`)
+  await expect(page.getByText('Completed')).toBeVisible()
+  await page.locator('.n-tabs-tab', { hasText: 'Reports' }).click()
+  await page.getByText('Fundamentals report').click()
+  const charted = page.locator('.markdown__charted').first()
+  await expect(charted).toBeVisible()
+  await expect(charted.locator('canvas, svg').first()).toBeVisible()
+  await shot(page, 'run-table-chart', charted)
+})
+
 // README, "Reports": the list, the contents and the report with its chart.
 test('reports page', async ({ page, request }) => {
   test.setTimeout(240_000)
