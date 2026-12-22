@@ -23,6 +23,13 @@ const selected = computed<AppLocale>({
     :options="options"
     :aria-label="t('app.language')"
     size="small"
-    style="width: 120px"
+    class="locale-switcher"
   />
 </template>
+
+<style scoped>
+.locale-switcher {
+  flex: none;
+  width: 110px;
+}
+</style>

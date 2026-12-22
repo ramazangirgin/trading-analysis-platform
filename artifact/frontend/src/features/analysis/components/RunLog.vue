@@ -70,10 +70,10 @@ watch(
 }
 
 .log__line--error {
-  color: #e88080;
+  color: var(--app-downText);
 }
 
 .log__line--warn {
-  color: #f2c97d;
+  color: var(--app-warnText);
 }
 </style>

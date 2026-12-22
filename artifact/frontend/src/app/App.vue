@@ -2,7 +2,6 @@
 import { computed, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { usePreferredDark } from '@vueuse/core'
 import {
   NConfigProvider,
   NDropdown,
@@ -11,7 +10,6 @@ import {
   NLayoutFooter,
   NLayoutHeader,
   NMessageProvider,
-  darkTheme,
   dateEnUS,
   dateTrTR,
   enUS,
@@ -19,6 +17,7 @@ import {
 } from 'naive-ui'
 import { PERMISSIONS, UserMenu, useSessionStore } from '@/features/auth'
 import DisclaimerNotice from '@/shared/ui/DisclaimerNotice.vue'
+import { useAppTheme } from '@/shared/theme/useAppTheme'
 import LocaleSwitcher from '@/shared/ui/LocaleSwitcher.vue'
 
 const { t, locale } = useI18n()
@@ -36,10 +35,9 @@ const adminOptions = computed(() =>
     { label: t('nav.roles'), key: 'roles', permission: PERMISSIONS.roleManage },
   ].filter((option) => session.can(option.permission)),
 )
-const preferredDark = usePreferredDark()
 const version = __APP_VERSION__
 
-const theme = computed(() => (preferredDark.value ? darkTheme : null))
+const { theme, overrides } = useAppTheme()
 const naiveLocale = computed(() => (locale.value === 'tr' ? trTR : enUS))
 const naiveDateLocale = computed(() => (locale.value === 'tr' ? dateTrTR : dateEnUS))
 
@@ -50,7 +48,12 @@ watchEffect(() => {
 </script>
 
 <template>
-  <NConfigProvider :theme="theme" :locale="naiveLocale" :date-locale="naiveDateLocale">
+  <NConfigProvider
+    :theme="theme"
+    :theme-overrides="overrides"
+    :locale="naiveLocale"
+    :date-locale="naiveDateLocale"
+  >
     <NMessageProvider>
       <NLayout class="app">
         <NLayoutHeader bordered class="app__header">
@@ -114,27 +117,28 @@ watchEffect(() => {
 </template>
 
 <style>
-body {
-  margin: 0;
-}
-
 .app {
   min-height: 100vh;
 }
 
 .app__header {
-  padding: 12px 16px;
+  padding: 0 16px 6px;
 }
 
 .app__header-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 16px;
+  height: 48px;
+}
+
+.app__header-row > * {
+  align-self: center;
 }
 
 .app__disclaimer {
-  margin-top: 6px;
+  margin-top: 0;
 }
 
 .app__footer a {
@@ -142,50 +146,64 @@ body {
 }
 
 .app__brand {
+  flex: none;
   font-weight: 600;
-  color: inherit;
+  color: var(--app-text);
   text-decoration: none;
 }
 
 .app__login {
-  color: inherit;
+  flex: none;
+  color: var(--app-textMuted);
+  text-decoration: none;
 }
 
 .app__nav {
   display: flex;
+  align-items: stretch;
+  align-self: stretch;
   gap: 16px;
   flex: 1;
-  flex-wrap: wrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.app__nav a {
-  color: inherit;
+.app__nav a,
+.app__nav-button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  box-sizing: border-box;
+  color: var(--app-textMuted);
   text-decoration: none;
-  opacity: 0.75;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
 }
 
-.app__nav a.router-link-exact-active {
-  opacity: 1;
-  font-weight: 600;
+.app__nav a:hover,
+.app__nav-button:hover {
+  color: var(--app-text);
+}
+
+.app__nav a.router-link-exact-active,
+.app__nav-button--active {
+  color: var(--app-accentText);
+  border-bottom-color: var(--app-accent);
 }
 
 .app__nav-button {
   background: none;
-  border: none;
-  color: inherit;
+  border-top: none;
+  border-left: none;
+  border-right: none;
   font: inherit;
   cursor: pointer;
   padding: 0;
-  opacity: 0.75;
-}
-
-.app__nav-button--active {
-  opacity: 1;
-  font-weight: 600;
 }
 
 .app__content {
-  padding: 24px 16px;
+  padding: 16px;
   max-width: 1100px;
   margin: 0 auto;
 }
@@ -195,7 +213,7 @@ body {
   padding: 8px 16px 16px;
   text-align: center;
   font-size: 12px;
-  opacity: 0.6;
+  color: var(--app-textMuted);
 }
 
 /* Pages with side panes (Reports) use the room a wide screen has. */

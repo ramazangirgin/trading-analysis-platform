@@ -111,7 +111,7 @@ do not read other plans in `.plans/` as models.
     a new screenshot, and a page whose look changes (a new button, column, tab, panel) gets its
     screenshot retaken. Name the file, the page and state it shows, and the data it needs. The
     developer agent takes them with `mise run screenshots` (a `e2e/screenshots/<name>.shot.ts` per
-    screenshot, against the built jar with a replayed run, 1440×900, dark theme).
+    screenshot, against the built jar with a replayed run, 1440×900, dark and light theme).
 - Write in English, in the plain style of the existing documents.
 
 ### Keep it short: one home for every fact

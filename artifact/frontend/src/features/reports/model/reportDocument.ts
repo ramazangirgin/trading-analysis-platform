@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it'
 import type { Analysis, AnalysisReport, Rating } from '@/shared/api/types'
+import { fontFamily, light } from '@/shared/theme/tokens'
 import { SECTIONS } from './sections'
 
 /** One ticker and trade date with a report in the data dir; `id` is its newest finished analysis. */
@@ -161,21 +162,21 @@ export function exportHtml(
 <title>${escapeHtml(doc.title)}</title>
 <style>
   :root { color-scheme: light; }
-  body { margin: 0 auto; max-width: 860px; padding: 32px 20px; background: #fff; color: #1f2328;
-         font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-wrap: anywhere; }
+  body { margin: 0 auto; max-width: 860px; padding: 32px 20px; background: ${light.panel}; color: ${light.text};
+         font: 15px/1.6 ${fontFamily}; overflow-wrap: anywhere; }
   h1 { font-size: 1.8em; margin: 0 0 4px; }
-  h1 + p em { color: #59636e; font-style: normal; }
-  h2 { font-size: 1.4em; margin-top: 2em; padding-bottom: 4px; border-bottom: 1px solid #d1d9e0; }
+  h1 + p em { color: ${light.textMuted}; font-style: normal; }
+  h2 { font-size: 1.4em; margin-top: 2em; padding-bottom: 4px; border-bottom: 1px solid ${light.border}; }
   h3 { font-size: 1.15em; margin-top: 1.6em; }
   h4, h5, h6 { font-size: 1em; }
   table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
-  th, td { border: 1px solid #d1d9e0; padding: 4px 8px; }
-  th { background: #f6f8fa; }
-  pre, code { background: #f6f8fa; border-radius: 4px; }
+  th, td { border: 1px solid ${light.border}; padding: 4px 8px; }
+  th { background: ${light.bg}; }
+  pre, code { background: ${light.bg}; border-radius: 4px; }
   pre { padding: 8px 12px; overflow-x: auto; }
-  blockquote { margin: 0; padding-left: 12px; border-left: 3px solid #d1d9e0; color: #59636e; }
-  hr { margin: 2em 0 1em; border: 0; border-top: 1px solid #d1d9e0; }
-  hr + p:last-child { font-size: 0.85em; color: #59636e; }
+  blockquote { margin: 0; padding-left: 12px; border-left: 3px solid ${light.border}; color: ${light.textMuted}; }
+  hr { margin: 2em 0 1em; border: 0; border-top: 1px solid ${light.border}; }
+  hr + p:last-child { font-size: 0.85em; color: ${light.textMuted}; }
   @media print {
     hr + p:last-child { break-before: avoid; }
     body { max-width: none; padding: 0; font-size: 11pt; }
