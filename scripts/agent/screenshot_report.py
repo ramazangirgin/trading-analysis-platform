@@ -2,7 +2,8 @@
 
     screenshot_report.py <stamp file> [<dir>]
 
-One line per PNG in <dir> (default docs/screenshots) modified after the stamp file:
+One line per PNG in <dir> (default docs/screenshots) and in its light/ folder (the light theme's
+images, listed as light/<name>.png) modified after the stamp file:
 "<name>.png  <width>x<height>  <KB> KB  new|changed|unchanged", then a summary line. Exits 1 when a
 written image is suspicious: under 100 pixels wide or high, or under 0.01 bytes per pixel (a
 near-uniform, likely blank page).
@@ -55,17 +56,19 @@ def main(argv):
     directory = Path(argv[2]) if len(argv) == 3 else Path(__file__).resolve().parents[2] / "docs" / "screenshots"
     counts = {"new": 0, "changed": 0, "unchanged": 0}
     problems = []
-    for path in sorted(directory.glob("*.png")):
-        if path.stat().st_mtime <= stamp:
-            continue
-        width, height = dimensions(path)
-        size = path.stat().st_size
-        state = git_state(path)
-        counts[state] += 1
-        print(f"{path.name}  {width}x{height}  {size / 1024:.0f} KB  {state}")
-        reason = problem(width, height, size)
-        if reason:
-            problems.append(f"{path.name}: {reason}")
+    for folder, prefix in ((directory, ""), (directory / "light", "light/")):
+        for path in sorted(folder.glob("*.png")):
+            if path.stat().st_mtime <= stamp:
+                continue
+            width, height = dimensions(path)
+            size = path.stat().st_size
+            state = git_state(path)
+            counts[state] += 1
+            label = prefix + path.name
+            print(f"{label}  {width}x{height}  {size / 1024:.0f} KB  {state}")
+            reason = problem(width, height, size)
+            if reason:
+                problems.append(f"{label}: {reason}")
     total = sum(counts.values())
     print(f"{total} screenshots written: {counts['new']} new, {counts['changed']} changed, {counts['unchanged']} unchanged")
     for line in problems:
