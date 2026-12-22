@@ -269,7 +269,7 @@ class Findings(unittest.TestCase):
 
     def test_pages_of_a_paginated_answer_are_merged(self):
         pages = [
-            threads((False, [comment(1, FINDING,"2026-01-01T10:00:00Z")])),
+            threads((False, [comment(1, FINDING, "2026-01-01T10:00:00Z")])),
             threads((False, [comment(2, FINDING.replace("R1-1", "R1-2"), "2026-01-01T10:00:00Z")])),
         ]
         self.assertEqual(sorted(pr_comments.findings(pages, ME)), ["R1-1", "R1-2"])
