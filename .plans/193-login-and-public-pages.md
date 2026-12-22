@@ -37,7 +37,9 @@ This plan closes the issue.
 
 ### WP1: Public and auth pages
 
-- **Status**: done
+- **Status**: done. Deviation from the design: the disclaimer stays in the compact line of the
+  header (`App.vue`) on the login page, as `docs/login-and-backend.md` describes; only the link
+  back to the landing page moved below the panel.
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/pages/LoginPage.vue`, `ChangePasswordPage.vue`, `LandingPage.vue`,
   `PreviewPage.vue`, `AboutPage.vue`, `NotFoundPage.vue` (all in `src/pages/`)
