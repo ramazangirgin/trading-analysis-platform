@@ -39,7 +39,7 @@ light and dark. The exported HTML report uses the light palette instead of its o
 
 ### WP1: Chart theme
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/shared/theme/chartPalette.ts`, `chartPalette.spec.ts`,
   `artifact/frontend/src/shared/charts/useChart.ts`
