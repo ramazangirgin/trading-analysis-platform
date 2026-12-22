@@ -117,7 +117,7 @@ const statusOf = (name: string): AgentStatus => props.agents[name] ?? 'pending'
   display: flex;
   align-items: center;
   flex: none;
-  color: var(--c-muted);
+  color: var(--c-border);
 }
 
 .flow__arrow svg {
@@ -125,7 +125,7 @@ const statusOf = (name: string): AgentStatus => props.agents[name] ?? 'pending'
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
