@@ -49,7 +49,7 @@ reply_body() {
   printf '%s\n\n%s\n' "$(cat "$1")" "$marker"
 }
 
-# The review threads of pull request $1, every page, in $AGENT_TMP/threads.json.
+# The review threads of pull request $1, every page, in $AGENT_TMP/threads-raw.json.
 fetch_threads() {
   # shellcheck disable=SC2016 # GraphQL variables, not shell
   gh api graphql --paginate --slurp -F owner='{owner}' -F name='{repo}' -F number="$1" -f query='
@@ -67,7 +67,7 @@ fetch_threads() {
           }
         }
       }
-    }' >"$AGENT_TMP/threads.json"
+    }' >"$AGENT_TMP/threads-raw.json"
 }
 
 case ${1:-} in
@@ -93,7 +93,7 @@ case ${1:-} in
   --findings)
     pr=$(pr_number "${2:?usage: $0 --findings <pr | branch>}")
     fetch_threads "$pr"
-    py "$AGENT_DIR/pr_comments.py" findings "$AGENT_TMP/threads.json" "$(agent_login)"
+    py "$AGENT_DIR/pr_comments.py" findings "$AGENT_TMP/threads-raw.json" "$(agent_login)"
     ;;
   --reply)
     id=${2:?usage: $0 --reply <comment id> <file>}
@@ -119,7 +119,7 @@ case ${1:-} in
     pr=$(pr_number "${1:?usage: $0 <pr | branch>}")
     fetch_threads "$pr"
     gh pr view "$pr" --json comments,reviews >"$AGENT_TMP/pr.json"
-    out=$(py "$AGENT_DIR/pr_comments.py" "$AGENT_TMP/threads.json" "$AGENT_TMP/pr.json" "$(agent_login)")
+    out=$(py "$AGENT_DIR/pr_comments.py" "$AGENT_TMP/threads-raw.json" "$AGENT_TMP/pr.json" "$(agent_login)")
     if [ -n "$out" ]; then
       echo "$out"
     else
