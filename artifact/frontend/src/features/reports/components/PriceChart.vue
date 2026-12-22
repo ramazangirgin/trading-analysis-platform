@@ -49,6 +49,7 @@ const el = ref<HTMLDivElement | null>(null)
 const option = computed<ChartOption>(() => {
   const c = theme.value
   const dates = points.value.map((p) => p.date)
+  const all = history.value?.points ?? []
   const axis = (gridIndex: number, labels: boolean) => ({
     type: 'category' as const,
     gridIndex,
@@ -137,12 +138,11 @@ const option = computed<ChartOption>(() => {
         name: t('prices.volume'),
         xAxisIndex: 1,
         yAxisIndex: 1,
-        data: points.value.map((p, i) => ({
-          value: p.volume,
-          itemStyle: {
-            color: i > 0 && (p.close ?? 0) < (points.value[i - 1]?.close ?? 0) ? c.down : c.up,
-          },
-        })),
+        data: points.value.map((p, i) => {
+          const previous = all[all.length - points.value.length + i - 1]?.close
+          const down = p.close != null && previous != null && p.close < previous
+          return { value: p.volume, itemStyle: { color: down ? c.down : c.up } }
+        }),
         itemStyle: { opacity: 0.55, borderRadius: [2, 2, 0, 0] },
         tooltip: { valueFormatter: compact },
       },
