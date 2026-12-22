@@ -42,7 +42,7 @@ colours, and no colour literal left in these files. They work at 390px width.
 
 ### WP1: Analysis components
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/src/features/analysis/components/AnalysisTable.vue`,
   `CompareTable.vue`, `AgentPipeline.vue`, `RunLog.vue` (all in `features/analysis/components/`)

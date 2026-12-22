@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useThemeVars } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { type AgentStatus, PIPELINE, type PipelineStage, stageStatus } from '../model/runView'
 import { useLabels } from '@/shared/composables/useLabels'
@@ -13,7 +12,6 @@ import { useLabels } from '@/shared/composables/useLabels'
 const props = defineProps<{ agents: Record<string, AgentStatus> }>()
 const { t } = useI18n()
 const { agent } = useLabels()
-const vars = useThemeVars()
 
 // Line icons (24×24, stroked with currentColor) for each team.
 const ICONS: Record<PipelineStage['stage'], string> = {
@@ -47,17 +45,7 @@ const statusOf = (name: string): AgentStatus => props.agents[name] ?? 'pending'
 </script>
 
 <template>
-  <ol
-    class="flow"
-    :style="{
-      '--c-border': vars.borderColor,
-      '--c-muted': vars.textColor3,
-      '--c-surface': vars.actionColor,
-      '--c-info': vars.infoColor,
-      '--c-success': vars.successColor,
-      '--c-error': vars.errorColor,
-    }"
-  >
+  <ol class="flow">
     <template v-for="(stage, index) in stages" :key="stage.stage">
       <li v-if="index > 0" class="flow__arrow" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" /></svg>
@@ -110,6 +98,13 @@ const statusOf = (name: string): AgentStatus => props.agents[name] ?? 'pending'
 
 <style scoped>
 .flow {
+  --c-border: var(--app-border);
+  --c-muted: var(--app-textMuted);
+  --c-surface: var(--app-hover);
+  --c-info: var(--app-accentText);
+  --c-success: var(--app-upText);
+  --c-error: var(--app-downText);
+
   display: flex;
   align-items: stretch;
   gap: 4px;

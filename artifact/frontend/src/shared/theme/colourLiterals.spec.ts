@@ -14,8 +14,6 @@ const allowlist = new Set([
   '/src/shared/charts/useChart.ts',
   '/src/pages/RunDetailPage.vue',
   '/src/pages/ReportsPage.vue',
-  '/src/features/analysis/components/CompareTable.vue',
-  '/src/features/analysis/components/RunLog.vue',
   '/src/features/reports/components/MarkdownView.vue',
   '/src/features/reports/model/reportDocument.ts',
   '/src/features/preview/components/PreviewCard.vue',
