@@ -84,11 +84,11 @@ table of the Markdown documents read with `Read` (path relative to the worktree,
 
 ### WP2: Documents and first-edit context in agent:stats
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `scripts/agent/transcript_stats.py`, `scripts/agent/test_transcript_stats.py`
 - **Steps**:
-  - [ ] Collect both figures and show them in the Markdown and the `--json` output.
+  - [x] Collect both figures and show them in the Markdown and the `--json` output.
 - **Tests**: the context at the first edit, a transcript without an edit, the medians per step, and
   the documents table (two reads of one document in one run count as one run; a file that is not
   Markdown is left out).
