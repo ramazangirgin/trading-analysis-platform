@@ -5,7 +5,7 @@
 #   scripts/agent/plan-branch.sh .plans/<issue>-<slug>.md
 #
 # Creates plan/<issue>-<slug> from origin/$AGENT_BASE_BRANCH (main) with one commit that adds only the plan file, pushes
-# it, opens a draft pull request labelled "plan" for the plan's review (plan-comments.sh reads the
+# it, opens a draft pull request labelled "plan" for the plan's review (pr-comments.sh reads the
 # comments; the implementation later takes the pull request over) and comments its link on the
 # issue. Prints the pull request's URL. Works in a temporary worktree, so the current
 # checkout is left alone and the plan file may be untracked. Fails if the branch exists already.

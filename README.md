@@ -93,7 +93,7 @@ Next: [log in, add an API key and start an analysis](docs/user-guide.md#3-log-in
 An issue can be taken to a reviewed pull request by agents, with you deciding at two points:
 approving the plan and merging the pull request. Everything runs on your machine with Claude Code
 and your own Claude Code login: Sonnet as the developer agent, Opus as the review agent. Agents
-never merge. Each step, what to check at each decision, how to stop, continue or redo a run, and
+never merge. Comments on a pull request are addressed with `/address-pr-comments`. Each step, what to check at each decision, how to stop, continue or redo a run, and
 the settings: [docs/agentic-development.md](docs/agentic-development.md).
 
 ## License

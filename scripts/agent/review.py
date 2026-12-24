@@ -8,15 +8,14 @@
         step marker's "approved=0|1 head=<sha>").
     review.py findings <round>  < step comment bodies
         The findings of review round <round>, as JSON.
-    review.py comment-ids  < review comments JSON
-        {"R1-3": <comment id>, ...} for the agent's inline comments.
     review.py outcomes  < step comment bodies
         {"R1-3": {"outcome": "fixed", "reason": ...}, ...} from the fix steps.
     review.py findings-table  < step comment bodies
         Markdown table of every round's findings and their outcome (open when none was recorded).
     review.py field <findings.json> <index> <key>     one field of a finding (lists as JSON)
-    review.py lookup <object.json> <key>              a value, empty when missing
-    review.py contains <list.json> <number>           exit status 0 if the list holds it
+    review.py thread <threads.json> <id>              the root comment ID of a finding's thread, empty without one
+    review.py resolved <threads.json> <id>            exit status 0 if the finding's thread is resolved
+    review.py replies <threads.json> <id>             the developer's unanswered replies on the thread, as Markdown
     review.py record <outcomes.json> <id> <outcome> <reason>
     review.py outcomes-section <outcomes.json>        Markdown table and the encoded outcomes
 
@@ -30,7 +29,6 @@ import sys
 
 PRIORITIES = ["CRITICAL", "MAJOR", "MINOR"]
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
-FINDING_MARKER = re.compile(r"<!-- agent-finding id=(R\d+-\d+) -->")
 STEP_MARKER = re.compile(r"<!-- agent-step ([^>]*?) -->")
 
 
@@ -134,6 +132,7 @@ def build(round_no, head, agent_output, files_path, out_dir):
         ]
     else:
         review_body = [f"Review round {round_no} by the review agent: {count_line}."]
+    review_body.insert(0, f"<!-- agent-review round={round_no} -->")
     for finding in general:
         review_body += ["", "---", "", f"On {location(finding)}, not part of the diff:", "", comment_body(finding)]
     with open(f"{out_dir}/review.json", "w", encoding="utf-8") as f:
@@ -167,13 +166,6 @@ def main(argv):
     elif command == "findings":
         found = [r for r in decode_all("findings", sys.stdin.read()) if r["round"] == int(args[0])]
         print(json.dumps(found[-1]["findings"] if found else []))
-    elif command == "comment-ids":
-        ids = {}
-        for comment in json.load(sys.stdin):
-            match = FINDING_MARKER.search(comment.get("body") or "")
-            if match:
-                ids[match.group(1)] = comment["id"]
-        print(json.dumps(ids))
     elif command == "outcomes":
         outcomes = {}
         for record in decode_all("outcomes", sys.stdin.read()):
@@ -192,10 +184,13 @@ def main(argv):
     elif command == "field":
         value = load(args[0])[int(args[1])].get(args[2], "")
         print(json.dumps(value) if isinstance(value, (dict, list)) else value)
-    elif command == "lookup":
-        print(load(args[0]).get(args[1], ""))
-    elif command == "contains":
-        sys.exit(0 if int(args[1]) in load(args[0]) else 1)
+    elif command == "thread":
+        print(load(args[0]).get(args[1], {}).get("comment", ""))
+    elif command == "resolved":
+        sys.exit(0 if load(args[0]).get(args[1], {}).get("resolved") else 1)
+    elif command == "replies":
+        for reply in load(args[0]).get(args[1], {}).get("replies", []):
+            print("\n".join(f"> {line}" for line in reply["body"].splitlines()) + "\n")
     elif command == "record":
         outcomes = load(args[0])
         outcomes[args[1]] = {"outcome": args[2], "reason": args[3]}

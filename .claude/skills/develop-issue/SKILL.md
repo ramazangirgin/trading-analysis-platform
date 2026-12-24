@@ -213,9 +213,9 @@ Show the plan(s) in full with the pull request link(s) (unless just shown for
 [an existing plan](#an-existing-plan)), say that the developer can comment there
 (inline on the plan's lines, or as a comment) or answer here, and ask with `AskUserQuestion`, header
 `Plan`, the options **Approve the plan**, **Change it** (with the comments here, on the pull
-request, or both) and **Stop here**. On **Change it**, or an answer in "Other", run the skill's
-review loop: collect the terminal answer and `scripts/agent/plan-comments.sh <pr>`, change the plan
-on its branch and push, answer every comment, then ask again, until it is approved. Its open
+request, or both) and **Stop here**. On **Change it**, or an answer in "Other", run the review
+loop of [`plan-from-issue`, section 5](../plan-from-issue/SKILL.md#5-review-the-plan-with-the-user),
+then ask again, until it is approved. Its open
 questions must be answered in the plan before it can be approved. This is the last question before
 this plan's implementation: say so in the question ("after this, the run goes on to the pull
 request without asking"), and for a split issue name the plan and the plans still to come.
@@ -318,7 +318,8 @@ row, from the session's transcript), then print the table with `scripts/agent/pr
 
 Then, always and before the notification, post the run summary on the pull request, so the
 reviewer finds this session's view next to the agents' comments:
-`gh pr comment <pr> --body-file <file>`, the file in the session's scratchpad. It starts with
+`gh pr comment <pr> --body-file <file>`, the file in the session's scratchpad. Its first line is
+`<!-- agent-summary -->`, so it is not listed as a comment to answer, followed by
 `### Run summary (develop-issue session)` and is written for the reviewer, not for this session
 ("the plan was approved", not "you approved"):
 
@@ -339,10 +340,14 @@ reviewer finds this session's view next to the agents' comments:
 Print the comment's link, then notify (see [Notifications](#notifications)) and end with the summary
 (step 9).
 
-Say what the developer can ask for next in this session: another agent round, or the merge.
+Say what the developer can ask for next in this session: their comments addressed, another agent
+round, or the merge.
 
-- **Another agent round** (only when asked): ask first whether to change the plan on the branch,
-  since the review agent reads the plan, not the developer's own comments. Then run
+- **The developer's comments** on the pull request: run
+  [`address-pr-comments`](../address-pr-comments/SKILL.md) in the issue's folder, in a subagent
+  (Agent tool) so this session's context stays small. Then wait for CI as in step 6.
+- **Another agent round** (only when asked): address open comments first, as above; the round then
+  reviews the result. Run
   `gh pr ready <pr> --undo && gh pr edit <pr> --add-label agent` and start the run again (step 4)
   with `AGENT_MAX_ROUNDS` raised by one, exported for the run.
 
