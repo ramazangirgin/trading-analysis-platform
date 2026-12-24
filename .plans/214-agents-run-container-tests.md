@@ -141,14 +141,14 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 
 ### WP5: Acceptance on the developer's Mac
 
-- **Status**: not done: manual
+- **Status**: done
 - **Depends on**: WP3, WP4
 - **Files**: none
 - **Steps**:
-  - [ ] With `DOCKER_HOST` unset, a headless agent's stream shows a passing Testcontainers test and a passing e2e spec
-  - [ ] With the Podman machine stopped, a detached step starts it, and `kill -- -<pid>` of the run leaves it running
-  - [ ] `mise run e2e` in two worktrees at the same time, with different `E2E_PORT`s: both keep their database
-  - [ ] The local tests of a real run pass, and their duration is noted on the pull request
+  - [x] With `DOCKER_HOST` unset, a headless agent's stream shows a passing Testcontainers test and a passing e2e spec
+  - [x] With the Podman machine stopped, a detached step starts it, and `kill -- -<pid>` of the run leaves it running
+  - [x] `mise run e2e` in two worktrees at the same time, with different `E2E_PORT`s: both keep their database
+  - [x] The local tests of a real run pass, and their duration is noted on the pull request
 - **Tests**: the steps themselves; the headless agents cannot stop the machine or start another agent
 
 ## Tests
