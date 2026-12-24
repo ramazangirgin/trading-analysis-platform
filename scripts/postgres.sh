@@ -10,7 +10,8 @@
 #   postgres.sh stop       Stop the container; the volume keeps the data.
 #   postgres.sh reset      Remove the container and its volume: the next start is an empty database.
 #   postgres.sh throwaway  A disposable container on a random port for the end-to-end tests; prints
-#                          "<container id> <host port>" and removes leftovers of earlier runs first.
+#                          "<container id> <host port>" and removes leftovers of earlier runs of this
+#                          checkout first (the label holds its path; other worktrees' runs stay).
 #   postgres.sh throwaway-stop <container id>
 #                          Remove that disposable container.
 #
@@ -21,7 +22,7 @@ set -euo pipefail
 IMAGE=postgres:18.6
 NAME=trading-analysis-platform-db
 VOLUME=trading-analysis-platform-db
-E2E_LABEL=trading-analysis-platform.e2e=true
+E2E_LABEL="trading-analysis-platform.e2e=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [ -n "${CONTAINER_ENGINE:-}" ]; then
   engine=$CONTAINER_ENGINE

@@ -19,7 +19,7 @@ export default defineConfig({
   workers: Number(process.env.E2E_WORKERS ?? 3),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: process.env.CI || process.env.AGENT_QUIET === '1' ? 1 : 0,
   timeout: 60_000,
   // Pages wait on the backend and, through it, on ta-runner; a busy machine needs more than 5s.
   expect: { timeout: 15_000 },
@@ -27,6 +27,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     locale: 'en-US',
+    // The form proposes the browser's date and the backend's clock is UTC: in another zone, shortly
+    // after local midnight, the proposed date is a future date for the backend.
+    timezoneId: 'UTC',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     // The session of the first admin, saved by the global setup.

@@ -92,14 +92,14 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 
 ### WP1: Tests that pass on the developer's machine
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/backend/library/persistence/src/testFixtures/java/tr/girgin/backend/trading/analysis/platform/library/persistence/TestDatabaseConfiguration.java`, `artifact/backend/library/persistence/src/testFixtures/java/tr/girgin/backend/trading/analysis/platform/library/persistence/PostgresTestContainer.java`, `e2e/playwright.config.ts`, `mise.toml`, `scripts/postgres.sh`
 - **Steps**:
-  - [ ] Startup attempts on both PostgreSQL containers, set in one place
-  - [ ] Browser time zone UTC; one retry with `AGENT_QUIET=1` as with `CI`
-  - [ ] `postgres.sh throwaway` leaves other checkouts' containers alone
-  - [ ] The steps of the `e2e` task through `scripts/quiet.sh`; an argument still filters the specs
+  - [x] Startup attempts on both PostgreSQL containers, set in one place
+  - [x] Browser time zone UTC; one retry with `AGENT_QUIET=1` as with `CI`
+  - [x] `postgres.sh throwaway` leaves other checkouts' containers alone
+  - [x] The steps of the `e2e` task through `scripts/quiet.sh`; an argument still filters the specs
 - **Tests**: `mise run gradle :backend:test --rerun` three times in a row and `mise run e2e` pass locally;
   a failure with another cause is fixed at its cause or recorded in the plan as not done, never skipped
 
