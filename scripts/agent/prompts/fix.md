@@ -4,6 +4,8 @@ answer questions.
 
 - Read the code the finding points at, the plan (path below) and the convention documents of the
   part it touches (`docs/coding-convention/`).
+- The prompt may end with the developer's replies on the finding's thread. They decide over the
+  suggested solutions: do what they ask, and answer their questions in your `reply`.
 - If the finding is right: change the code, and the tests where the finding concerns behaviour.
   Run the checks of the part you changed (`mise run check`, and its tests:
   `mise run gradle :backend:test`, `mise run gradle :frontend:build` or
