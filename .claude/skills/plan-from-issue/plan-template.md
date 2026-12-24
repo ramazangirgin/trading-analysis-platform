@@ -10,7 +10,8 @@
 
 ## Affected parts and their conventions
 
-<One line per part: the convention documents to follow, as links. No rule is restated here.>
+<One line per part: the convention documents to follow, as links, with the section's anchor when
+only that section applies. No rule is restated here.>
 
 ## Design
 
@@ -39,7 +40,7 @@ Packages without a dependency between them can be implemented in parallel.
 
 | What | Where | Change |
 |---|---|---|
-| Text | <docs/<topic>.md section "…", docs/coding-convention/<doc>.md, …> | <what to add or correct, in one phrase> |
+| Text | <each document by file and heading: docs/<topic>.md "…", docs/coding-convention/<doc>.md "…", …> | <what to add or correct, in one phrase> |
 | Screenshot | <docs/screenshots/<name>.png, new or retaken> | <the page and state it shows, the data it needs> |
 
 "None" only with the reason. A doc change is listed here and nowhere else: no work package step

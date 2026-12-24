@@ -104,12 +104,12 @@ table of the Markdown documents read with `Read` (path relative to the worktree,
 
 ### WP4: Planning skill and review trial (manual)
 
-- **Status**: not done: manual, the headless agents cannot edit `.claude/` or run other agents
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `.claude/skills/plan-from-issue/SKILL.md`, `.claude/skills/plan-from-issue/plan-template.md`
 - **Steps**:
-  - [ ] The session makes the two skill changes under "Docs to update" on this branch.
-  - [ ] The session runs the review trial described in "Tests" and posts its result on the pull request.
+  - [x] The session makes the two skill changes under "Docs to update" on this branch.
+  - [x] The session runs the review trial described in "Tests" and posts its result on the pull request.
 - **Tests**: `mise run skill:test`.
 
 ## Tests
