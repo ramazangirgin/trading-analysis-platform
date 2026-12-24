@@ -5,7 +5,8 @@
 #   scripts/agent/fix-ci.sh <pr>
 #
 # Gives the agent the failed jobs' log of the latest CI run on the pull request's head, lets it
-# commit a fix and pushes it. next.sh limits the attempts (AGENT_MAX_CI_FIXES). Milestone lines
+# commit a fix, runs the tests locally (local_tests_repaired in lib.sh) and pushes it, whatever their
+# result. next.sh limits the attempts (AGENT_MAX_CI_FIXES). Milestone lines
 # (agent: >> …, see lib.sh): the attempt started, and the commits pushed or nothing. Its files are in
 # .git/agent/<issue>-<slug>/ (fix-ci-<attempt>.json is the agent's result).
 # shellcheck source=scripts/agent/lib.sh
@@ -23,6 +24,7 @@ checkout_branch "$branch"
 head=$(git rev-parse HEAD)
 run=$(gh run list --workflow ci.yml --commit "$head" --status failure --limit 1 --json databaseId --jq '.[0].databaseId // empty')
 [ -n "$run" ] || die "no failed CI run on $head"
+require_containers
 
 {
   prompt fix-ci.md
@@ -46,11 +48,15 @@ git reset --quiet --hard HEAD
 git clean -fdq
 
 commits=$(git rev-list --count "$head..HEAD")
-[ "$commits" -eq 0 ] || push_branch
-if [ "$commits" -eq 0 ]; then
-  milestone "CI fix $attempt: nothing pushed"
-else
+AGENT_LOCAL_RESULT="not run (nothing to push)"
+AGENT_LOCAL_FIX_RESULT=""
+if [ "$commits" -gt 0 ]; then
+  local_tests_repaired "$plan" "ci-fix-$attempt"
+  commits=$(git rev-list --count "$head..HEAD")
+  push_branch
   milestone "CI fix $attempt: $commits commit(s) pushed"
+else
+  milestone "CI fix $attempt: nothing pushed"
 fi
-printf '### CI fix %s\n\nCI run %s failed. %s\n\n%s commit(s) pushed.\n' "$attempt" "$run" "$summary" "$commits" >"$AGENT_TMP/step.md"
-post_step "$pr" ci-fix "$attempt" "$AGENT_TMP/step.md" "$result"
+printf '### CI fix %s\n\nCI run %s failed. %s\n\n%s commit(s) pushed.\n\nLocal tests: %s.\n' "$attempt" "$run" "$summary" "$commits" "$AGENT_LOCAL_RESULT" >"$AGENT_TMP/step.md"
+post_step "$pr" ci-fix "$attempt" "$AGENT_TMP/step.md" "$result" ${AGENT_LOCAL_FIX_RESULT:+"$AGENT_LOCAL_FIX_RESULT"}

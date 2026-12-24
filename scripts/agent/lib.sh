@@ -534,6 +534,77 @@ $out"
   fi
 }
 
+# The tests CI runs on the application, run here before a push: mise run gradle build, runner-test
+# and e2e, all three even when one fails, when scripts/ci-changes.sh says the application changed
+# since the merge base with the base branch. Returns 1 when one failed. AGENT_LOCAL_RESULT is the
+# result in one line (for the step's comment), $AGENT_TMP/local-tests.txt holds the failed tasks'
+# excerpts and nothing else.
+local_tests() {
+  AGENT_LOCAL_RESULT="not run (AGENT_LOCAL_TESTS=0)"
+  : >"$AGENT_TMP/local-tests.txt"
+  [ "$AGENT_LOCAL_TESTS" = 1 ] || return 0
+  local base app task status out
+  local -a words=() failed=()
+  base=$(git merge-base HEAD "origin/$AGENT_BASE_BRANCH")
+  app=$(cd "$REPO_ROOT" && ./scripts/ci-changes.sh "$base" 2>/dev/null | sed -n 's/^app=//p')
+  if [ "$app" != true ]; then
+    AGENT_LOCAL_RESULT="not run (no application change)"
+    return 0
+  fi
+  milestone "local tests started (gradle build, runner-test, e2e)"
+  for task in "gradle build" "runner-test" "e2e"; do
+    read -r -a words <<<"$task"
+    status=0
+    out=$(cd "$REPO_ROOT" && AGENT_QUIET=1 py "$AGENT_DIR/timeout.py" $((AGENT_STEP_TIMEOUT * 60)) mise run "${words[@]}" 2>&1) || status=$?
+    [ "$status" -ne 0 ] || continue
+    failed+=("$task")
+    {
+      printf '### mise run %s (exit %s%s)\n\n```\n' "$task" "$status" "$([ "$status" -ne 124 ] || echo ", timed out after $AGENT_STEP_TIMEOUT min")"
+      tail -n 80 <<<"$out"
+      printf '```\n\n'
+    } >>"$AGENT_TMP/local-tests.txt"
+  done
+  if [ "${#failed[@]}" -eq 0 ]; then
+    AGENT_LOCAL_RESULT="passed (gradle build, runner-test, e2e)"
+    milestone "local tests passed"
+    return 0
+  fi
+  AGENT_LOCAL_RESULT="failed: $(printf '%s, ' "${failed[@]}" | sed 's/, $//')"
+  milestone "local tests $AGENT_LOCAL_RESULT"
+  return 1
+}
+
+# local_tests, and when they fail one developer agent (fix-ci.md) gets the excerpts and commits a
+# fix, then they run once more. It never fails: the caller pushes whatever the result, and CI and
+# AGENT_MAX_CI_FIXES decide what follows. <name> is unique per step (file names), <plan> the plan's
+# path. AGENT_LOCAL_RESULT says what happened; AGENT_LOCAL_FIX_RESULT is the repair agent's result
+# file for the step's usage, empty when no agent ran.
+local_tests_repaired() {
+  local plan=$1 name=$2 first schema='{"type":"object","required":["summary"],"properties":{"summary":{"type":"string"}}}'
+  AGENT_LOCAL_FIX_RESULT=""
+  if local_tests; then return 0; fi
+  first=$AGENT_LOCAL_RESULT
+  {
+    prompt fix-ci.md
+    echo
+    echo "## The plan: $plan"
+    echo
+    echo "## The local test run before the push failed (no CI run yet)"
+    echo
+    cat "$AGENT_TMP/local-tests.txt"
+  } >"$AGENT_TMP/local-fix-$name.md"
+  milestone "local tests failed: one repair agent"
+  AGENT_LOCAL_FIX_RESULT=$AGENT_TMP/local-fix-$name.json
+  AGENT_STEP_LABEL="local test fix" run_agent "$AGENT_MODEL" "$AGENT_TMP/local-fix-$name.md" "$AGENT_LOCAL_FIX_RESULT" "${AGENT_DEV_TOOLS[@]}" -- --json-schema "$schema"
+  git reset --quiet --hard HEAD
+  git clean -fdq
+  if local_tests; then
+    AGENT_LOCAL_RESULT="$first, passed after one repair run"
+  else
+    AGENT_LOCAL_RESULT="$first, still failing after one repair run: ${AGENT_LOCAL_RESULT#failed: }"
+  fi
+}
+
 # A prompt file with {{BASE}} replaced by the base branch, followed by how to work within the
 # agents' tool allow-list (prompts/tools.md, and with the LSP tool prompts/tools-lsp.md).
 prompt() {

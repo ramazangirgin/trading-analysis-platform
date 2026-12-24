@@ -118,14 +118,14 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 
 ### WP3: The local test run in the steps
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `scripts/agent/lib.sh`, `scripts/agent/implement.sh`, `scripts/agent/fix.sh`, `scripts/agent/fix-ci.sh`, `scripts/agent/prompts/fix-ci.md`, `scripts/agent/test_lib.py`
 - **Steps**:
-  - [ ] `local_tests`, with milestone lines for its start and result
-  - [ ] The one repair run shared by `fix.sh` and `fix-ci.sh`, its usage counted in the step's comment
-  - [ ] `fix-ci.md` covers a failed local run as well as a failed CI run
-  - [ ] The three steps call `require_containers` and `local_tests`
+  - [x] `local_tests`, with milestone lines for its start and result
+  - [x] The one repair run shared by `fix.sh` and `fix-ci.sh`, its usage counted in the step's comment
+  - [x] `fix-ci.md` covers a failed local run as well as a failed CI run
+  - [x] The three steps call `require_containers` and `local_tests`
 - **Tests**: with a fake `mise` and `ci-changes.sh`: a docs-only change runs nothing; an application
   change runs the three tasks, also after a failure; the output holds only the failed tasks' excerpts;
   a passing run starts no repair agent, a failing one starts exactly one
