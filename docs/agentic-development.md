@@ -283,9 +283,9 @@ A second run on the same branch is refused while one is active (the lock,
 [`scripts/agent/prompts/tools.md`](../scripts/agent/prompts/tools.md), is appended to every prompt:
 `CLAUDE.md` (already in the context), then the plan's documents. The plan's two sections,
 "Affected parts and their conventions" and "Docs to update", are the agents' reading list: they read
-the documents that concern the files at hand, a linked section only when the link has an anchor.
-The convention index and the root README are read only when the plan names no convention document
-for a part, or when a section is made wrong by the change. The fix and CI-fix agents get the plan's
+the documents that concern the files at hand; a link with an anchor means only that section. The
+convention index is read only when the plan names no convention document for a part, and the root
+README only for a section the change makes wrong or the plan names. The fix and CI-fix agents get the plan's
 path and read those two sections and the work package that names the file. The review agent also
 searches `README.md`, `CLAUDE.md` and `docs/` for the names, commands, settings and paths the
 change renames or removes, so it finds outdated text the plan did not list.
