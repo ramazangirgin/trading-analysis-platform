@@ -41,9 +41,8 @@ in your final message.
   new or changed, not blank) and that your `.shot.ts` brings the page into the state the plan
   describes (the selectors you wait for are visible before `shot()`). Show new screenshots in the
   docs section the plan names. Commit the `.shot.ts` and the PNG.
-- Before you finish, `mise run check` and the tests of every part you changed must pass:
-  `mise run gradle :backend:test` (backend), `mise run gradle :frontend:build`
-  (frontend), `mise run runner-test` (ta-runner). Fix formatting with `mise run format`.
+- Before you finish, `mise run check` and the tests of every part you changed must pass (see
+  "Running tests"). Fix formatting with `mise run format`.
 - Do not push, do not open pull requests, do not touch other branches: the script does that.
 - Do not change files outside your package's scope. If the plan is wrong or impossible somewhere,
   implement the closest reasonable thing and explain it in your final message.

@@ -7,7 +7,8 @@
 # One agent run per finding, most severe first. A fixed finding becomes one commit,
 # "Address R<round>-<n>: <summary>", through the pre-commit hook; a declined one changes nothing.
 # Either way the review thread gets a reply (commit SHA and what changed, or the reason). Threads a
-# developer resolved are skipped. Pushes once at the end, and leaves a step comment with the outcomes.
+# developer resolved are skipped. Pushes once at the end, after the local tests (local_tests_repaired
+# in lib.sh), and leaves a step comment with the outcomes and the result of the tests.
 # Milestone lines (agent: >> …, see lib.sh): the round started, one line per finding with its
 # outcome (fixed, declined, open, skipped) and the round done.
 # Its files are in .git/agent/<issue>-<slug>/ (fix-R<round>-<n>.json is the result for a finding).
@@ -24,6 +25,7 @@ round=$(($(count_steps "$pr" fix) + 1))
 step_begin "fix R$round"
 
 checkout_branch "$branch"
+require_containers
 review_py() { py "$AGENT_DIR/review.py" "$@"; }
 
 pr_step_comments "$pr" | review_py findings "$round" >"$AGENT_TMP/findings.json"
@@ -126,11 +128,17 @@ for ((i = 0; i < count; i++)); do
 done
 
 commits=$(git rev-list --count --grep="^Address R$round-" "origin/$AGENT_BASE_BRANCH..HEAD")
-[ "$(git rev-list --count "origin/$branch..HEAD")" -eq 0 ] || push_branch
+AGENT_LOCAL_RESULT="not run (nothing to push)"
+AGENT_LOCAL_FIX_RESULT=""
+if [ "$(git rev-list --count "origin/$branch..HEAD")" -gt 0 ]; then
+  local_tests_repaired "$plan" "fix-R$round"
+  push_branch
+fi
+[ -z "$AGENT_LOCAL_FIX_RESULT" ] || results+=("$AGENT_LOCAL_FIX_RESULT")
 {
   echo "### Fix round $round"
   echo
-  echo "$commits commit(s) for $count finding(s)."
+  echo "$commits commit(s) for $count finding(s). Local tests: $AGENT_LOCAL_RESULT."
   echo
   review_py outcomes-section "$AGENT_TMP/outcomes.json"
 } >"$AGENT_TMP/step.md"

@@ -7,9 +7,8 @@ answer questions.
 - The prompt may end with the developer's replies on the finding's thread. They decide over the
   suggested solutions: do what they ask, and answer their questions in your `reply`.
 - If the finding is right: change the code, and the tests where the finding concerns behaviour.
-  Run the checks of the part you changed (`mise run check`, and its tests:
-  `mise run gradle :backend:test`, `mise run gradle :frontend:build` or
-  `mise run runner-test`). Fix formatting with `mise run format`. Comments follow
+  Run the checks of the part you changed (`mise run check`, and its tests, see "Running tests").
+  Fix formatting with `mise run format`. Comments follow
   `docs/coding-convention/repository-code-comments.md`: add one only when it is really needed (why,
   or what the code cannot show), never one that repeats the code or one copied from the code around.
   A "Comment restates the code" finding is fixed by deleting the comment, keeping only a reason it

@@ -26,3 +26,20 @@ get it allowed. So:
   the excerpt first, and the log (`build/quiet/<name>.log`, named in the output) only in parts
   (`grep -n`, `tail -n`, `sed -n`).
 - Run Gradle as `mise run gradle <tasks>`, e.g. `mise run gradle :backend:test --tests '*FooTest'`.
+
+## Running tests
+
+Run the tests of what you changed, before you commit and on every part you touched. The script runs
+the whole suite (`gradle build`, `runner-test`, `e2e`) before it pushes; do not run all of it
+yourself.
+
+- Backend: the tests of each module you changed, e.g.
+  `mise run gradle :backend:domain:analysis:adapter:test`. Run `:backend:test` when an endpoint,
+  security or the wiring between modules changes. The container tests need a container engine; `mise run`
+  sets `DOCKER_HOST` itself, a direct `./gradlew` does not.
+- Frontend: `mise run gradle :frontend:build`.
+- ta-runner: `mise run runner-test`.
+- End-to-end: for a changed page, its spec as `mise run e2e tests/<name>.e2e.ts`. Keep the
+  `tests/`: Playwright matches the filter against the absolute path, and a bare `analysis` matches
+  every spec in a `trading-analysis-platform` folder.
+- Say in your final message what you ran and what you could not run, with the reason.

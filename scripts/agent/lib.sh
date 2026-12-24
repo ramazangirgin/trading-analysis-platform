@@ -42,6 +42,9 @@
 #                        agent's phases (tests, mise run check, commit); none without it
 #   AGENT_QUIET          set to 1 by run_agent for every agent: the mise tasks print one line per
 #                        command, the output goes to build/quiet/ (scripts/quiet.sh)
+#   AGENT_LOCAL_TESTS    1 (default): a step needs a working container engine (require_containers) and
+#                        runs the container-based tests before it pushes; 0: neither, for a machine
+#                        without an engine
 #
 # Everything a run leaves behind (prompts, agent results and streams, run.log, progress.tsv, the lock
 # run.pid, the package the implementation is on) goes to .git/agent/<issue>-<slug>/ of the plan branch
@@ -120,6 +123,7 @@ AGENT_BASE_BRANCH=${AGENT_BASE_BRANCH:-main}
 AGENT_ISSUE_PROGRESS=${AGENT_ISSUE_PROGRESS:-1}
 AGENT_DASHBOARD=${AGENT_DASHBOARD:-1}
 AGENT_LSP=${AGENT_LSP:-0}
+AGENT_LOCAL_TESTS=${AGENT_LOCAL_TESTS:-1}
 # The name of the tool in Claude Code's tool list and allow-list; agent:lsp-check confirms it.
 AGENT_LSP_TOOL=LSP
 AGENT_NTFY_SERVER=${AGENT_NTFY_SERVER:-https://ntfy.sh}
@@ -511,6 +515,98 @@ issue_reference() {
 use_pr_base() { AGENT_BASE_BRANCH=$(gh pr view "$1" --json baseRefName --jq .baseRefName); }
 
 lsp_enabled() { [ "$AGENT_LSP" = 1 ]; }
+
+# The container tests need a working engine: starts a stopped Podman machine, ends the step with the
+# engine's message when there is none, and gives everything the step starts DOCKER_HOST and a free
+# E2E_PORT (runs in several worktrees would share port 8090).
+require_containers() {
+  [ "$AGENT_LOCAL_TESTS" = 1 ] || return 0
+  local out
+  # Sourced before the check too: with the Docker CLI installed next to Podman, the engine is
+  # found only through DOCKER_HOST; sourced again after it, for a machine the check just started.
+  # shellcheck source=../container-env.sh
+  . "$REPO_ROOT/scripts/container-env.sh"
+  if ! out=$("$REPO_ROOT/scripts/container-engine.sh" start 2>&1); then
+    die "no working container engine (AGENT_LOCAL_TESTS=0 skips the local tests)
+$out"
+  fi
+  . "$REPO_ROOT/scripts/container-env.sh"
+  if [ -z "${E2E_PORT:-}" ]; then
+    E2E_PORT=$(py -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    export E2E_PORT
+  fi
+}
+
+# The tests CI runs on the application, run here before a push: mise run gradle build, runner-test
+# and e2e, all three even when one fails, when scripts/ci-changes.sh says the application changed
+# since the merge base with the base branch. Returns 1 when one failed. AGENT_LOCAL_RESULT is the
+# result in one line (for the step's comment), $AGENT_TMP/local-tests.txt holds the failed tasks'
+# excerpts and nothing else.
+local_tests() {
+  AGENT_LOCAL_RESULT="not run (AGENT_LOCAL_TESTS=0)"
+  : >"$AGENT_TMP/local-tests.txt"
+  [ "$AGENT_LOCAL_TESTS" = 1 ] || return 0
+  local base app task status out
+  local -a words=() failed=()
+  base=$(git merge-base HEAD "origin/$AGENT_BASE_BRANCH")
+  app=$(cd "$REPO_ROOT" && bash ./scripts/ci-changes.sh "$base" 2>/dev/null | sed -n 's/^app=//p')
+  if [ "$app" != true ]; then
+    AGENT_LOCAL_RESULT="not run (no application change)"
+    return 0
+  fi
+  milestone "local tests started (gradle build, runner-test, e2e)"
+  for task in "gradle build" "runner-test" "e2e"; do
+    read -r -a words <<<"$task"
+    status=0
+    out=$(cd "$REPO_ROOT" && AGENT_QUIET=1 py "$AGENT_DIR/timeout.py" $((AGENT_STEP_TIMEOUT * 60)) mise run "${words[@]}" 2>&1) || status=$?
+    [ "$status" -ne 0 ] || continue
+    failed+=("$task")
+    {
+      printf '### mise run %s (exit %s%s)\n\n```\n' "$task" "$status" "$([ "$status" -ne 124 ] || echo ", timed out after $AGENT_STEP_TIMEOUT min")"
+      tail -n 80 <<<"$out"
+      printf '```\n\n'
+    } >>"$AGENT_TMP/local-tests.txt"
+  done
+  if [ "${#failed[@]}" -eq 0 ]; then
+    AGENT_LOCAL_RESULT="passed (gradle build, runner-test, e2e)"
+    milestone "local tests passed"
+    return 0
+  fi
+  AGENT_LOCAL_RESULT="failed: $(printf '%s, ' "${failed[@]}" | sed 's/, $//')"
+  milestone "local tests $AGENT_LOCAL_RESULT"
+  return 1
+}
+
+# local_tests, and when they fail one developer agent (fix-ci.md) gets the excerpts and commits a
+# fix, then they run once more. It never fails: the caller pushes whatever the result, and CI and
+# AGENT_MAX_CI_FIXES decide what follows. <name> is unique per step (file names), <plan> the plan's
+# path. AGENT_LOCAL_RESULT says what happened; AGENT_LOCAL_FIX_RESULT is the repair agent's result
+# file for the step's usage, empty when no agent ran.
+local_tests_repaired() {
+  local plan=$1 name=$2 first schema='{"type":"object","required":["summary"],"properties":{"summary":{"type":"string"}}}'
+  AGENT_LOCAL_FIX_RESULT=""
+  if local_tests; then return 0; fi
+  first=$AGENT_LOCAL_RESULT
+  {
+    prompt fix-ci.md
+    echo
+    echo "## The plan: $plan"
+    echo
+    echo "## The local test run before the push failed (no CI run yet)"
+    echo
+    cat "$AGENT_TMP/local-tests.txt"
+  } >"$AGENT_TMP/local-fix-$name.md"
+  milestone "local tests failed: one repair agent"
+  AGENT_LOCAL_FIX_RESULT=$AGENT_TMP/local-fix-$name.json
+  AGENT_STEP_LABEL="local test fix" run_agent "$AGENT_MODEL" "$AGENT_TMP/local-fix-$name.md" "$AGENT_LOCAL_FIX_RESULT" "${AGENT_DEV_TOOLS[@]}" -- --json-schema "$schema"
+  git reset --quiet --hard HEAD
+  git clean -fdq
+  if local_tests; then
+    AGENT_LOCAL_RESULT="$first, passed after one repair run"
+  else
+    AGENT_LOCAL_RESULT="$first, still failing after one repair run: ${AGENT_LOCAL_RESULT#failed: }"
+  fi
+}
 
 # A prompt file with {{BASE}} replaced by the base branch, followed by how to work within the
 # agents' tool allow-list (prompts/tools.md, and with the LSP tool prompts/tools-lsp.md).
