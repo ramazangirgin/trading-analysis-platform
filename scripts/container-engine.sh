@@ -99,7 +99,8 @@ if [ "$mode" = start ]; then
       exit 1
     fi
     say "starting the Podman machine"
-    podman machine start > /dev/null 2>&1 || true
+    # In its own process group (set -m): the machine outlives a `kill -- -<pid>` of the run.
+    (set -m; podman machine start > /dev/null 2>&1 & wait "$!") || true
     if works podman; then say "podman works now"; exit 0; fi
     say "the Podman machine does not start; run: podman machine start"
     exit 1

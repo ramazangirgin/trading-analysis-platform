@@ -185,7 +185,7 @@ class LibTest(unittest.TestCase):
         scripts.mkdir(exist_ok=True)
         changes = scripts / "ci-changes.sh"
         changes.write_text(f"#!/bin/sh\necho app={app}\necho runner={app}\n")
-        changes.chmod(0o755)
+        changes.chmod(0o644)
         mise = self.dir / "bin" / "mise"
         mise.write_text(
             """#!/bin/sh

@@ -549,7 +549,7 @@ local_tests() {
   local base app task status out
   local -a words=() failed=()
   base=$(git merge-base HEAD "origin/$AGENT_BASE_BRANCH")
-  app=$(cd "$REPO_ROOT" && ./scripts/ci-changes.sh "$base" 2>/dev/null | sed -n 's/^app=//p')
+  app=$(cd "$REPO_ROOT" && bash ./scripts/ci-changes.sh "$base" 2>/dev/null | sed -n 's/^app=//p')
   if [ "$app" != true ]; then
     AGENT_LOCAL_RESULT="not run (no application change)"
     return 0

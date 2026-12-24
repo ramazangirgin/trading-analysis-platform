@@ -16,7 +16,9 @@ FAKE_PODMAN = """#!/bin/sh
 echo "podman $*" >>"$FAKE_DIR/calls"
 case "$1 $2" in
   "machine list") printf '%s' "$FAKE_MACHINES" ;;
-  "machine start") [ -z "$FAKE_MACHINES" ] || touch "$FAKE_DIR/started" ;;
+  "machine start")
+    ps -o pgid= -p "$$" >"$FAKE_DIR/start.pgid"
+    [ -z "$FAKE_MACHINES" ] || touch "$FAKE_DIR/started" ;;
   "machine init") echo created >>"$FAKE_DIR/calls" ;;
   *)
     case "$1" in
@@ -47,7 +49,7 @@ class StartModeTest(unittest.TestCase):
         self.bin.mkdir()
         self.tools = self.dir / "tools"
         self.tools.mkdir()
-        for name in ("grep", "head", "tail", "awk", "bash", "cat", "touch"):
+        for name in ("grep", "head", "tail", "awk", "bash", "cat", "touch", "ps"):
             (self.tools / name).symlink_to(shutil.which(name))
         self.fake("uname", FAKE_UNAME)
 
@@ -84,6 +86,12 @@ class StartModeTest(unittest.TestCase):
         run = self.start(FAKE_MACHINES="podman-machine-default")
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("podman machine start", self.calls())
+
+    def test_the_machine_is_started_outside_the_process_group_of_the_run(self):
+        self.fake("podman", FAKE_PODMAN)
+        run = self.start(FAKE_MACHINES="podman-machine-default")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertNotEqual(int((self.dir / "start.pgid").read_text()), os.getpgrp())
 
     def test_no_machine_exits_1_and_creates_none(self):
         self.fake("podman", FAKE_PODMAN)
