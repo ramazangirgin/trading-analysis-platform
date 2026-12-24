@@ -1,4 +1,16 @@
 
+## What to read
+
+- `CLAUDE.md` is the map of the repository and is in your context already.
+- From the plan, read the documents under "Affected parts and their conventions" that concern the
+  files at hand, and the sections its "Docs to update" names. A link with an anchor means that
+  section: in a long document find it by heading (`grep -n '^#' <file>`) and read only it. Where
+  you only have the plan's path, read its "Affected parts and their conventions" and the work
+  package that names the file, not the whole plan.
+- Read `docs/coding-convention/README.md` only when the plan names no convention document for a
+  part you change or review.
+- Read the root `README.md` only for a section that the change makes wrong or that the plan names.
+
 ## Working within your tools
 
 Your tools are limited to an allow-list; anything else is refused without asking, and you cannot
