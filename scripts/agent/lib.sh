@@ -522,11 +522,14 @@ lsp_enabled() { [ "$AGENT_LSP" = 1 ]; }
 require_containers() {
   [ "$AGENT_LOCAL_TESTS" = 1 ] || return 0
   local out
+  # Sourced before the check too: with the Docker CLI installed next to Podman, the engine is
+  # found only through DOCKER_HOST; sourced again after it, for a machine the check just started.
+  # shellcheck source=../container-env.sh
+  . "$REPO_ROOT/scripts/container-env.sh"
   if ! out=$("$REPO_ROOT/scripts/container-engine.sh" start 2>&1); then
     die "no working container engine (AGENT_LOCAL_TESTS=0 skips the local tests)
 $out"
   fi
-  # shellcheck source=../container-env.sh
   . "$REPO_ROOT/scripts/container-env.sh"
   if [ -z "${E2E_PORT:-}" ]; then
     E2E_PORT=$(py -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')

@@ -150,6 +150,14 @@ class LibTest(unittest.TestCase):
         self.assertEqual(host, "unix:///fake.sock")
         self.assertTrue(port.isdigit() and int(port) > 0)
 
+    def test_require_containers_sets_docker_host_before_the_engine_check(self):
+        self.fake_scripts(0)
+        engine = self.dir / "scripts" / "container-engine.sh"
+        engine.write_text('#!/bin/sh\necho "$DOCKER_HOST" >"$FAKE_DIR/engine.host"\n')
+        run = self.run_snippet("require_containers", DOCKER_HOST="", E2E_PORT="")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual((self.dir / "engine.host").read_text().strip(), "unix:///fake.sock")
+
     def test_require_containers_keeps_a_set_docker_host_and_e2e_port(self):
         self.fake_scripts(0)
         run = self.run_snippet(
