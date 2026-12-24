@@ -279,6 +279,17 @@ package, the latest milestones and the end of `run.log`.
 A second run on the same branch is refused while one is active (the lock,
 `run.pid` in the same directory).
 
+**What the agents read.** One rule, the "What to read" section of
+[`scripts/agent/prompts/tools.md`](../scripts/agent/prompts/tools.md), is appended to every prompt:
+`CLAUDE.md` (already in the context), then the plan's documents. The plan's two sections,
+"Affected parts and their conventions" and "Docs to update", are the agents' reading list: they read
+the documents that concern the files at hand, a linked section only when the link has an anchor.
+The convention index and the root README are read only when the plan names no convention document
+for a part, or when a section is made wrong by the change. The fix and CI-fix agents get the plan's
+path and read those two sections and the work package that names the file. The review agent also
+searches `README.md`, `CLAUDE.md` and `docs/` for the names, commands, settings and paths the
+change renames or removes, so it finds outdated text the plan did not list.
+
 ##### Progress while it runs
 
 The milestones reach the developer without a model turn:
@@ -679,7 +690,11 @@ request.
 `mise run agent:stats <issue>` summarises the agent transcripts of an issue, as Markdown ready to
 paste into an issue comment: a table per step (implement, review, fix, CI fix, update with main,
 session) and per transcript with turns, maximum context, cached, uncached and output tokens and
-cost; the tools table (calls, output characters, share, images); and the files read more than twice.
+cost; the tools table (calls, output characters, share, images); the files read more than twice; and
+the Markdown documents read with `Read` (path relative to the worktree, runs that read it,
+characters). Per step it also shows the median context of the first turn and of the first `Edit` or
+`Write` of each transcript (empty for a transcript without one), which is what reading costs before
+the work starts. A document read twice in one run counts as one run.
 
 - It reads Claude Code's transcripts in `~/.claude/projects/<folder>/`, by default the folder of
   the issue's worktree (`--folder` for another), and matches each session to a step through the

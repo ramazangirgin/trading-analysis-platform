@@ -95,11 +95,11 @@ table of the Markdown documents read with `Read` (path relative to the worktree,
 
 ### WP3: Documentation
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `docs/agentic-development.md`
 - **Steps**:
-  - [ ] The text changes under "Docs to update", except the manual ones.
+  - [x] The text changes under "Docs to update", except the manual ones.
 - **Tests**: none, text only.
 
 ### WP4: Planning skill and review trial (manual)
