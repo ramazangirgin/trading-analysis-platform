@@ -34,7 +34,8 @@ run; whole index = a run that read more than 5,000 characters of either README):
 | Review | 47 / 51 | 33.7k / 32.7k | n/a | 1 / 0 |
 | Fix | 116 / 83 | 25.3k / 27.5k | 29.2k / 31.2k | 0 / 0 |
 
-Most agents already skip the indexes, so the saving left is small. **Targets** for the next issue
+Most agents already skip the indexes, so the saving left is small. The developer decided to do the
+rest anyway, in one pull request with the measurement (WP2). **Targets** for the next issue
 with at least four work packages: no run reads a whole index, and a work package's median context is
 at most 34k at the first turn and below 42k at the first edit.
 
@@ -118,7 +119,8 @@ table of the Markdown documents read with `Read` (path relative to the worktree,
   it. Run the review prompt on it with `claude -p` and the review agent's model and read-only tools;
   nothing is pushed. It must report the README section as a finding.
 - **Targets**: after the merge, `mise run agent:stats` of the next issue with at least four work
-  packages, posted on #213 with its token total and compared with "Baseline".
+  packages, posted on #213 with its token total and compared with "Baseline". The merge has closed
+  #213 by then; the developer accepted that, so the comparison does not hold up the pull request.
 
 ## Docs to update
 
@@ -135,11 +137,3 @@ table of the Markdown documents read with `Read` (path relative to the worktree,
 - One fix agent per round, and later review rounds on the new changes only: #212.
 - `prompts/update-main.md`: it gets the shared rule through `tools.md`; its own text stays.
 - Shortening the convention documents themselves.
-
-## Open questions
-
-- The README split of #244 already brought most of the saving this issue asks for. Is the smaller
-  rest worth its own pull request, with WP2 (the measurement in `agent:stats`), or should WP2 be
-  dropped? The plan assumes it stays, because the acceptance criteria ask for measured numbers.
-- The token comparison needs another issue's run, so it can only be posted after the merge has
-  closed #213. Is that acceptable? The plan assumes yes.
