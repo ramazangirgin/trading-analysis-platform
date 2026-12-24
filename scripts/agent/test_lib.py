@@ -133,6 +133,45 @@ class LibTest(unittest.TestCase):
         self.assertEqual(run.returncode, 1)
         self.assertNotRegex(run.stderr, re.compile(r"failed:"))
 
+    def fake_scripts(self, engine_exit):
+        scripts = self.dir / "scripts"
+        scripts.mkdir(exist_ok=True)
+        engine = scripts / "container-engine.sh"
+        engine.write_text(f'#!/bin/sh\necho "$@" >>"$FAKE_DIR/engine.calls"\necho "engine says no"\nexit {engine_exit}\n')
+        engine.chmod(0o755)
+        (scripts / "container-env.sh").write_text(': "${DOCKER_HOST:=unix:///fake.sock}"\nexport DOCKER_HOST\n')
+
+    def test_require_containers_starts_the_engine_and_exports_the_environment(self):
+        self.fake_scripts(0)
+        run = self.run_snippet('require_containers\necho "$DOCKER_HOST $E2E_PORT"', DOCKER_HOST="", E2E_PORT="")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual((self.dir / "engine.calls").read_text().strip(), "start")
+        host, port = run.stdout.split()
+        self.assertEqual(host, "unix:///fake.sock")
+        self.assertTrue(port.isdigit() and int(port) > 0)
+
+    def test_require_containers_keeps_a_set_docker_host_and_e2e_port(self):
+        self.fake_scripts(0)
+        run = self.run_snippet(
+            'require_containers\necho "$DOCKER_HOST $E2E_PORT"', DOCKER_HOST="unix:///mine.sock", E2E_PORT="9123"
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.strip(), "unix:///mine.sock 9123")
+
+    def test_require_containers_ends_the_step_with_the_engines_message(self):
+        self.fake_scripts(1)
+        run = self.run_snippet('step_begin "implement"\nrequire_containers\necho after')
+        self.assertEqual(run.returncode, 86)
+        self.assertNotIn("after", run.stdout)
+        self.assertIn("agent: >> failed: implement: no working container engine", run.stderr)
+        self.assertIn("agent: engine says no", run.stderr)
+
+    def test_require_containers_does_nothing_without_local_tests(self):
+        self.fake_scripts(1)
+        run = self.run_snippet("require_containers\necho after", AGENT_LOCAL_TESTS="0")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertFalse((self.dir / "engine.calls").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -42,6 +42,9 @@
 #                        agent's phases (tests, mise run check, commit); none without it
 #   AGENT_QUIET          set to 1 by run_agent for every agent: the mise tasks print one line per
 #                        command, the output goes to build/quiet/ (scripts/quiet.sh)
+#   AGENT_LOCAL_TESTS    1 (default): a step needs a working container engine (require_containers) and
+#                        runs the container-based tests before it pushes; 0: neither, for a machine
+#                        without an engine
 #
 # Everything a run leaves behind (prompts, agent results and streams, run.log, progress.tsv, the lock
 # run.pid, the package the implementation is on) goes to .git/agent/<issue>-<slug>/ of the plan branch
@@ -120,6 +123,7 @@ AGENT_BASE_BRANCH=${AGENT_BASE_BRANCH:-main}
 AGENT_ISSUE_PROGRESS=${AGENT_ISSUE_PROGRESS:-1}
 AGENT_DASHBOARD=${AGENT_DASHBOARD:-1}
 AGENT_LSP=${AGENT_LSP:-0}
+AGENT_LOCAL_TESTS=${AGENT_LOCAL_TESTS:-1}
 # The name of the tool in Claude Code's tool list and allow-list; agent:lsp-check confirms it.
 AGENT_LSP_TOOL=LSP
 AGENT_NTFY_SERVER=${AGENT_NTFY_SERVER:-https://ntfy.sh}
@@ -511,6 +515,24 @@ issue_reference() {
 use_pr_base() { AGENT_BASE_BRANCH=$(gh pr view "$1" --json baseRefName --jq .baseRefName); }
 
 lsp_enabled() { [ "$AGENT_LSP" = 1 ]; }
+
+# The container tests need a working engine: starts a stopped Podman machine, ends the step with the
+# engine's message when there is none, and gives everything the step starts DOCKER_HOST and a free
+# E2E_PORT (runs in several worktrees would share port 8090).
+require_containers() {
+  [ "$AGENT_LOCAL_TESTS" = 1 ] || return 0
+  local out
+  if ! out=$("$REPO_ROOT/scripts/container-engine.sh" start 2>&1); then
+    die "no working container engine (AGENT_LOCAL_TESTS=0 skips the local tests)
+$out"
+  fi
+  # shellcheck source=../container-env.sh
+  . "$REPO_ROOT/scripts/container-env.sh"
+  if [ -z "${E2E_PORT:-}" ]; then
+    E2E_PORT=$(py -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    export E2E_PORT
+  fi
+}
 
 # A prompt file with {{BASE}} replaced by the base branch, followed by how to work within the
 # agents' tool allow-list (prompts/tools.md, and with the LSP tool prompts/tools-lsp.md).

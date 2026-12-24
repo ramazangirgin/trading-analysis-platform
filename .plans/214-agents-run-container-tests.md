@@ -105,12 +105,12 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 
 ### WP2: Containers for the agent scripts
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `scripts/container-engine.sh`, `scripts/agent/lib.sh`, `scripts/agent/test_container_engine.py`, `scripts/agent/test_lib.py`
 - **Steps**:
-  - [ ] Mode `start` of `container-engine.sh`
-  - [ ] `require_containers` and `AGENT_LOCAL_TESTS`
+  - [x] Mode `start` of `container-engine.sh`
+  - [x] `require_containers` and `AGENT_LOCAL_TESTS`
 - **Tests**: with fake `podman`, `docker` and `uname` on `PATH`: a working engine is left alone, a
   stopped machine is started, no machine or no engine exits 1 without installing or creating one;
   `require_containers` ends the step with the engine's message, keeps a set `DOCKER_HOST` and

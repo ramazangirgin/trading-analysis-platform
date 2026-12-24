@@ -4,6 +4,8 @@
 #
 #   scripts/container-engine.sh            check, and install one when there is none (mise run setup)
 #   scripts/container-engine.sh check      check only; exit 1 when no engine works
+#   scripts/container-engine.sh start      exit 0 when an engine works; start an existing stopped
+#                                          Podman machine; install and create nothing, exit 1 otherwise
 #
 # An engine that works (`docker info` or `podman info` succeeds; CONTAINER_ENGINE picks one) is
 # left alone. When there is none:
@@ -17,7 +19,7 @@ set -euo pipefail
 
 mode=${1:-ensure}
 case "$mode" in
-  ensure | check) ;;
+  ensure | check | start) ;;
   -h | --help) awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;;
   *) echo "container-engine: unknown argument: $mode (see --help)" >&2; exit 2 ;;
 esac
@@ -86,6 +88,23 @@ install_engine() {
 engine=$(pick)
 if [ -n "$engine" ] && works "$engine"; then
   say "$engine works ($("$engine" --version 2> /dev/null | head -n 1))"
+  exit 0
+fi
+
+if [ "$mode" = start ]; then
+  if [ -z "$engine" ]; then say "neither docker nor podman is on PATH"; exit 1; fi
+  if [ "$engine" = podman ] && [ "$(uname -s)" = Darwin ]; then
+    if [ -z "$(podman machine list --format '{{.Name}}' 2> /dev/null)" ]; then
+      say "podman has no machine; run: mise run setup"
+      exit 1
+    fi
+    say "starting the Podman machine"
+    podman machine start > /dev/null 2>&1 || true
+    if works podman; then say "podman works now"; exit 0; fi
+    say "the Podman machine does not start; run: podman machine start"
+    exit 1
+  fi
+  diagnose "$engine" || exit 1
   exit 0
 fi
 
