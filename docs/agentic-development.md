@@ -50,9 +50,9 @@ session; the agents headless, with the developer's login). Grey: GitHub, CI and 
 | 2 | One branch per plan, holding only that plan file, and a **draft** pull request for it | `scripts/agent/plan-branch.sh` (the skill runs it) | `plan/<issue>-<slug>` pushed, draft PR labelled `plan`, linked on the issue |
 | 3 | Plan review: comment on the pull request (inline on the plan's lines, or a comment) or in the session; the session addresses every open comment with [`/address-pr-comments`](../.claude/skills/address-pr-comments/SKILL.md); or approve it | Developer, the skill | Plan commits, replies |
 | 4 | Start the agents (the approval) | Developer: `mise run agent:run plan/<issue>-<slug>` | — |
-| 5 | Implement one work package per agent run, with tests, and push after each; `mise run check`, version bump; the plan's pull request becomes the implementation's (label `plan` → `agent`); fix a red CI; check its own comments before the last commit ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | Developer agent: `implement.sh`, `fix-ci.sh` | Draft PR labelled `agent`, **CI passed** green |
+| 5 | Implement one work package per agent run, with tests, and push after each; `mise run check`, version bump; the plan's pull request becomes the implementation's (label `plan` → `agent`); fix a red CI; check its own comments before the last commit ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)); before the push, run `mise run gradle build`, `runner-test` and `e2e` locally when the application changed (all three, even after a failure; a failure goes to one repair agent, then the branch is pushed whatever the result) | Developer agent: `implement.sh`, `fix-ci.sh` | Draft PR labelled `agent`, **CI passed** green |
 | 6 | When the branch is behind `main`, or conflicts with it while CI is awaited, update it first (merge `main` in); then review against the plan and the conventions: one inline comment per finding, with priority and possible solutions; comments that restate the code are findings ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | `update-main.sh` (run by `next.sh`); review agent: `review.sh` | Merge commit, PR review + summary comment |
-| 7 | One commit per finding (`Address R1-3: …`), or a reply declining it (your replies on a finding's thread are read and decide over the suggested solutions); a restating comment is deleted ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)); reply on each thread; push | Developer agent: `fix.sh` | Commits, thread replies |
+| 7 | One commit per finding (`Address R1-3: …`), or a reply declining it (your replies on a finding's thread are read and decide over the suggested solutions); a restating comment is deleted ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)); reply on each thread; after the last finding the same local test run as in 5; push | Developer agent: `fix.sh` | Commits, thread replies |
 | 8 | Second review → fix round (6–7 again) | Agents | — |
 | 9 | Update with `main` when behind (or conflicting during the CI wait), then finalise: what the plan asked for, what was done, findings fixed / declined / open, usage; the PR leaves draft (ready for review), `agent` label removed | `update-main.sh` (run by `next.sh`), `finalise.sh` | PR ready for review |
 | 10 | Review, merge (the branch is usually up to date with `main` already, see 6 and 9); the release follows and is deployed | Developer | Change on `main`, released |
@@ -75,6 +75,11 @@ cannot run `git push` or `gh`, and `main`'s ruleset requires a code owner's appr
 - **Scripts, one per step.** [`scripts/agent/`](../scripts/agent) holds one script per step and
   `run.sh`, which runs them all; mise tasks start them. Each step can also be run, and debugged, on
   its own.
+- **CI confirms, the machine tests first.** Before a push, `implement.sh`, `fix.sh` and `fix-ci.sh`
+  require a working container engine (`scripts/container-engine.sh start` starts a stopped Podman
+  machine; otherwise the step stops with the engine's message and a rerun resumes), and run the
+  Testcontainers, ta-runner and end-to-end tests when `scripts/ci-changes.sh` says the application
+  changed. The step comment states the result. `AGENT_LOCAL_TESTS=0` switches this off.
 - **The loop follows CI.** After every push the loop waits for **CI passed** on the new head, so a
   review always sees a green head, and a red CI goes to the developer agent first.
 - **The pull request is the state.** Every step leaves one comment with a hidden marker
@@ -171,6 +176,11 @@ mise run setup      # ta-runner, the frontend's packages and the Git hooks the a
 claude              # then /login: the agents use this Claude Code login
 gh auth login       # the scripts push, comment and open pull requests as you
 ```
+
+The agents also need a working container engine (a running Podman machine, or Docker) and Google
+Chrome: they run the Testcontainers and end-to-end tests before a push. A stopped Podman machine is
+started by the step; with no engine at all the step stops (`AGENT_LOCAL_TESTS=0` skips the local
+tests).
 
 ### 1. The issue
 
@@ -496,6 +506,10 @@ reads where the issue stands from its plan branches and pull requests and contin
   is.) The pull request is opened as in an uninterrupted run. Later, the state is the pull request.
   The tokens of the interrupted run are counted from its stream in the step's usage, marked
   partial: the cost shows as "at least", because an interrupted run's cost is unknown.
+- **No container engine works** (`implement.sh`, `fix.sh` or `fix-ci.sh` ends with the engine's
+  message before its first agent): start Docker or create a Podman machine
+  (`mise run container-engine`), then start `mise run agent:run` again; the `agent` label stays and
+  the run resumes.
 - **A run is already active** (`a run is already active: pid …`): the lock of the branch is held by a
   live process. Follow it in its `run.log`, or stop it (`kill -- -<pid>` for a detached one). A lock
   of a process that is gone is replaced.
@@ -744,6 +758,7 @@ Environment variables of the scripts ([`lib.sh`](../scripts/agent/lib.sh)):
 | `AGENT_MAX_BUDGET_USD` | none | Per agent call (`claude --max-budget-usd`) |
 | `AGENT_CI_TIMEOUT` | 60 | Minutes to wait for CI after a push |
 | `AGENT_STEP_TIMEOUT` | 60 | Minutes one agent run (a work package, a finding, a review) may take; over it the run stops |
+| `AGENT_LOCAL_TESTS` | 1 | 1: require a container engine and run the tests locally before a push; 0: neither (a machine without an engine) |
 | `AGENT_RETRIES` | 3 | Retries of a `git` or `gh` call that failed on a network error, after the first attempt |
 | `AGENT_RETRY_DELAY` | 10 | Seconds before the first retry, doubled for each next one |
 | `AGENT_CALL_TIMEOUT` | 120 | Seconds one attempt of a `git` or `gh` call may take; over it the attempt counts as a network error |
@@ -754,7 +769,7 @@ Environment variables of the scripts ([`lib.sh`](../scripts/agent/lib.sh)):
 | `AGENT_NTFY_TOPIC` | none | An ntfy topic that also receives each milestone; sends progress lines to an external service (`AGENT_NTFY_SERVER`, default `https://ntfy.sh`) |
 
 `run_agent` also sets `AGENT_QUIET=1` for every agent (a developer may set it too): `mise run check`,
-`format`, `format-check`, `runner-test`, `gradle` and the Git hooks then print one `ok:` line on
+`format`, `format-check`, `runner-test`, `e2e`, `gradle` and the Git hooks then print one `ok:` line on
 success, and on a failure an excerpt and the path of the full log in `build/quiet/<name>.log`
 ([`scripts/quiet.sh`](../scripts/quiet.sh)). Without it they print everything, as before.
 

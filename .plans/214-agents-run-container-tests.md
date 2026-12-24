@@ -132,11 +132,11 @@ reports what it ran and what it could not run. The whole suite is left to the sc
 
 ### WP4: Prompts
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `scripts/agent/prompts/tools.md`, `scripts/agent/prompts/implement.md`, `scripts/agent/prompts/fix.md`, `scripts/agent/prompts/fix-ci.md`
 - **Steps**:
-  - [ ] "Running tests" in `tools.md`, the test commands in the other three replaced by a pointer
+  - [x] "Running tests" in `tools.md`, the test commands in the other three replaced by a pointer
 - **Tests**: `mise run agent:test`
 
 ### WP5: Acceptance on the developer's Mac
