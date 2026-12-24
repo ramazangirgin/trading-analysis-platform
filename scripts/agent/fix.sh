@@ -27,16 +27,7 @@ checkout_branch "$branch"
 review_py() { py "$AGENT_DIR/review.py" "$@"; }
 
 pr_step_comments "$pr" | review_py findings "$round" >"$AGENT_TMP/findings.json"
-gh_list "repos/{owner}/{repo}/pulls/$pr/comments" | review_py comment-ids >"$AGENT_TMP/comment-ids.json"
-# Review comments (database IDs) whose thread is resolved.
-gh api graphql -F pr="$pr" -f query='
-  query($owner: String!, $repo: String!, $pr: Int!) {
-    repository(owner: $owner, name: $repo) { pullRequest(number: $pr) {
-      reviewThreads(first: 100) { nodes { isResolved comments(first: 1) { nodes { databaseId } } } }
-    } }
-  }' -F owner="{owner}" -F repo="{repo}" \
-  --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved) | .comments.nodes[0].databaseId]' \
-  >"$AGENT_TMP/resolved.json"
+"$AGENT_DIR/pr-comments.sh" --findings "$pr" >"$AGENT_TMP/threads.json"
 
 # The developer tools without committing: the script commits.
 tools=()
@@ -51,11 +42,13 @@ result_field() { py "$AGENT_DIR/agent_json.py" get "$1" structured_output | py -
 # reply <finding id> <text>: on the finding's review thread, or as a PR comment if it has none.
 reply() {
   local comment
-  comment=$(review_py lookup "$AGENT_TMP/comment-ids.json" "$1")
+  comment=$(review_py thread "$AGENT_TMP/threads.json" "$1")
   if [ -n "$comment" ]; then
-    gh api "repos/{owner}/{repo}/pulls/$pr/comments/$comment/replies" -f body="$2" >/dev/null
+    printf '%s\n' "$2" >"$AGENT_TMP/reply-$1.md"
+    "$AGENT_DIR/pr-comments.sh" --reply "$comment" "$AGENT_TMP/reply-$1.md" >/dev/null
   else
-    gh pr comment "$pr" --body "**$1**: $2" >/dev/null
+    printf '**%s**: %s\n' "$1" "$2" >"$AGENT_TMP/reply-$1.md"
+    "$AGENT_DIR/pr-comments.sh" --comment "$pr" "$AGENT_TMP/reply-$1.md" "$1" >/dev/null
   fi
 }
 
@@ -68,8 +61,7 @@ milestone "fix round $round started ($count findings)"
 echo "{}" >"$AGENT_TMP/outcomes.json"
 for ((i = 0; i < count; i++)); do
   id=$(finding_field "$i" id)
-  comment=$(review_py lookup "$AGENT_TMP/comment-ids.json" "$id")
-  if [ -n "$comment" ] && review_py contains "$AGENT_TMP/resolved.json" "$comment"; then
+  if review_py resolved "$AGENT_TMP/threads.json" "$id"; then
     log "$id: thread resolved, skipped"
     outcome=skipped reason="The thread was resolved by a developer."
   elif [ -n "$(committed_fix "$id")" ]; then
@@ -89,7 +81,14 @@ for ((i = 0; i < count; i++)); do
       finding_field "$i" problem
       echo
       echo "Possible solutions: $(finding_field "$i" solutions)"
-    } >"$AGENT_TMP/fix-$id.md"
+      replies=$(review_py replies "$AGENT_TMP/threads.json" "$id")
+      if [ -n "$replies" ]; then
+        echo
+        echo "## The developer's replies on this finding's thread"
+        echo
+        echo "$replies"
+      fi
+    }>"$AGENT_TMP/fix-$id.md"
     out=$AGENT_TMP/fix-$id.json
     results+=("$out")
     export AGENT_STEP_LABEL=$id

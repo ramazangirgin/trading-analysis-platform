@@ -28,8 +28,9 @@ plan itself.
   command starts with `cd <dir> &&`) and this file ("follow sections 1 to 4, never ask the
   developer, write an open question into the plan's "Open questions", never delegate again"). It
   returns the plan files and the pull request links.
-- **Changes (section 5, steps 2 and 3)**: the prompt carries the developer's answers and the output
-  of `plan-comments.sh`, and asks for the change, the commit, the push and the replies.
+- **Changes (section 5)**: the prompt carries the developer's answers and the pull request's number,
+  and says to follow [`address-pr-comments`](../address-pr-comments/SKILL.md) on it, with those
+  answers as additional input.
 - If the Agent tool cannot start the subagent on Opus, stop and say so. Never fall back to this
   session's model.
 
@@ -162,20 +163,9 @@ and remove it only when it is identical; otherwise tell the user.
 Print each plan pull request's link. The user comments where they prefer: inline on the plan's
 lines or as a comment on the pull request, or here in the session. Until the user approves:
 
-1. Collect what is unanswered: the user's answer in the session, and
-   `scripts/agent/plan-comments.sh <pr>` (`mise run agent:plan-comments`), which lists the open
-   review threads (comment ID, `path:line`, author, text) and the pull request comments and review
-   bodies (with their IDs) that no reply of the session names yet.
-2. Change the plan on its branch: `git switch plan/<issue>-<slug>` (in a clean checkout), edit
-   `.plans/<issue>-<slug>.md`, commit (`Plan: <what changed>`) and push. A comment that asks a
-   question gets an answer, and the plan changes when the answer belongs in it.
-3. Answer every comment from step 1, with what changed (the commit) or why not:
-   `plan-comments.sh --reply <comment id> <file>` on a review thread,
-   `plan-comments.sh --comment <pr> <file> <id>...` for the pull request comments and review bodies,
-   naming the IDs it answers (the listing prints them). Both mark the reply, so what it answers is
-   not listed again; a comment the reply does not name stays listed. Never resolve a thread: that is
-   the user's.
-4. Show what changed, and ask again.
+1. Address what is unanswered, the user's answer in the session included, with the
+   [`address-pr-comments`](../address-pr-comments/SKILL.md) skill (the subagent above follows it).
+2. Show what changed, and ask again.
 
 Open questions in the plan must be answered in it before it can be approved.
 

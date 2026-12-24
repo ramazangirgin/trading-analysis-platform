@@ -48,11 +48,11 @@ session; the agents headless, with the developer's login). Grey: GitHub, CI and 
 |---|---|---|---|
 | 1 | Plan: read the issue and the documents of every part it touches; one plan per reviewable pull request | Claude Code skill `plan-from-issue` | `.plans/<issue>-<slug>.md` (asks for no comments, [see](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) |
 | 2 | One branch per plan, holding only that plan file, and a **draft** pull request for it | `scripts/agent/plan-branch.sh` (the skill runs it) | `plan/<issue>-<slug>` pushed, draft PR labelled `plan`, linked on the issue |
-| 3 | Plan review: comment on the pull request (inline on the plan's lines, or a comment) or in the session; the session reads both (`plan-comments.sh`), changes the plan on its branch and answers each comment; or approve it | Developer, the skill | Plan commits, replies |
+| 3 | Plan review: comment on the pull request (inline on the plan's lines, or a comment) or in the session; the session addresses every open comment with [`/address-pr-comments`](../.claude/skills/address-pr-comments/SKILL.md); or approve it | Developer, the skill | Plan commits, replies |
 | 4 | Start the agents (the approval) | Developer: `mise run agent:run plan/<issue>-<slug>` | — |
 | 5 | Implement one work package per agent run, with tests, and push after each; `mise run check`, version bump; the plan's pull request becomes the implementation's (label `plan` → `agent`); fix a red CI; check its own comments before the last commit ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | Developer agent: `implement.sh`, `fix-ci.sh` | Draft PR labelled `agent`, **CI passed** green |
 | 6 | When the branch is behind `main`, or conflicts with it while CI is awaited, update it first (merge `main` in); then review against the plan and the conventions: one inline comment per finding, with priority and possible solutions; comments that restate the code are findings ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)) | `update-main.sh` (run by `next.sh`); review agent: `review.sh` | Merge commit, PR review + summary comment |
-| 7 | One commit per finding (`Address R1-3: …`), or a reply declining it; a restating comment is deleted ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)); reply on each thread; push | Developer agent: `fix.sh` | Commits, thread replies |
+| 7 | One commit per finding (`Address R1-3: …`), or a reply declining it (your replies on a finding's thread are read and decide over the suggested solutions); a restating comment is deleted ([comments](coding-convention/repository-code-comments.md#how-the-agents-apply-it)); reply on each thread; push | Developer agent: `fix.sh` | Commits, thread replies |
 | 8 | Second review → fix round (6–7 again) | Agents | — |
 | 9 | Update with `main` when behind (or conflicting during the CI wait), then finalise: what the plan asked for, what was done, findings fixed / declined / open, usage; the PR leaves draft (ready for review), `agent` label removed | `update-main.sh` (run by `next.sh`), `finalise.sh` | PR ready for review |
 | 10 | Review, merge (the branch is usually up to date with `main` already, see 6 and 9); the release follows and is deployed | Developer | Change on `main`, released |
@@ -139,6 +139,9 @@ of the diff (a finding outside the diff goes into the review's body):
 - the problem, and one or more possible solutions;
 - the other places with the same problem ("Same finding also at"), instead of a comment each.
 
+Reply on a finding's thread to steer the fix round: your replies that have no answer yet go into
+that finding's prompt, and they decide over the suggested solutions.
+
 The review checks the diff against the plan (missing items, out-of-plan changes), correctness,
 the conventions of the parts it touches, tests and docs. A comment that restates the code is a
 `MINOR` finding "Comment restates the code"
@@ -222,14 +225,14 @@ This is the first of the two decisions that are yours. Read the plan on the draf
 - the open questions: answer them in the plan.
 
 Say what to change where you prefer: inline on the plan's lines or as a comment on the pull request,
-or to Claude in the session. The session reads the pull request's comments that have no answer yet
-(`mise run agent:plan-comments <pr | branch>`; the session's replies carry a hidden `plan-reply`
-marker), changes the plan on its branch (commit `Plan: …`, push) and answers every comment with
-`plan-comments.sh --reply <comment id> <file>` or `--comment <pr> <file> <id>...` (the IDs of the comments or reviews it answers), saying what changed or why
-not. It never resolves a thread: you do. You can also edit, commit and push the plan yourself.
-Approving the plan in the session records it on the pull request: `plan-comments.sh --approve <pr |
+or to Claude in the session. The session addresses the pull request's open comments with the
+[`/address-pr-comments`](../.claude/skills/address-pr-comments/SKILL.md) skill (described under
+[7. More changes](#7-more-changes)): it changes the plan on its branch (commit `Plan: …`, push) and
+answers every comment, saying what changed or why not. It never resolves a thread: you do. You can
+also edit, commit and push the plan yourself.
+Approving the plan in the session records it on the pull request: `pr-comments.sh --approve <pr |
 branch>` posts a comment with a hidden `plan-approved sha=<sha>` marker for the branch's pushed head
-(it refuses unless the local branch is that head, so the sha is the one the session showed), and `plan-comments.sh --approved <pr | branch>` prints the
+(it refuses unless the local branch is that head, so the sha is the one the session showed), and `pr-comments.sh --approved <pr | branch>` prints the
 sha and exits 0 when the newest such comment of the agent's login names the current head, 1 when
 there is none or a later plan commit made it stale. Go on
 until you would accept a pull request that does exactly that. The agents follow the plan literally,
@@ -459,9 +462,9 @@ It plans with the `plan-from-issue` skill, run in a subagent that returns only e
 request link and a short summary, and each round of review comments is handed to a subagent in the
 same way, so the session does not carry what the plan was written from. On the approval it records
 the plan step, pushes the plan branch, posts the `plan-approved` comment on the plan's pull request
-(`plan-comments.sh --approve`) and ends with "approved; run `/clear`, then `/develop-issue <n>`".
+(`pr-comments.sh --approve`) and ends with "approved; run `/clear`, then `/develop-issue <n>`".
 The approval is tied to the plan's head commit and lives on the pull request, so it survives `/clear`
-and a new session: the next `/develop-issue <n>` finds it with `plan-comments.sh --approved` and
+and a new session: the next `/develop-issue <n>` finds it with `pr-comments.sh --approved` and
 goes straight to the implementation without asking again, while a plan changed after the approval
 is asked about again. The implementation therefore starts from a context of the skill, the plan
 and the approval, well under 100k tokens, and every model turn that follows re-reads far less.
@@ -552,9 +555,17 @@ summary" comment after it: what the session checked itself and what is worth che
   AGENT_MAX_ROUNDS=3 mise run agent:next plan/<issue>-<slug>
   ```
 
-  The review agent runs a third round and the developer agent fixes its findings. The agents do not
-  read your own review comments; to steer them, change the plan on the branch first (the review
-  agent reads it every round).
+  The review agent runs a third round and the developer agent fixes its findings. Open comments of
+  yours are addressed first with `/address-pr-comments <pr>`; the round does not need the plan
+  changed first.
+- **Your own comments**: [`/address-pr-comments [<pr>]`](../.claude/skills/address-pr-comments/SKILL.md)
+  on any pull request of the repository, a plan or an implementation. It lists the comments of
+  the agent login that have no answer yet (`mise run agent:pr-comments <pr | branch>`; replies carry
+  a hidden `pr-reply` marker), and for each one changes the code (on a plan pull request only the
+  plan file), declines it with a reason, or answers the question. It commits (`Plan: …`,
+  `Address R1-3: …` for a finding, else `Address review: …`), pushes once, then replies on each
+  thread or on the pull request, and lists again until nothing of yours is left. It never resolves
+  a thread, merges, force-pushes, or changes the draft state or the labels: you resolve.
 - **Wrong direction**: close the pull request, fix the plan (or the issue), and start again from
   step 2 with a new plan branch.
 
@@ -756,8 +767,9 @@ a state directory that is gone (another machine), is not available; the implemen
 - The agents run with an allow-list of tools (`--permission-mode dontAsk`): no `git push`, no
   `gh`, no skipping the Git hooks, no web search; the review agent only reads. The scripts do every
   push and every GitHub call.
-- What the agents read is the reviewed plan, the code, CI's logs and their own review comments,
-  not comments by other accounts.
+- What the agents read is the reviewed plan, the code, CI's logs, their own review comments and
+  your comments and replies (the agent login's: the repository is public). Comments by other
+  accounts are listed by author and link only, without their text.
 - The agents run real commands (Gradle, pnpm, uv) on the developer's machine, like a developer
   would; run them only on plans you reviewed.
 - Reading a PNG is denied (`Read(**/*.png)`): screenshots cost many tokens, and the agents check
