@@ -693,7 +693,7 @@ session) and per transcript with turns, maximum context, cached, uncached and ou
 cost; the tools table (calls, output characters, share, images); the files read more than twice; and
 the Markdown documents read with `Read` (path relative to the worktree, runs that read it,
 characters). Per step it also shows the median context of the first turn and of the first `Edit` or
-`Write` of each transcript (empty for a transcript without one), which is what reading costs before
+`Write` of each transcript (`n/a`, `null` in `--json`, for a transcript without one), which is what reading costs before
 the work starts. A document read twice in one run counts as one run.
 
 - It reads Claude Code's transcripts in `~/.claude/projects/<folder>/`, by default the folder of
