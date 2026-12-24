@@ -70,15 +70,15 @@ table of the Markdown documents read with `Read` (path relative to the worktree,
 
 ### WP1: One reading rule in the prompts
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `scripts/agent/prompts/tools.md`, `scripts/agent/prompts/implement.md`,
   `scripts/agent/prompts/review.md`, `scripts/agent/prompts/fix.md`,
   `scripts/agent/prompts/fix-ci.md`, `CLAUDE.md`, `scripts/agent/test_lib.py`
 - **Steps**:
-  - [ ] Add "What to read" to `tools.md` and remove the reading lists it replaces from the four prompts; keep their other rules.
-  - [ ] Review prompt: the search for outdated documentation.
-  - [ ] `CLAUDE.md`: the topic files in the "Docs" row.
+  - [x] Add "What to read" to `tools.md` and remove the reading lists it replaces from the four prompts; keep their other rules.
+  - [x] Review prompt: the search for outdated documentation.
+  - [x] `CLAUDE.md`: the topic files in the "Docs" row.
 - **Tests**: `test_lib.py`: `prompt` puts the "What to read" section into the output for each of the
   four prompts, exactly once, with `{{BASE}}` replaced.
 

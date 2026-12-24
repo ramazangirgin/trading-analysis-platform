@@ -6,12 +6,10 @@ in your final message.
 
 ## Rules
 
-- Read first: `docs/coding-convention/README.md`, every document the plan lists under "Affected
-  parts and their conventions", and only the topic file of `docs/` that the plan's "Docs to update"
-  names (the root `README.md` is the index: read it only to find the topic file). Follow the
-  documented architecture and conventions; do not invent new layers, tools or patterns. Read the
-  existing code you build on and match its style and naming, but not its comments: existing comments
-  are no model to copy. Earlier packages are already committed: build on them.
+- Follow the documented architecture and conventions you read (see "What to read" below); do not
+  invent new layers, tools or patterns. Read the existing code you build on and match its style and
+  naming, but not its comments: existing comments are no model to copy. Earlier packages are
+  already committed: build on them.
 - Comments follow `docs/coding-convention/repository-code-comments.md`, which has the rule and the
   test: would a reader lose something if the comment were deleted? Add a comment only when yes.
   Before your last commit, read the comments your package adds or changes (`git diff {{BASE}}...HEAD`

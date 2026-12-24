@@ -18,7 +18,7 @@ needs before reading code.
 | Deployment | `deploy/`, `deploy/server/` | Docker Compose, Ansible | `deploy/server/README.md` |
 | Build logic, custom Checkstyle checks | `build-logic/` | Gradle convention plugins | `build-logic/checkstyle-rules/README.md` |
 | Agent scripts and prompts | `scripts/agent/`, `.claude/skills/` | Bash, Python | [agentic-development.md](docs/agentic-development.md) |
-| Docs | `README.md`, `docs/` | Markdown | [README.md](README.md) (Documentation table) |
+| Docs | `README.md`, `docs/` | Markdown | `docs/user-guide.md` (using the platform), `docker-compose.md` (running it), `configuration.md` (data, LLM prices), `login-and-backend.md` (login, users, permissions), `development.md` (dev servers, mise tasks), `ci-and-releases.md` (CI, versioning), `agentic-development.md` (agents), `event-protocol.md`, `coding-convention/README.md` (index of the structure rules) |
 | Implementation plans | `.plans/<issue>-<slug>.md` | | |
 
 ### Backend modules
