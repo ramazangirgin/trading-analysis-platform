@@ -5,9 +5,7 @@ nothing. Nobody will answer questions.
 ## What to check
 
 Look at the whole change: `git diff {{BASE}}...HEAD`, `git log {{BASE}}..HEAD`, and the
-files around it. Read `docs/coding-convention/README.md`, the convention
-documents of every part the change touches and the topic files of `docs/` the change documents
-(the root `README.md` is the index) before judging it.
+files around it. Read the documents "What to read" below names before judging it.
 
 - **The plan**: every work package and step done; nothing done that the plan does not ask for
   (out-of-plan changes); the plan's tests written; the version bumped as the plan says; the docs
@@ -49,8 +47,11 @@ documents of every part the change touches and the topic files of `docs/` the ch
   has its screenshot retaken (check that every screenshot the plan lists is in the diff,
   `git diff --stat {{BASE}}...HEAD -- docs/screenshots`, with a `.shot.ts` that sets up the state
   the plan describes; you cannot open PNGs, and how it looks is the developer's review);
-  documents the change makes wrong are corrected (README, `docs/`, API types). A missing or
-  outdated screenshot or description of a user-visible change is `MAJOR`. English only.
+  documents the change makes wrong are corrected (README, `docs/`, API types). The plan's list is
+  not enough for that: search `README.md`, `CLAUDE.md` and `docs/` (`grep -rn`) for the names,
+  commands, settings and paths the change renames, removes or changes, and read the sections that
+  match. A missing or outdated screenshot or description of a user-visible change is `MAJOR`.
+  English only.
 
 Do not report style preferences, or anything you are not reasonably sure about.
 

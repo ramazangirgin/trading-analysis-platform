@@ -156,5 +156,87 @@ class TranscriptStatsTest(unittest.TestCase):
         self.assertIn("`/a`: 3 reads", text)
 
 
+class FirstEditAndDocumentsTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = os.path.join(self.tmp.name, "folder")
+        self.cwd = "/work/tree"
+
+    def transcript(self, name, events):
+        path = os.path.join(self.folder, name + ".jsonl")
+        write(path, [dict(event, cwd=self.cwd) for event in events])
+        return path
+
+    def stats(self, paths, steps=None):
+        return transcript_stats.summarise(transcript_stats.collect(paths, [], steps or {}, None, None))
+
+    def editing(self, name, first_context):
+        return self.transcript(
+            name,
+            [
+                assistant(name + "1", 1, [use(name + "r", "Read", file_path="/work/tree/CLAUDE.md")], fresh=first_context),
+                result(2, name + "r", "x" * 10),
+                assistant(name + "2", 3, [use(name + "e", "Edit", file_path="/work/tree/a.py")], fresh=first_context + 5),
+                assistant(name + "3", 4, [use(name + "w", "Write", file_path="/work/tree/b.py")], fresh=first_context + 50),
+            ],
+        )
+
+    def test_context_at_first_edit_is_that_of_the_message_with_the_edit(self):
+        t = self.stats([self.editing("s1", 100)])["transcripts"][0]
+        self.assertEqual(100, t["context_first"])
+        self.assertEqual(105, t["context_first_edit"])
+
+    def test_write_counts_as_an_edit(self):
+        path = self.transcript(
+            "w",
+            [assistant("m1", 1, [use("u1", "Read", file_path="/x.md")], fresh=10), assistant("m2", 2, [use("u2", "Write", file_path="/y")], fresh=30)],
+        )
+        self.assertEqual(30, self.stats([path])["transcripts"][0]["context_first_edit"])
+
+    def test_transcript_without_an_edit_has_no_first_edit_context(self):
+        path = self.transcript("r", [assistant("m1", 1, [use("u1", "Grep", pattern="x")], fresh=40)])
+        report = self.stats([path])
+        self.assertIsNone(report["transcripts"][0]["context_first_edit"])
+        self.assertIsNone(report["steps"][0]["context_first_edit_median"])
+        self.assertIn("n/a", transcript_stats.markdown("7", report))
+
+    def test_medians_per_step(self):
+        paths = [self.editing("a", 10), self.editing("b", 30), self.editing("c", 20)]
+        none = self.transcript("n", [assistant("n1", 1, [use("nu", "Grep", pattern="x")], fresh=99)])
+        steps = {"a": "implement", "b": "implement", "c": "implement", "n": "implement"}
+        step = self.stats(paths + [none], steps)["steps"][0]
+        self.assertEqual(4, step["transcripts"])
+        self.assertEqual(25, step["context_first_median"])
+        self.assertEqual(25, step["context_first_edit_median"])
+
+    def test_documents_table(self):
+        path = self.transcript(
+            "d",
+            [
+                assistant("m1", 1, [use("u1", "Read", file_path="/work/tree/docs/a.md"), use("u2", "Read", file_path="/work/tree/docs/a.md")], fresh=1),
+                result(2, "u1", "x" * 7),
+                result(2, "u2", "x" * 3),
+                assistant("m2", 3, [use("u3", "Read", file_path="/work/tree/build.gradle"), use("u4", "Read", file_path="/elsewhere/b.md")], fresh=1),
+                result(4, "u3", "g" * 50),
+                result(4, "u4", "y" * 4),
+            ],
+        )
+        other = self.transcript(
+            "e", [assistant("o1", 1, [use("v1", "Read", file_path="/work/tree/docs/a.md")], fresh=1), result(2, "v1", "z" * 5)]
+        )
+        report = self.stats([path, other])
+        self.assertEqual(
+            [
+                {"file": "docs/a.md", "runs": 2, "chars": 15},
+                {"file": "/elsewhere/b.md", "runs": 1, "chars": 4},
+            ],
+            report["documents_read"],
+        )
+        text = transcript_stats.markdown("7", report)
+        self.assertIn("| `docs/a.md` | 2 | 15 |", text)
+        self.assertNotIn("build.gradle", text)
+
+
 if __name__ == "__main__":
     unittest.main()

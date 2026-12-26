@@ -1,5 +1,5 @@
-"""Summarises the agent transcripts of an issue: turns, context size, tokens, tool calls and tool
-output by tool, files read more than twice. Markdown, ready for an issue comment (--json: the same as JSON).
+"""Summarises the agent transcripts of an issue: turns, context size (also at the first Edit or
+Write), tokens, tool calls and tool output by tool, files read more than twice, Markdown documents read. Markdown, ready for an issue comment (--json: the same as JSON).
 
     transcript_stats.py <issue> [--projects DIR] [--folder NAME] [--state DIR]
                         [--transcript FILE]... [--since EPOCH] [--until EPOCH] [--json]
@@ -30,6 +30,7 @@ STEPS = [
     (re.compile(r"^fix-"), "fix"),
     (re.compile(r"^update-main"), "update with main"),
 ]
+EDIT_TOOLS = ("Edit", "Write")
 SESSION = "session"
 TOP_FILES = 20
 
@@ -74,7 +75,8 @@ def read_transcript(path, since=None, until=None):
     """The figures of one transcript file; None when it has no assistant message in the window."""
     messages, order = {}, []
     calls, uses, results = {}, {}, []
-    reads = {}
+    reads, read_targets = {}, {}
+    cwd = edit_key = None
     try:
         f = open(path, encoding="utf-8")
     except OSError:
@@ -93,8 +95,11 @@ def read_transcript(path, since=None, until=None):
                 if at is None or (since is not None and at < since) or (until is not None and at >= until):
                     continue
             content = message.get("content")
+            if cwd is None and isinstance(event.get("cwd"), str):
+                cwd = event["cwd"]
             if event.get("type") == "assistant":
                 model = message.get("model") or ""
+                key = None
                 if isinstance(message.get("usage"), dict) and not model.startswith("<"):
                     key = message.get("id") or event.get("uuid") or len(messages)
                     if key not in messages:
@@ -112,24 +117,33 @@ def read_transcript(path, since=None, until=None):
                     target = (block.get("input") or {}).get("file_path")
                     if name == "Read" and target:
                         reads[target] = reads.get(target, 0) + 1
+                        read_targets[block["id"]] = target
+                    if name in EDIT_TOOLS and edit_key is None and key is not None:
+                        edit_key = key
             elif event.get("type") == "user":
                 for block in content if isinstance(content, list) else []:
                     if isinstance(block, dict) and block.get("type") == "tool_result":
                         results.append((block.get("tool_use_id"), *result_size(block.get("content"))))
     if not messages:
         return None
-    output = {}
+    output, docs = {}, {}
     for use_id, chars, images in results:
         entry = output.setdefault(uses.get(use_id, "?"), {"chars": 0, "images": 0})
         entry["chars"] += chars
         entry["images"] += images
+        target = read_targets.get(use_id)
+        if target and target.endswith(".md"):
+            docs[relative_path(target, cwd)] = docs.get(relative_path(target, cwd), 0) + chars
     contexts, cost = [], 0.0
+    context_edit = None
     uncached = cached = out = 0
     for key in order:
         seen = messages[key]
         fresh, written = seen.get("input_tokens", 0), seen.get("cache_creation_input_tokens", 0)
         read, produced = seen.get("cache_read_input_tokens", 0), seen.get("output_tokens", 0)
         contexts.append(fresh + written + read)
+        if key == edit_key:
+            context_edit = contexts[-1]
         uncached += fresh + written
         cached += read
         out += produced
@@ -143,6 +157,7 @@ def read_transcript(path, since=None, until=None):
         "context_first": contexts[0],
         "context_last": contexts[-1],
         "context_max": max(contexts),
+        "context_first_edit": context_edit,
         "uncached": uncached,
         "cached": cached,
         "output": out,
@@ -151,7 +166,22 @@ def read_transcript(path, since=None, until=None):
         "calls": calls,
         "tool_output": output,
         "reads": reads,
+        "docs": docs,
     }
+
+
+def relative_path(path, cwd):
+    if cwd and path.startswith(cwd.rstrip(os.sep) + os.sep):
+        return path[len(cwd.rstrip(os.sep)) + 1 :]
+    return path
+
+
+def median(values):
+    values = sorted(v for v in values if v is not None)
+    if not values:
+        return None
+    middle = len(values) // 2
+    return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
 
 
 def session_of(path):
@@ -185,17 +215,27 @@ def summarise(transcripts):
     for t in transcripts:
         s = steps.setdefault(
             t["step"],
-            {"step": t["step"], "transcripts": 0, "turns": 0, "context_max": 0, "cached": 0, "uncached": 0, "output": 0, "cost": 0.0},
+            {"step": t["step"], "transcripts": 0, "turns": 0, "context_max": 0, "cached": 0, "uncached": 0, "output": 0, "cost": 0.0, "firsts": [], "edits": []},
         )
         s["transcripts"] += 1
+        s["firsts"].append(t["context_first"])
+        s["edits"].append(t["context_first_edit"])
         s["turns"] += t["turns"]
         s["context_max"] = max(s["context_max"], t["context_max"])
         for key in ("cached", "uncached", "output"):
             s[key] += t[key]
         s["cost"] = None if s["cost"] is None or t["cost"] is None else s["cost"] + t["cost"]
+    for s in steps.values():
+        s["context_first_median"] = median(s.pop("firsts"))
+        s["context_first_edit_median"] = median(s.pop("edits"))
     tools = {}
     reads = {}
+    docs = {}
     for t in transcripts:
+        for path, chars in t["docs"].items():
+            row = docs.setdefault(path, {"file": path, "runs": 0, "chars": 0})
+            row["runs"] += 1
+            row["chars"] += chars
         for name, count in t["calls"].items():
             tools.setdefault(name, {"tool": name, "calls": 0, "chars": 0, "images": 0})["calls"] += count
         for name, entry in t["tool_output"].items():
@@ -211,12 +251,13 @@ def summarise(transcripts):
     return {
         "steps": list(steps.values()),
         "transcripts": [
-            {k: v for k, v in t.items() if k not in ("calls", "tool_output", "reads")}
+            {k: v for k, v in t.items() if k not in ("calls", "tool_output", "reads", "docs")}
             | {"calls": sum(t["calls"].values()), "output_chars": sum(e["chars"] for e in t["tool_output"].values())}
             for t in transcripts
         ],
         "tools": sorted(tools.values(), key=lambda row: (-row["chars"], row["tool"])),
         "files_read_more_than_twice": [{"file": target, "reads": n} for target, n in again[:TOP_FILES]],
+        "documents_read": sorted(docs.values(), key=lambda row: (-row["runs"], -row["chars"], row["file"])),
     }
 
 
@@ -224,21 +265,26 @@ def money(cost):
     return "n/a" if cost is None else f"${cost:.2f}"
 
 
+def tokens(value):
+    return "n/a" if value is None else f"{value:,.0f}"
+
+
 def markdown(issue, report):
-    lines = [f"### Agent transcripts of #{issue}", "", "| Step | Transcripts | Turns | Max context | Cached input | Uncached input | Output | Cost |", "|---|---|---|---|---|---|---|---|"]
+    lines = [f"### Agent transcripts of #{issue}", "", "| Step | Transcripts | Turns | Max context | Median context, first turn | Median context, first edit | Cached input | Uncached input | Output | Cost |", "|---|---|---|---|---|---|---|---|---|---|"]
     for s in report["steps"]:
         lines.append(
-            f"| {s['step']} | {s['transcripts']} | {s['turns']:,} | {s['context_max']:,} | {s['cached']:,} | {s['uncached']:,} | {s['output']:,} | {money(s['cost'])} |"
+            f"| {s['step']} | {s['transcripts']} | {s['turns']:,} | {s['context_max']:,} | {tokens(s['context_first_median'])} | {tokens(s['context_first_edit_median'])} "
+            f"| {s['cached']:,} | {s['uncached']:,} | {s['output']:,} | {money(s['cost'])} |"
         )
     lines += [
         "",
-        "| Transcript | Step | Turns | Context first / last / max | Cached | Uncached | Output | Cost | Tool calls | Tool output (chars) |",
+        "| Transcript | Step | Turns | Context first / first edit / last / max | Cached | Uncached | Output | Cost | Tool calls | Tool output (chars) |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for t in report["transcripts"]:
         name = t["session"] + (" (subagent)" if t["subagent"] else "")
         lines.append(
-            f"| {name} | {t['step']} | {t['turns']:,} | {t['context_first']:,} / {t['context_last']:,} / {t['context_max']:,} "
+            f"| {name} | {t['step']} | {t['turns']:,} | {t['context_first']:,} / {tokens(t['context_first_edit'])} / {t['context_last']:,} / {t['context_max']:,} "
             f"| {t['cached']:,} | {t['uncached']:,} | {t['output']:,} | {money(t['cost'])} | {t['calls']:,} | {t['output_chars']:,} |"
         )
     lines += ["", "| Tool | Calls | Output (chars) | Share of output | Images |", "|---|---|---|---|---|"]
@@ -247,6 +293,13 @@ def markdown(issue, report):
     lines += ["", "Files read more than twice:", ""]
     again = report["files_read_more_than_twice"]
     lines += [f"- `{r['file']}`: {r['reads']} reads" for r in again] if again else ["none"]
+    lines += ["", "Markdown documents read:", ""]
+    docs = report["documents_read"]
+    if docs:
+        lines += ["| Document | Runs | Characters |", "|---|---|---|"]
+        lines += [f"| `{r['file']}` | {r['runs']:,} | {r['chars']:,} |" for r in docs]
+    else:
+        lines.append("none")
     return "\n".join(lines)
 
 
