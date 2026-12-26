@@ -96,11 +96,15 @@ do not read other plans in `.plans/` as models.
 - **Conventions**: for each affected part, link the convention documents that apply and say where
   the new code goes (package, folder, layer). Never restate what they say: the developer agent
   reads them. Do not propose a new layer, tool or pattern without saying so explicitly in "Open
-  questions".
+  questions". "Affected parts and their conventions" and "Docs to update" are the agents' reading
+  list: they read no other convention document or doc as a matter of course
+  ([tools.md](../../../scripts/agent/prompts/tools.md), "What to read"). So name a convention
+  document for every part a package touches, with the section's anchor when only that applies.
 - **Version bump**: always one (`minor` unless the change is breaking, `major`, or a hotfix,
   `patch`).
 - **Docs to update**: every document and screenshot the change makes wrong or incomplete; the change
-  is documented in the same pull request, never "later" or "separately". Go through:
+  is documented in the same pull request, never "later" or "separately". Name each document by
+  file and heading. Go through:
   - the topic file of `docs/` describing the feature (`README.md`'s Documentation table lists them;
     a new feature gets a paragraph where users look for it), the CI table
     (`docs/ci-and-releases.md`) when tests or jobs change, the task list (`docs/development.md`)

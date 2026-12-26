@@ -133,6 +133,7 @@ class LibTest(unittest.TestCase):
         self.assertEqual(run.returncode, 1)
         self.assertNotRegex(run.stderr, re.compile(r"failed:"))
 
+<<<<<<< HEAD
     def fake_scripts(self, engine_exit):
         scripts = self.dir / "scripts"
         scripts.mkdir(exist_ok=True)
@@ -283,6 +284,15 @@ echo "ok: $key"
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("result=failed: e2e, passed after one repair run", run.stdout)
         self.assertIn("fix=" + str(self.dir / "tmp" / "local-fix-fix-R1.json"), run.stdout)
+=======
+    def test_every_prompt_has_the_reading_rule_once_with_the_base_replaced(self):
+        for name in ("implement.md", "review.md", "fix.md", "fix-ci.md"):
+            with self.subTest(prompt=name):
+                run = self.run_snippet(f'AGENT_BASE_BRANCH=main\nprompt "{name}"')
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stdout.count("## What to read"), 1)
+                self.assertNotIn("{{BASE}}", run.stdout)
+>>>>>>> origin/main
 
 
 if __name__ == "__main__":

@@ -5,8 +5,8 @@ pass. Nobody will answer questions.
 
 - Find the cause in the log, then in the code. Fix the cause, not the symptom: do not delete,
   skip or weaken tests or checks, and do not lower thresholds.
-- Follow the plan (path below) and the convention documents of the part you change
-  (`docs/coding-convention/`).
+- Follow the plan (path below) and the convention documents of the part you change, as "What to
+  read" below says.
 - Comments follow `docs/coding-convention/repository-code-comments.md`: add one only when it is
   really needed, never one that repeats the code or one copied from the code around.
 - Reproduce and check locally what you can: `mise run check`, and the failing part's tests (see
