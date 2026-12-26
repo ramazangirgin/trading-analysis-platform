@@ -14,6 +14,6 @@ public class TestDatabaseConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {
-        return new PostgreSQLContainer(PostgresTestContainer.IMAGE);
+        return PostgresTestContainer.newContainer();
     }
 }

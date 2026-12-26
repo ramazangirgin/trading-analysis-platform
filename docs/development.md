@@ -32,6 +32,7 @@ mise run db:reset      # remove the container and its volume: the next start is 
 mise run test          # backend + frontend + ta-runner tests
 mise run runner-test   # ta-runner lint, import contracts, dependency check (deptry) and tests only
 mise run e2e           # end-to-end tests: the jar on a throwaway PostgreSQL container, in Google Chrome with login on (a seeded user), ta-runner replaying a recording
+mise run e2e tests/<name>.e2e.ts  # only that spec (keep `tests/`: the filter matches the absolute path)
 mise run screenshots   # retake the docs' screenshots, dark and light (e2e/screenshots/*.shot.ts), the same way
 mise run check         # quick check before pushing: package structure, every domain with persistence has its conventions test, lint, formatting, type-check, dependency declarations (Gradle analysis, Knip, deptry), the agent scripts' and skill helpers' Python tests (`agent:test`, `skill:test`; no other tests)
 mise run format        # format every Java (Spotless), frontend and e2e (Prettier) file
@@ -55,8 +56,8 @@ mise run version       # the platform version
 mise run version:bump minor   # raise it (major, minor or patch) in every file; see Versioning and releases
 ```
 
-With `AGENT_QUIET=1` (set for the agents) `check`, `format`, `format-check`, `runner-test` and `gradle`
-print one `ok:` line per command, or on a failure an excerpt and the path of the full log in
+With `AGENT_QUIET=1` (set for the agents) `check`, `format`, `format-check`, `runner-test`, `e2e` and
+`gradle` print one `ok:` line per command, or on a failure an excerpt and the path of the full log in
 `build/quiet/`.
 
 `run`, `dev`, `build`, `test`, `e2e` and `screenshots` need Docker or Podman (a PostgreSQL container;

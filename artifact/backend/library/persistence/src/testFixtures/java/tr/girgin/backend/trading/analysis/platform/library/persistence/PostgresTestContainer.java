@@ -13,9 +13,15 @@ final class PostgresTestContainer {
     // The one literal that Renovate's manager reads; TestDatabaseConfiguration uses it too.
     static final String IMAGE = "postgres:18.6";
 
+    private static final int STARTUP_ATTEMPTS = 3;
+
     private static final AtomicInteger COUNTER = new AtomicInteger();
 
     private PostgresTestContainer() {}
+
+    static PostgreSQLContainer newContainer() {
+        return new PostgreSQLContainer(IMAGE).withStartupAttempts(STARTUP_ATTEMPTS);
+    }
 
     static DataSource newDataSource() {
         PostgreSQLContainer postgres = Container.INSTANCE;
@@ -36,7 +42,7 @@ final class PostgresTestContainer {
 
     private static final class Container {
 
-        static final PostgreSQLContainer INSTANCE = new PostgreSQLContainer(IMAGE);
+        static final PostgreSQLContainer INSTANCE = newContainer();
 
         static {
             INSTANCE.start();

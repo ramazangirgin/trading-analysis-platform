@@ -67,11 +67,11 @@ mise run dev            # backend :8080 + Vite :5173
 mise run gradle :backend:domain:analysis:adapter:test --tests '*SomeTest'   # one module's tests
 ```
 
-With `AGENT_QUIET=1` (set for the agents) `check`, `format`, `format-check`, `runner-test` and
+With `AGENT_QUIET=1` (set for the agents) `check`, `format`, `format-check`, `runner-test`, `e2e` and
 `gradle` print `ok:` lines; a failure prints an excerpt and the path of the full log in
-`build/quiet/`. `build`, `test`, `e2e` and `dev` are not wrapped and print everything.
+`build/quiet/`. `build`, `test` and `dev` are not wrapped and print everything.
 
-On macOS the engine is Podman: set
+On macOS the engine is Podman. `mise run` sets `DOCKER_HOST` itself; only a direct `./gradlew` needs it: set
 `DOCKER_HOST=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')`
 before Gradle tests, or Testcontainers finds no Docker.
 

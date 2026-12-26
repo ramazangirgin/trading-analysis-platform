@@ -35,6 +35,7 @@ dependencies {
     testFixturesApi(libs.archunit)
     testFixturesApi(libs.postgresql)
     testFixturesApi(libs.testcontainers.postgresql)
+    testFixturesImplementation(libs.testcontainers.core)
     // Not used by the fixtures' code, needed by the adapter tests at runtime: the JPA starter (Hibernate,
     // Hikari, auto-configuration) and the Flyway PostgreSQL support.
     testFixturesRuntimeOnly(libs.spring.boot.starter.data.jpa)

@@ -10,7 +10,7 @@
 # their dependencies (plan.py). The agent commits the package with a "Work-package: <id>" trailer
 # and records it in the plan (steps ticked, "Status: done" or "not done: <reason>"); the script
 # checks that, pushes the branch and goes on with the next package. A plan without work packages is
-# one package, "all". Then the final checks (clean tree, commits, version bump, mise run check) and
+# one package, "all". Then the final checks (clean tree, commits, version bump, mise run check, the local tests of lib.sh's local_tests) and
 # the draft pull request labelled "agent". The review → fix loop (next.sh) follows; run.sh runs
 # both. A plan pull request (plan-branch.sh, labelled "plan") carries on: its title and body are
 # replaced and its label becomes "agent"; a branch without one gets a draft pull request. A branch
@@ -118,6 +118,7 @@ checkout_branch --keep-changes "$branch"
 # The commit that added the plan: what the run committed comes after it.
 plan_commit=$(git log --diff-filter=A --format=%H --reverse -- "$plan" | head -n 1)
 [ -n "$plan_commit" ] || die "$plan was never committed on $branch"
+require_containers
 
 schema='{"type":"object","properties":{"summary":{"type":"string"},"not_done":{"type":"string"}},"required":["summary","not_done"]}'
 # A field of an agent result's structured output, empty when the result or the field is missing.
@@ -293,6 +294,9 @@ for attempt in 1 2 3; do
   if ! out=$(mise run check 2>&1); then
     problems+="mise run check failed:"$'\n'"$(tail -n 80 <<<"$out")"$'\n\n'
   fi
+  if [ -z "$problems" ] && ! local_tests; then
+    problems+="The local tests failed ($AGENT_LOCAL_RESULT). Excerpts of the failed tasks:"$'\n\n'"$(cat "$AGENT_TMP/local-tests.txt")"$'\n\n'
+  fi
   if [ -z "$problems" ]; then
     milestone "checks passed"
     break
@@ -393,7 +397,7 @@ for file in "$AGENT_TMP"/wp-*.json "$AGENT_TMP"/wp-*.jsonl "$AGENT_TMP"/implemen
   if [ -e "$file" ]; then runs+=("$file"); fi
 done
 {
-  echo "Implementation pushed ($(git rev-list --count "$plan_commit..HEAD") commits, $total work package(s)). The review starts after **$AGENT_CI_CHECK**."
+  echo "Implementation pushed ($(git rev-list --count "$plan_commit..HEAD") commits, $total work package(s)). Local tests: $AGENT_LOCAL_RESULT. The review starts after **$AGENT_CI_CHECK**."
   if [ -n "$missing" ]; then
     echo
     echo "Usage of earlier runs not available: $missing."
