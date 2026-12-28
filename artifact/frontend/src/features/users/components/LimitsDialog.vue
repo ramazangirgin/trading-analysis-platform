@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { NAlert, NButton, NCard, NInputNumber, NModal, NSpace, NSwitch } from 'naive-ui'
 import { ApiError } from '@/shared/api/error'
 import type { AnalysisLimits, User } from '@/shared/api/types'
@@ -39,12 +39,16 @@ watch(
   },
 )
 
+const incomplete = computed(() =>
+  periods.some((period) => !useDefault.value[period] && values.value[period] === null),
+)
+
 function setDefault(period: (typeof periods)[number], on: boolean) {
   useDefault.value[period] = on
 }
 
 async function submit() {
-  if (!props.user || submitting.value) return
+  if (!props.user || submitting.value || incomplete.value) return
   submitting.value = true
   error.value = null
   const analysisLimits: AnalysisLimits = {
@@ -93,7 +97,7 @@ async function submit() {
             {{ t('users.limits.useDefault') }}
           </label>
         </div>
-        <NButton type="primary" :loading="submitting" @click="submit">
+        <NButton type="primary" :loading="submitting" :disabled="incomplete" @click="submit">
           {{ t('users.limits.submit') }}
         </NButton>
       </NSpace>
