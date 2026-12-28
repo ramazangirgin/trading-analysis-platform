@@ -2,7 +2,7 @@
 
 - **Issue**: #191 (Analysis credits: a daily, weekly and monthly limit per user, set by an admin)
 - **Plan**: 2 of 2 for this issue; depends on: `191-user-analysis-limits`
-- **Version bump**: minor (docs/coding-convention/repository-versioning-and-releases.md)
+- **Version bump**: major (docs/coding-convention/repository-versioning-and-releases.md)
 
 ## Goal
 
@@ -27,6 +27,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   windows start in the zone `platform.analysis.quota.zone` (default `UTC`; an unknown zone fails the
   start). It implements the inbound port `GetAnalysisQuotaPort`
   (`List<QuotaWindowUsage> usage(OwnerId, RunQuota)`) and gives `AnalysisService` the check.
+- **`runner_error` counts**, also when the cause is not the user's, such as a missing or rejected
+  provider key: such a run can have used the LLM budget, and an admin can raise the user's limits.
+  Decided by the developer.
+- **Major version**: every existing ANALYST is limited from this release on, and API clients get a
+  new 429 on start and rerun. Decided by the developer; the upgrade note tells operators what to do.
 - **Query**: the issue's `countCharged` would put the counting rule into the adapter. Instead
   `AnalysisRepositoryPort` gets `findCreationTimes(OwnerId owner, AnalysisSource source,
   Set<String> excludedErrorCodes, Instant from)`, a JPQL query, and the service passes the rule in
@@ -189,7 +194,7 @@ Each work package's tests.
 | Text | `docs/user-guide.md` section "5. Start an analysis" | The remaining analyses, what counts, when the windows reset, that a rerun counts |
 | Text | `docs/user-guide.md` section "3. Log in", the Users paragraph | Remove that the limits are not enforced yet |
 | Text | `docs/login-and-backend.md` section "Login" | `GET /api/me/analysis-quota` and its row in the permission table; 429 `analysis_quota_exceeded` with its params on start and rerun; the zone variable |
-| Text | `docs/docker-compose.md`, a new "Upgrading to" section for this release | Users without `analysis:unlimited` are limited to 1 / 3 / 10 from now on, runs already started in the current windows included; how to raise the defaults, a user's limits or grant the permission |
+| Text | `docs/docker-compose.md`, a new section "Upgrading to 6.0.0" (the version the bump gives) above "Upgrading to 5.0.0" | Users without `analysis:unlimited` are limited to 1 / 3 / 10 from now on, runs already started in the current windows included; how to raise the defaults, a user's limits or grant the permission |
 | Screenshot | `docs/screenshots/new-analysis-readonly.png` and `docs/screenshots/light/new-analysis-readonly.png`, retaken | The New analysis form of an ANALYST, now with the remaining analyses |
 
 ## Out of scope
@@ -199,11 +204,4 @@ Each work package's tests.
 
 ## Open questions
 
-- With this release every existing ANALYST is limited to 1 / 3 / 10, which can stop someone in the
-  middle of their work and gives API clients a new 429. The plan bumps `minor` and adds an upgrade
-  note, since nothing is removed and the defaults are configurable. Or should it be `major`?
-  Recommended: `minor`.
-- By the issue's rule a run that fails with `runner_error` counts, also when the cause is not the
-  user's, such as a missing or rejected provider key: with the default, the day's only analysis is
-  gone. Keep the rule? Recommended: yes, since such a run can have used the LLM budget; an admin can
-  raise the user's limits.
+None.
