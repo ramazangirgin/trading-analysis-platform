@@ -372,7 +372,12 @@
       "week": "Haftalık",
       "month": "Aylık",
       "useDefault": "Varsayılanı kullan",
-      "useDefaultFor": "{period} için varsayılanı kullan",
+      "useDefaultFor": "Varsayılan {period} sınırı kullan",
+      "periodName": {
+        "day": "günlük",
+        "week": "haftalık",
+        "month": "aylık"
+      },
       "defaultTag": "Varsayılan",
       "unlimited": "Sınırsız",
       "submit": "Kaydet"

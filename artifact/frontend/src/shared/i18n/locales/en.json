@@ -372,7 +372,12 @@
       "week": "Per week",
       "month": "Per month",
       "useDefault": "Use default",
-      "useDefaultFor": "Use the default {period}",
+      "useDefaultFor": "Use the default limit per {period}",
+      "periodName": {
+        "day": "day",
+        "week": "week",
+        "month": "month"
+      },
       "defaultTag": "Default",
       "unlimited": "Unlimited",
       "submit": "Save"

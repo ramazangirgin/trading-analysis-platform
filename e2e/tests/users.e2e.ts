@@ -97,8 +97,8 @@ test("an admin sets a user's analysis limits, resets them to the default and see
 
   await row.getByRole('button', { name: 'Limits' }).click()
   const dialog = page.locator('.n-card').filter({ hasText: `Analysis limits of ${username}` })
-  for (const period of ['Per day', 'Per week', 'Per month']) {
-    await dialog.getByRole('switch', { name: `Use the default ${period}` }).click()
+  for (const period of ['day', 'week', 'month']) {
+    await dialog.getByRole('switch', { name: `Use the default limit per ${period}` }).click()
   }
   const inputs = dialog.getByRole('textbox')
   await inputs.nth(0).fill('5')
@@ -110,8 +110,8 @@ test("an admin sets a user's analysis limits, resets them to the default and see
   await expect(row).not.toContainText('Default')
 
   await row.getByRole('button', { name: 'Limits' }).click()
-  for (const period of ['Per day', 'Per week', 'Per month']) {
-    await dialog.getByRole('switch', { name: `Use the default ${period}` }).click()
+  for (const period of ['day', 'week', 'month']) {
+    await dialog.getByRole('switch', { name: `Use the default limit per ${period}` }).click()
   }
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog).toBeHidden()
@@ -119,7 +119,7 @@ test("an admin sets a user's analysis limits, resets them to the default and see
   await expect(row).toContainText('Default')
 
   await row.getByRole('button', { name: 'Limits' }).click()
-  await dialog.getByRole('switch', { name: 'Use the default Per day' }).click()
+  await dialog.getByRole('switch', { name: 'Use the default limit per day' }).click()
   await dialog.getByRole('textbox').first().fill('9')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog.getByText('The limits must not fall from day to week to month')).toBeVisible()

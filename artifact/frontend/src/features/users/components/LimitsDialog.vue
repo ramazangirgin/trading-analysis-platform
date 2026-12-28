@@ -91,7 +91,9 @@ async function submit() {
           <label class="default">
             <NSwitch
               :value="useDefault[period]"
-              :aria-label="t('users.limits.useDefaultFor', { period: t(`users.limits.${period}`) })"
+              :aria-label="
+                t('users.limits.useDefaultFor', { period: t(`users.limits.periodName.${period}`) })
+              "
               @update:value="(on: boolean) => setDefault(period, on)"
             />
             {{ t('users.limits.useDefault') }}
