@@ -33,7 +33,8 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
   whose columns are all `NULL` as `null`, so the mapper to `AnalysisLimits` returns a record of three
   `null`s for it (`nullValueMappingStrategy = RETURN_DEFAULT`): `User.analysisLimits` is never null.
 - **No `CHECK` constraint** (the issue asks for `CHECK >= 0`): the naming convention has no name for
-  one and its test reports any, and the persistence convention keeps value limits in the core.
+  one and its test reports any, and the persistence convention keeps value limits in the core. The
+  developer decided that the core's validation is enough.
 - **Defaults** `platform.analysis.quota.default-day` / `-week` / `-month` belong to the identity core,
   because it validates the limits with the defaults filled in and shows the effective ones. The new
   `AnalysisLimitsService` holds them, fails the start unless 0 ≤ day ≤ week ≤ month, and implements
@@ -59,6 +60,8 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
   With `canManage`, a **Limits** row action opens `LimitsDialog.vue`, built like
   `EditRolesDialog.vue` (same `saved` / `stale` events): three number fields, each with a
   "use default" switch.
+- **Not enforced until plan 2**: from this release until plan 2's, the page shows limits that refuse
+  nothing. The developer accepted this; admins can set limits before they apply.
 
 ## Work packages
 
@@ -181,8 +184,4 @@ Each work package's tests. The issue's criteria on starting analyses are proved 
 
 ## Open questions
 
-- The issue asks for `CHECK >= 0` on the columns. The plan leaves it out and validates in the core
-  (see Design). Adding it means a name for check constraints in the naming convention and its test
-  first. Is the core's validation enough? Recommended: yes.
-- After this plan's release, and until plan 2 is released, the Users page shows limits that are not
-  enforced. It lets admins set limits before they apply. Is that acceptable? Recommended: yes.
+None.
