@@ -349,7 +349,8 @@
     "analysis_share_forbidden": "Analizleri herkese açık yapamazsınız.",
     "analysis_not_shareable": "Yalnızca tamamlanmış bir analiz herkese açık yapılabilir (bu analiz: {status}).",
     "preset_not_found": "Hazır ayar bulunamadı.",
-    "prices_not_found": "Bu analiz için önbellekte fiyat yok."
+    "prices_not_found": "Bu analiz için önbellekte fiyat yok.",
+    "invalid_limits": "Sınırlar günden haftaya, haftadan aya azalmamalı: günde {day}, haftada {week}, ayda {month} uymuyor."
   },
   "users": {
     "title": "Kullanıcılar",
@@ -358,10 +359,23 @@
     "columns": {
       "username": "Kullanıcı adı",
       "roles": "Roller",
+      "limits": "Sınırlar",
       "status": "Durum",
       "lastLogin": "Son giriş",
       "created": "Oluşturulma",
       "actions": "İşlemler"
+    },
+    "limits": {
+      "title": "{username} kullanıcısının analiz sınırları",
+      "hint": "Bir kullanıcının günde, haftada ve ayda başlatabileceği analizler; 0 ≤ gün ≤ hafta ≤ ay olmalı. Varsayılandaki değer platformun varsayılanını izler.",
+      "day": "Günlük",
+      "week": "Haftalık",
+      "month": "Aylık",
+      "useDefault": "Varsayılanı kullan",
+      "useDefaultFor": "{period} için varsayılanı kullan",
+      "defaultTag": "Varsayılan",
+      "unlimited": "Sınırsız",
+      "submit": "Kaydet"
     },
     "status": {
       "active": "Etkin",
@@ -372,6 +386,7 @@
     "neverLoggedIn": "Hiç",
     "actions": {
       "editRoles": "Rolleri düzenle",
+      "limits": "Sınırlar",
       "disable": "Devre dışı bırak",
       "enable": "Etkinleştir",
       "resetPassword": "Parolayı sıfırla",

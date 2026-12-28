@@ -144,12 +144,12 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP8: Limits on the Users page
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP7
 - **Files**: `artifact/frontend/src/features/users/model/limits.ts`, `artifact/frontend/src/features/users/model/limits.spec.ts`, `artifact/frontend/src/features/users/components/LimitsDialog.vue`, `artifact/frontend/src/features/users/components/UserManager.vue`, `artifact/frontend/src/shared/i18n/locales/en.json`, `artifact/frontend/src/shared/i18n/locales/tr.json`, `e2e/tests/users.e2e.ts`
 - **Steps**:
-  - [ ] Column, row action and dialog; what the column shows is decided in `limits.ts`
-  - [ ] Text for `errors.invalid_limits`
+  - [x] Column, row action and dialog; what the column shows is decided in `limits.ts`
+  - [x] Text for `errors.invalid_limits`
 - **Tests**: `limits.spec.ts`: default, own, partly own and unlimited users; `users.e2e.ts`: an admin
   sets a new user's limits to 5 / 20 / 50, sees them in the row, sets them back to the default, and
   sees the error for day > week

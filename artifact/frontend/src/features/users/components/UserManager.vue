@@ -17,9 +17,11 @@ import type { Role, User } from '@/shared/api/types'
 import { useLabels } from '@/shared/composables/useLabels'
 import { usersApi } from '../api'
 import { disableBlocked } from '../model/guardRails'
+import { limitsView } from '../model/limits'
 import { userStatus } from '../model/userStatus'
 import CreateUserDialog from './CreateUserDialog.vue'
 import EditRolesDialog from './EditRolesDialog.vue'
+import LimitsDialog from './LimitsDialog.vue'
 import OneTimePasswordDialog from './OneTimePasswordDialog.vue'
 import ResetPasswordDialog from './ResetPasswordDialog.vue'
 
@@ -34,6 +36,7 @@ const failure = ref<unknown>(null)
 
 const creating = ref(false)
 const editing = ref<User | null>(null)
+const limiting = ref<User | null>(null)
 const resetting = ref<User | null>(null)
 const issued = ref<{ username: string; password: string | null } | null>(null)
 const endsSession = ref(false)
@@ -115,6 +118,16 @@ async function rolesStale(e: unknown) {
   await failed(e)
 }
 
+async function limitsSaved() {
+  limiting.value = null
+  await load()
+}
+
+async function limitsStale(e: unknown) {
+  limiting.value = null
+  await failed(e)
+}
+
 function disableAction(user: User) {
   const reason = disableBlocked(user, props.currentUserId, users.value, roles.value)
   const label = () => t('users.actions.disable')
@@ -162,6 +175,24 @@ const columns = computed<DataTableColumns<User>>(() => [
       ),
   },
   {
+    title: t('users.columns.limits'),
+    key: 'limits',
+    render: (user) => {
+      const view = limitsView(user, roles.value)
+      if (view.kind === 'unlimited') {
+        return h(NTag, { size: 'small', bordered: false, type: 'info' }, () =>
+          t('users.limits.unlimited'),
+        )
+      }
+      return h(NSpace, { size: 4 }, () => [
+        h('span', view.text),
+        view.kind === 'default'
+          ? h(NTag, { size: 'small', bordered: false }, () => t('users.limits.defaultTag'))
+          : null,
+      ])
+    },
+  },
+  {
     title: t('users.columns.status'),
     key: 'status',
     render: (user) => {
@@ -201,6 +232,9 @@ const columns = computed<DataTableColumns<User>>(() => [
             h(NSpace, { size: 4, wrap: false }, () => [
               h(NButton, { size: 'small', onClick: () => (editing.value = user) }, () =>
                 t('users.actions.editRoles'),
+              ),
+              h(NButton, { size: 'small', onClick: () => (limiting.value = user) }, () =>
+                t('users.actions.limits'),
               ),
               user.enabled
                 ? disableAction(user)
@@ -271,6 +305,13 @@ onMounted(load)
       @close="editing = null"
       @saved="rolesSaved"
       @stale="rolesStale"
+    />
+    <LimitsDialog
+      :show="limiting !== null"
+      :user="limiting"
+      @close="limiting = null"
+      @saved="limitsSaved"
+      @stale="limitsStale"
     />
     <ResetPasswordDialog
       :show="resetting !== null"
