@@ -8,6 +8,7 @@ export const ALL_PERMISSIONS = [
   'analysis:defaults:manage',
   'analysis:override-models',
   'analysis:share',
+  'analysis:unlimited',
   'preset:read',
   'preset:manage',
   'preset:read:all',

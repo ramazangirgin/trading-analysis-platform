@@ -135,11 +135,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP7: API types in the frontend
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP6
 - **Files**: `artifact/frontend/openapi.json`, `artifact/frontend/src/shared/api/schema.d.ts`, `artifact/frontend/src/shared/api/types.ts`, `artifact/frontend/src/features/roles/model/permissionGroups.ts`, `artifact/frontend/src/features/users/model/guardRails.spec.ts`, `artifact/frontend/src/shared/i18n/locales/en.json`, `artifact/frontend/src/shared/i18n/locales/tr.json`
 - **Steps**:
-  - [ ] `mise run api-types`; type the two limits on `User`; list and label the new permission
+  - [x] `mise run api-types`; type the two limits on `User`; list and label the new permission
 - **Tests**: the type-check and the existing `permissionGroups.spec.ts`
 
 ### WP8: Limits on the Users page

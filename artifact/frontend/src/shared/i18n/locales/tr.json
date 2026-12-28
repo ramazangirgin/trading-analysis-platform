@@ -473,6 +473,7 @@
       "analysis:defaults:manage": "Analiz varsayılanlarını yönet",
       "analysis:override-models": "Analiz başına model ve tur seç",
       "analysis:share": "Kendi analizlerini herkese açık yap",
+      "analysis:unlimited": "Sınırsız analiz başlat",
       "preset:read": "Hazır ayarları gör",
       "preset:manage": "Hazır ayarları yönet",
       "preset:read:all": "Herkesin hazır ayarlarını gör",
