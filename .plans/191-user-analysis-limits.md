@@ -77,11 +77,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP2: Limits record, embeddable and columns
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `domain/identity/core/.../model/AnalysisLimits.java`, `.../identity/adapter/persistence/entity/AnalysisLimitsEmbeddable.java`, `.../persistence/mapper/AnalysisLimitsEmbeddableToAnalysisLimitsMapper.java`, `.../persistence/mapper/AnalysisLimitsToAnalysisLimitsEmbeddableMapper.java`, `.../persistence/migration/V13__add_analysis_limits.sql`, `.../persistence/mapper/AnalysisLimitsEmbeddableToAnalysisLimitsMapperTest.java`
 - **Steps**:
-  - [ ] Add the types, the mappers and the migration, not yet used by `User`
+  - [x] Add the types, the mappers and the migration, not yet used by `User`
 - **Tests**: the mapper test: a `null` embeddable gives three `null`s, set values are kept
 
 ### WP3: Limits on User
