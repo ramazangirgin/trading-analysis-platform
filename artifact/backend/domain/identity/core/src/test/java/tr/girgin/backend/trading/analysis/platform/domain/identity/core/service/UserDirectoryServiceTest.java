@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
@@ -69,6 +70,7 @@ class UserDirectoryServiceTest {
                 Instant.parse(createdAt),
                 Instant.parse(createdAt),
                 Set.of(roleIds),
+                new AnalysisLimits(null, null, null),
                 1L);
     }
 

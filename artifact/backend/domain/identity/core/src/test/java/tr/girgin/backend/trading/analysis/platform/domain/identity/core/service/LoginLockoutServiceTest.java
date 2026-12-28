@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
@@ -35,6 +36,7 @@ class LoginLockoutServiceTest {
                 NOW,
                 NOW,
                 roles,
+                new AnalysisLimits(5, 20, 50),
                 3L);
     }
 
@@ -67,6 +69,7 @@ class LoginLockoutServiceTest {
                         NOW,
                         NOW,
                         roles,
+                        user.analysisLimits(),
                         3L));
     }
 

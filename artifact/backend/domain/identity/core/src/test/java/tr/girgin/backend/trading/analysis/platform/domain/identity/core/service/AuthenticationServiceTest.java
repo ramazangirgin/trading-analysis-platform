@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.dao.OptimisticLockingFailureException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AuthenticatedUser;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
@@ -71,19 +72,7 @@ class AuthenticationServiceTest {
     @Test
     void mustChangePasswordIsCopiedIntoTheResult() {
         User user = user("alice", "secret", true);
-        fakeUserRepository.users.add(new User(
-                user.id(),
-                user.username(),
-                user.passwordHash(),
-                true,
-                true,
-                0,
-                Optional.empty(),
-                Optional.empty(),
-                null,
-                null,
-                Set.of(),
-                1L));
+        fakeUserRepository.users.add(new UserChangeService().withPassword(user, user.passwordHash(), true));
 
         assertThat(authenticationService.authenticate("alice", "secret").mustChangePassword())
                 .isTrue();
@@ -452,6 +441,7 @@ class AuthenticationServiceTest {
                 Instant.parse("2026-10-01T10:00:00Z"),
                 Instant.parse("2026-10-01T10:00:00Z"),
                 Set.of(roleIds),
+                new AnalysisLimits(null, null, null),
                 1L);
     }
 

@@ -86,13 +86,13 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP3: Limits on User
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2
 - **Files**: `domain/identity/core/.../model/User.java`, `.../core/service/UserChangeService.java`, `.../core/service/LoginLockoutService.java`, `.../core/service/FirstAdminService.java`, `.../core/service/UserManagementService.java`, `.../adapter/persistence/entity/UserEntity.java`, `.../adapter/persistence/mapper/UserEntityToUserMapper.java`, `.../adapter/persistence/mapper/UserToUserEntityMapper.java`
 - **Steps**:
-  - [ ] Add `analysisLimits` to `User`; every transition carries it, a new user and the first admin
+  - [x] Add `analysisLimits` to `User`; every transition carries it, a new user and the first admin
     get three `null`s, and `UserChangeService` gets `withAnalysisLimits`
-  - [ ] Mechanical: every `new User(...)` in the tests of `:backend:domain:identity:core`,
+  - [x] Mechanical: every `new User(...)` in the tests of `:backend:domain:identity:core`,
     `:backend:domain:identity:adapter` and `:backend` passes limits; the copy helpers carry the
     user's own. These files come on top of the eight above, since nothing compiles without them
 - **Tests**: `JpaIdentityRepositoryTest`: limits round-trip as set, as partly `null` and as all

@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.ManageUsersPort;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.CreatedUserAccount;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Role;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
@@ -108,6 +109,7 @@ class UserManagementService implements ManageUsersPort {
                 null,
                 null,
                 Set.copyOf(roleIds),
+                new AnalysisLimits(null, null, null),
                 null);
         User saved;
         try {

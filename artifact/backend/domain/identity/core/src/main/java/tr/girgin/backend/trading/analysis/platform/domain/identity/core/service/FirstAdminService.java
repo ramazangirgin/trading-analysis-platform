@@ -12,6 +12,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.CreateFirstAdminPort;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
@@ -88,6 +89,7 @@ class FirstAdminService implements CreateFirstAdminPort {
                 null,
                 null,
                 Set.of(RoleId.ADMIN),
+                new AnalysisLimits(null, null, null),
                 null);
         try {
             userRepositoryPort.save(admin);

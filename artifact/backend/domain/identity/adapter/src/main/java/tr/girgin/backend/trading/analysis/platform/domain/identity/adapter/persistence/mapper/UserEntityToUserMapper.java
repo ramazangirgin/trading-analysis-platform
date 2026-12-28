@@ -7,7 +7,11 @@ import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperCo
 
 @Mapper(
         config = SharedMapperConfig.class,
-        uses = {UserIdEmbeddableToUserIdMapper.class, InstantToOptionalInstantMapper.class})
+        uses = {
+            UserIdEmbeddableToUserIdMapper.class,
+            InstantToOptionalInstantMapper.class,
+            AnalysisLimitsEmbeddableToAnalysisLimitsMapper.class
+        })
 public interface UserEntityToUserMapper {
 
     User map(UserEntity source);

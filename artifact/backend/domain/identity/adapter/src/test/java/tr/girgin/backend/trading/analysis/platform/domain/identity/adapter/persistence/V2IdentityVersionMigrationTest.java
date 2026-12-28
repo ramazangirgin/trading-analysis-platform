@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Role;
@@ -68,6 +69,7 @@ class V2IdentityVersionMigrationTest {
                         Instant.parse("2026-10-01T09:00:00.25Z"),
                         Instant.parse("2026-10-02T09:30:00Z"),
                         Set.of(ROLE),
+                        new AnalysisLimits(null, null, null),
                         0L));
     }
 
@@ -87,6 +89,7 @@ class V2IdentityVersionMigrationTest {
                 seeded.createdAt(),
                 seeded.updatedAt(),
                 Set.of(),
+                seeded.analysisLimits(),
                 seeded.version()));
 
         assertThat(saved.version()).isEqualTo(1);
