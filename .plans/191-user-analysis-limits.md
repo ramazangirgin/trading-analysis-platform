@@ -123,11 +123,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP6: Limits in the users API
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP5
 - **Files**: `bff/api/.../model/AnalysisLimitsDto.java`, `bff/api/.../model/UpdateUserRequest.java`, `bff/api/.../model/UserDto.java`, `bff/impl/.../UsersApiDelegateImpl.java`, `bff/impl/.../mapper/AnalysisLimitsDtoToAnalysisLimitsMapper.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapper.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapperTest.java`, `artifact/backend/src/test/.../UsersApiIntegrationTest.java`
 - **Steps**:
-  - [ ] Accept and return the limits
+  - [x] Accept and return the limits
 - **Tests**: `UsersApiIntegrationTest`: a new user has `null` limits and the configured defaults as
   effective ones (read from the properties, since plan 2 raises them for the tests); a PATCH sets
   5 / 20 / 50 and resets them; day > week answers 400 `invalid_limits`, a stale version 409, a

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.AnalysisLimitsDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.UserDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.UserRoleDto;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -56,7 +57,22 @@ class UserAccountToUserDtoMapperTest {
         assertThat(dto.lastLoginAt()).isNull();
     }
 
+    @Test
+    void mapsStoredAndEffectiveLimits() {
+        UserAccount stored = account(Optional.empty(), Optional.empty(), new AnalysisLimits(5, null, 50));
+
+        UserDto dto = userAccountToUserDtoMapper.map(stored);
+
+        assertThat(dto.analysisLimits()).isEqualTo(new AnalysisLimitsDto(5, null, 50));
+        assertThat(dto.effectiveAnalysisLimits()).isEqualTo(new AnalysisLimitsDto(1, 3, 10));
+    }
+
     private static UserAccount account(Optional<Instant> lockedUntil, Optional<Instant> lastLoginAt) {
+        return account(lockedUntil, lastLoginAt, new AnalysisLimits(null, null, null));
+    }
+
+    private static UserAccount account(
+            Optional<Instant> lockedUntil, Optional<Instant> lastLoginAt, AnalysisLimits limits) {
         return new UserAccount(
                 new UserId("user-1"),
                 new Username("alice"),
@@ -68,7 +84,7 @@ class UserAccountToUserDtoMapperTest {
                 lastLoginAt,
                 CREATED,
                 UPDATED,
-                new AnalysisLimits(null, null, null),
+                limits,
                 new EffectiveAnalysisLimits(1, 3, 10),
                 4L);
     }

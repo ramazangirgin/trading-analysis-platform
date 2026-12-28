@@ -22,6 +22,7 @@ import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.Upda
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.UserDto;
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.config.RequiresPermission;
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.config.UserSessions;
+import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.AnalysisLimitsDtoToAnalysisLimitsMapper;
 import tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper.UserAccountToUserDtoMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.ManageUsersPort;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.UnlockUserPort;
@@ -39,16 +40,19 @@ class UsersApiDelegateImpl implements UsersApiDelegate {
     private final UnlockUserPort unlockUserPort;
     private final UserSessions userSessions;
     private final UserAccountToUserDtoMapper userAccountToUserDtoMapper;
+    private final AnalysisLimitsDtoToAnalysisLimitsMapper analysisLimitsDtoToAnalysisLimitsMapper;
 
     UsersApiDelegateImpl(
             ManageUsersPort manageUsersPort,
             UnlockUserPort unlockUserPort,
             UserSessions userSessions,
-            UserAccountToUserDtoMapper userAccountToUserDtoMapper) {
+            UserAccountToUserDtoMapper userAccountToUserDtoMapper,
+            AnalysisLimitsDtoToAnalysisLimitsMapper analysisLimitsDtoToAnalysisLimitsMapper) {
         this.manageUsersPort = manageUsersPort;
         this.unlockUserPort = unlockUserPort;
         this.userSessions = userSessions;
         this.userAccountToUserDtoMapper = userAccountToUserDtoMapper;
+        this.analysisLimitsDtoToAnalysisLimitsMapper = analysisLimitsDtoToAnalysisLimitsMapper;
     }
 
     @Override
@@ -79,12 +83,12 @@ class UsersApiDelegateImpl implements UsersApiDelegate {
     @Override
     @RequiresPermission(Permission.USER_MANAGE)
     public UserDto updateUser(String id, UpdateUserRequest request, HttpServletRequest http) {
-        if (request.roleIds() == null && request.enabled() == null) {
+        if (request.roleIds() == null && request.enabled() == null && request.analysisLimits() == null) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "invalid_request",
-                    "Give roleIds, enabled or both",
-                    Map.of("fields", List.of("roleIds", "enabled")));
+                    "Give roleIds, enabled, analysisLimits or several of them",
+                    Map.of("fields", List.of("roleIds", "enabled", "analysisLimits")));
         }
         UserId target = new UserId(id);
         Set<RoleId> rolesBefore = roleIdsOf(manageUsersPort.get(target));
@@ -93,7 +97,7 @@ class UsersApiDelegateImpl implements UsersApiDelegate {
                 target,
                 Optional.ofNullable(request.roleIds()).map(this::roleIds),
                 Optional.ofNullable(request.enabled()),
-                Optional.empty(),
+                Optional.ofNullable(request.analysisLimits()).map(analysisLimitsDtoToAnalysisLimitsMapper::map),
                 request.version());
         if (Boolean.FALSE.equals(request.enabled())) {
             userSessions.endAll(target);
