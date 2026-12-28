@@ -156,11 +156,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP9: Defaults in the Compose setup
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP4
 - **Files**: `deploy/docker-compose.yml`, `deploy/.env.example`
 - **Steps**:
-  - [ ] Pass the three variables of WP4 to the platform, like `PLATFORM_PASSWORD_MIN_LENGTH`
+  - [x] Pass the three variables of WP4 to the platform, like `PLATFORM_PASSWORD_MIN_LENGTH`
 - **Tests**: none of its own; `docker compose config` resolves the defaults to 1, 3 and 10
 
 ## Tests

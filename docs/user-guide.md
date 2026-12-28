@@ -41,7 +41,12 @@ itself. There is no self-registration yet: only an admin creates users.
 More users are added in the UI, under **Admin → Users**: **New user** takes a username, roles and
 a one-time password, generated or entered. A generated one is shown once, to pass on; the user
 must change it at the first login. Per row an admin edits the roles, disables or enables the
-account (there is no delete), resets the password and unlocks a locked account. The UI explains
+account (there is no delete), resets the password and unlocks a locked account. The **Limits**
+column shows how many analyses a user may start per day, week and month, e.g. `1 / 3 / 10`, with a
+"Default" tag when the user has none of their own and "Unlimited" for a role with the permission
+`analysis:unlimited` (ADMIN). The **Limits** row action sets the three numbers, each with a switch
+to use the platform default. The limits are stored and shown but not enforced yet: starting an
+analysis is not refused. The UI explains
 beforehand what the platform refuses: disabling yourself, removing your own ADMIN role, or
 disabling or demoting the last enabled ADMIN. The page needs the permission `user:read`, its
 changes `user:manage`.

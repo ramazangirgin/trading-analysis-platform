@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { csrfHeaders } from '../tests/support'
 import { shot } from './support'
 
-// README, "3. Log in": the Users page with an active ANALYST who can also publish and a disabled VIEWER.
+// README, "3. Log in": the Users page with an active ANALYST who can also publish, with limits of 5 / 20 / 50, and a disabled VIEWER on the default limits.
 test('users page', async ({ page, request }) => {
   const headers = await csrfHeaders(request)
   const roles = (await (await request.get('/api/roles')).json()) as { id: string; name: string }[]
@@ -17,7 +17,12 @@ test('users page', async ({ page, request }) => {
     return ((await created.json()) as { user: { id: string } }).user.id
   }
 
-  await createUser('maria', 'ANALYST', 'PUBLISHER')
+  const maria = await createUser('maria', 'ANALYST', 'PUBLISHER')
+  const limits = await request.patch(`/api/users/${maria}`, {
+    headers,
+    data: { analysisLimits: { day: 5, week: 20, month: 50 } },
+  })
+  expect(limits.ok(), await limits.text()).toBe(true)
   const viewer = await createUser('tom', 'VIEWER')
   const disabled = await request.patch(`/api/users/${viewer}`, {
     headers,
@@ -27,5 +32,7 @@ test('users page', async ({ page, request }) => {
 
   await page.goto('/admin/users')
   await expect(page.getByRole('row', { name: /tom/ })).toContainText('Disabled')
+  await expect(page.getByRole('row', { name: /^maria ANALYST/ })).toContainText('5 / 20 / 50')
+  await expect(page.getByRole('row', { name: /tom/ })).toContainText('Default')
   await shot(page, 'users')
 })
