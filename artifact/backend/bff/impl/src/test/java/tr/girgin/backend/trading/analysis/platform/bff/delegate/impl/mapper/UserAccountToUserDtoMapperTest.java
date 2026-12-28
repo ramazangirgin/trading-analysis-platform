@@ -9,6 +9,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.UserDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.UserRoleDto;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.EffectiveAnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Role;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
@@ -66,6 +68,8 @@ class UserAccountToUserDtoMapperTest {
                 lastLoginAt,
                 CREATED,
                 UPDATED,
+                new AnalysisLimits(null, null, null),
+                new EffectiveAnalysisLimits(1, 3, 10),
                 4L);
     }
 

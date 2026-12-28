@@ -46,6 +46,7 @@ class UserManagementService implements ManageUsersPort {
     private final UserChangeService userChangeService;
     private final UsernameService usernameService;
     private final LoginLockoutService loginLockoutService;
+    private final AnalysisLimitsService analysisLimitsService;
     // Two admins who disable each other at the same moment would each see the other as "another enabled ADMIN",
     // and the platform would be left with none. So every update that touches the enabled flag or the roles runs
     // its check and its write under this lock. One lock is enough because the platform runs as one instance.
@@ -62,7 +63,8 @@ class UserManagementService implements ManageUsersPort {
             Clock clock,
             UserChangeService userChangeService,
             UsernameService usernameService,
-            LoginLockoutService loginLockoutService) {
+            LoginLockoutService loginLockoutService,
+            AnalysisLimitsService analysisLimitsService) {
         this.userRepositoryPort = userRepositoryPort;
         this.roleRepositoryPort = roleRepositoryPort;
         this.passwordHasherPort = passwordHasherPort;
@@ -72,6 +74,7 @@ class UserManagementService implements ManageUsersPort {
         this.userChangeService = userChangeService;
         this.usernameService = usernameService;
         this.loginLockoutService = loginLockoutService;
+        this.analysisLimitsService = analysisLimitsService;
     }
 
     @Override
@@ -134,9 +137,11 @@ class UserManagementService implements ManageUsersPort {
             UserId target,
             Optional<Set<RoleId>> roleIds,
             Optional<Boolean> enabled,
+            Optional<AnalysisLimits> analysisLimits,
             Long expectedVersion) {
         Map<RoleId, Role> byId = rolesById();
         roleIds.ifPresent(ids -> requireKnown(ids, byId));
+        analysisLimits.ifPresent(analysisLimitsService::validate);
         adminGuard.lock();
         try {
             User user = find(target);
@@ -149,10 +154,17 @@ class UserManagementService implements ManageUsersPort {
             checkAnAdminRemains(user, newRoles, newEnabled);
             boolean rolesChanged = !newRoles.equals(user.roleIds());
             boolean enabledChanged = newEnabled != user.enabled();
-            if (!rolesChanged && !enabledChanged) {
+            AnalysisLimits newLimits = analysisLimits.orElse(user.analysisLimits());
+            boolean limitsChanged = !newLimits.equals(user.analysisLimits());
+            if (!rolesChanged && !enabledChanged && !limitsChanged) {
                 return toAccount(user, byId, clock.instant());
             }
-            User saved = save(userChangeService.withEnabled(userChangeService.withRoleIds(user, newRoles), newEnabled));
+            User saved = save(userChangeService.withAnalysisLimits(
+                    userChangeService.withEnabled(userChangeService.withRoleIds(user, newRoles), newEnabled),
+                    newLimits));
+            if (limitsChanged) {
+                log.info("Analysis limits of user {} changed to {}", target.value(), newLimits);
+            }
             if (rolesChanged) {
                 log.info("Roles of user {} changed to {}", target.value(), roleNames(newRoles));
             }
@@ -279,6 +291,8 @@ class UserManagementService implements ManageUsersPort {
                 user.lastLoginAt(),
                 user.createdAt(),
                 user.updatedAt(),
+                user.analysisLimits(),
+                analysisLimitsService.effective(user.analysisLimits()),
                 user.version());
     }
 }

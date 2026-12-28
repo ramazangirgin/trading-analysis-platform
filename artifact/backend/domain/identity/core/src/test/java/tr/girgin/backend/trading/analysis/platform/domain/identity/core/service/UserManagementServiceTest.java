@@ -43,7 +43,8 @@ class UserManagementServiceTest {
             Clock.fixed(NOW, ZoneOffset.UTC),
             new UserChangeService(),
             new UsernameService(),
-            new LoginLockoutService(5, Duration.ofMinutes(15)));
+            new LoginLockoutService(5, Duration.ofMinutes(15)),
+            analysisLimitsService());
 
     private final Role admin = role(RoleId.ADMIN, "ADMIN", Permission.USER_MANAGE);
     private final Role analyst = role(RoleId.ANALYST, "ANALYST", Permission.ANALYSIS_READ);
@@ -53,8 +54,21 @@ class UserManagementServiceTest {
         List.of(viewer, admin, analyst).forEach(inMemoryRoleRepository::add);
     }
 
+    private AnalysisLimitsService analysisLimitsService() {
+        return new AnalysisLimitsService(inMemoryUserRepository, 1, 3, 10);
+    }
+
     private static UserId newId() {
         return new UserId(UUID.randomUUID().toString());
+    }
+
+    private UserAccount update(
+            UserId actor,
+            UserId target,
+            Optional<Set<RoleId>> roleIds,
+            Optional<Boolean> enabled,
+            Long expectedVersion) {
+        return userManagementService.update(actor, target, roleIds, enabled, Optional.empty(), expectedVersion);
     }
 
     @Test
@@ -106,7 +120,8 @@ class UserManagementServiceTest {
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 new UserChangeService(),
                 new UsernameService(),
-                new LoginLockoutService(5, Duration.ofMinutes(15)));
+                new LoginLockoutService(5, Duration.ofMinutes(15)),
+                analysisLimitsService());
 
         strictUserManagementService.create("alice", Set.of(), Optional.empty());
 
@@ -155,8 +170,7 @@ class UserManagementServiceTest {
     void updateChangesTheRoles() {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
 
-        UserAccount updated = userManagementService.update(
-                newId(), target.id(), Optional.of(Set.of(RoleId.ANALYST)), Optional.empty(), null);
+        UserAccount updated = update(newId(), target.id(), Optional.of(Set.of(RoleId.ANALYST)), Optional.empty(), null);
 
         assertThat(updated.roles()).extracting(Role::name).containsExactly("ANALYST");
         assertThat(inMemoryUserRepository.findById(target.id()).orElseThrow().roleIds())
@@ -169,14 +183,12 @@ class UserManagementServiceTest {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
         UserId actor = newId();
 
-        UserAccount disabled =
-                userManagementService.update(actor, target.id(), Optional.empty(), Optional.of(false), null);
+        UserAccount disabled = update(actor, target.id(), Optional.empty(), Optional.of(false), null);
         assertThat(disabled.enabled()).isFalse();
         assertThat(inMemoryUserRepository.findById(target.id()).orElseThrow().enabled())
                 .isFalse();
 
-        UserAccount enabled =
-                userManagementService.update(actor, target.id(), Optional.empty(), Optional.of(true), null);
+        UserAccount enabled = update(actor, target.id(), Optional.empty(), Optional.of(true), null);
         assertThat(enabled.enabled()).isTrue();
     }
 
@@ -184,8 +196,8 @@ class UserManagementServiceTest {
     void anUpdateThatChangesNothingWritesNothing() {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
 
-        userManagementService.update(newId(), target.id(), Optional.empty(), Optional.empty(), null);
-        userManagementService.update(newId(), target.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.of(true), null);
+        update(newId(), target.id(), Optional.empty(), Optional.empty(), null);
+        update(newId(), target.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.of(true), null);
 
         assertThat(inMemoryUserRepository.saved()).isEmpty();
     }
@@ -194,8 +206,8 @@ class UserManagementServiceTest {
     void updateRejectsAnUnknownRole() {
         User target = inMemoryUserRepository.add(user("bob", true));
 
-        assertThatThrownBy(() -> userManagementService.update(
-                        newId(), target.id(), Optional.of(Set.of(new RoleId("nope"))), Optional.empty(), null))
+        assertThatThrownBy(() ->
+                        update(newId(), target.id(), Optional.of(Set.of(new RoleId("nope"))), Optional.empty(), null))
                 .isInstanceOfSatisfying(IdentityException.class, e -> {
                     assertThat(e.error()).isEqualTo(IdentityError.UNKNOWN_ROLE);
                     assertThat(e.params()).containsEntry("roleId", "nope");
@@ -206,7 +218,7 @@ class UserManagementServiceTest {
     void updateOfAnUnknownUserIsUserNotFound() {
         UserId id = newId();
 
-        assertThatThrownBy(() -> userManagementService.update(newId(), id, Optional.empty(), Optional.of(false), null))
+        assertThatThrownBy(() -> update(newId(), id, Optional.empty(), Optional.of(false), null))
                 .isInstanceOfSatisfying(IdentityException.class, e -> {
                     assertThat(e.error()).isEqualTo(IdentityError.USER_NOT_FOUND);
                     assertThat(e.params()).containsEntry("id", id.value());
@@ -217,8 +229,8 @@ class UserManagementServiceTest {
     void aStaleVersionIsAConcurrentUpdate() {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
 
-        assertThatThrownBy(() -> userManagementService.update(
-                        newId(), target.id(), Optional.empty(), Optional.of(false), target.version() + 1))
+        assertThatThrownBy(
+                        () -> update(newId(), target.id(), Optional.empty(), Optional.of(false), target.version() + 1))
                 .isInstanceOfSatisfying(IdentityException.class, e -> {
                     assertThat(e.error()).isEqualTo(IdentityError.CONCURRENT_UPDATE);
                     assertThat(e.params()).containsEntry("id", target.id().value());
@@ -230,8 +242,7 @@ class UserManagementServiceTest {
     void theCurrentVersionIsAccepted() {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
 
-        UserAccount updated = userManagementService.update(
-                newId(), target.id(), Optional.empty(), Optional.of(false), target.version());
+        UserAccount updated = update(newId(), target.id(), Optional.empty(), Optional.of(false), target.version());
 
         assertThat(updated.enabled()).isFalse();
     }
@@ -241,8 +252,7 @@ class UserManagementServiceTest {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
         inMemoryUserRepository.failNextSaves(1);
 
-        assertThatThrownBy(() ->
-                        userManagementService.update(newId(), target.id(), Optional.empty(), Optional.of(false), null))
+        assertThatThrownBy(() -> update(newId(), target.id(), Optional.empty(), Optional.of(false), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.CONCURRENT_UPDATE));
     }
@@ -252,8 +262,7 @@ class UserManagementServiceTest {
         User self = inMemoryUserRepository.add(user("root", true, RoleId.ADMIN));
         inMemoryUserRepository.add(user("other", true, RoleId.ADMIN));
 
-        assertThatThrownBy(() ->
-                        userManagementService.update(self.id(), self.id(), Optional.empty(), Optional.of(false), null))
+        assertThatThrownBy(() -> update(self.id(), self.id(), Optional.empty(), Optional.of(false), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class,
                         e -> assertThat(e.error()).isEqualTo(IdentityError.CANNOT_DISABLE_SELF));
@@ -264,8 +273,8 @@ class UserManagementServiceTest {
         User self = inMemoryUserRepository.add(user("root", true, RoleId.ADMIN));
         inMemoryUserRepository.add(user("other", true, RoleId.ADMIN));
 
-        assertThatThrownBy(() -> userManagementService.update(
-                        self.id(), self.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null))
+        assertThatThrownBy(
+                        () -> update(self.id(), self.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class,
                         e -> assertThat(e.error()).isEqualTo(IdentityError.CANNOT_REMOVE_OWN_ADMIN));
@@ -275,8 +284,8 @@ class UserManagementServiceTest {
     void anAdminCanChangeTheirOwnOtherRoles() {
         User self = inMemoryUserRepository.add(user("root", true, RoleId.ADMIN));
 
-        UserAccount updated = userManagementService.update(
-                self.id(), self.id(), Optional.of(Set.of(RoleId.ADMIN, RoleId.VIEWER)), Optional.empty(), null);
+        UserAccount updated =
+                update(self.id(), self.id(), Optional.of(Set.of(RoleId.ADMIN, RoleId.VIEWER)), Optional.empty(), null);
 
         assertThat(updated.roles()).extracting(Role::name).containsExactly("ADMIN", "VIEWER");
     }
@@ -287,8 +296,7 @@ class UserManagementServiceTest {
         inMemoryUserRepository.add(user("off", false, RoleId.ADMIN));
         UserId manager = newId();
 
-        assertThatThrownBy(() -> userManagementService.update(
-                        manager, onlyAdmin.id(), Optional.empty(), Optional.of(false), null))
+        assertThatThrownBy(() -> update(manager, onlyAdmin.id(), Optional.empty(), Optional.of(false), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.LAST_ADMIN));
         assertThat(inMemoryUserRepository.findById(onlyAdmin.id()).orElseThrow().enabled())
@@ -300,8 +308,8 @@ class UserManagementServiceTest {
         User onlyAdmin = inMemoryUserRepository.add(user("root", true, RoleId.ADMIN));
         UserId manager = newId();
 
-        assertThatThrownBy(() -> userManagementService.update(
-                        manager, onlyAdmin.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null))
+        assertThatThrownBy(() ->
+                        update(manager, onlyAdmin.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.LAST_ADMIN));
     }
@@ -312,16 +320,13 @@ class UserManagementServiceTest {
         User second = inMemoryUserRepository.add(user("second", true, RoleId.ADMIN));
         UserId manager = newId();
 
-        UserAccount demoted = userManagementService.update(
-                manager, first.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null);
+        UserAccount demoted = update(manager, first.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null);
         assertThat(demoted.roles()).extracting(Role::name).containsExactly("VIEWER");
 
-        assertThatThrownBy(() ->
-                        userManagementService.update(manager, second.id(), Optional.empty(), Optional.of(false), null))
+        assertThatThrownBy(() -> update(manager, second.id(), Optional.empty(), Optional.of(false), null))
                 .isInstanceOf(IdentityException.class);
-        userManagementService.update(manager, first.id(), Optional.of(Set.of(RoleId.ADMIN)), Optional.empty(), null);
-        UserAccount disabled =
-                userManagementService.update(manager, second.id(), Optional.empty(), Optional.of(false), null);
+        update(manager, first.id(), Optional.of(Set.of(RoleId.ADMIN)), Optional.empty(), null);
+        UserAccount disabled = update(manager, second.id(), Optional.empty(), Optional.of(false), null);
         assertThat(disabled.enabled()).isFalse();
     }
 
@@ -330,8 +335,7 @@ class UserManagementServiceTest {
         User enabledAdmin = inMemoryUserRepository.add(user("root", true, RoleId.ADMIN));
         inMemoryUserRepository.add(user("off", false, RoleId.ADMIN));
 
-        assertThatThrownBy(() -> userManagementService.update(
-                        newId(), enabledAdmin.id(), Optional.empty(), Optional.of(false), null))
+        assertThatThrownBy(() -> update(newId(), enabledAdmin.id(), Optional.empty(), Optional.of(false), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.LAST_ADMIN));
     }
@@ -340,8 +344,7 @@ class UserManagementServiceTest {
     void aNonAdminCanBeDisabledWithoutAnyAdminLeft() {
         User viewerUser = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
 
-        UserAccount disabled =
-                userManagementService.update(newId(), viewerUser.id(), Optional.empty(), Optional.of(false), null);
+        UserAccount disabled = update(newId(), viewerUser.id(), Optional.empty(), Optional.of(false), null);
 
         assertThat(disabled.enabled()).isFalse();
     }
@@ -351,9 +354,8 @@ class UserManagementServiceTest {
         User off = inMemoryUserRepository.add(user("off", false, RoleId.ADMIN));
         UserId manager = newId();
 
-        userManagementService.update(manager, off.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null);
-        UserAccount enabled =
-                userManagementService.update(manager, off.id(), Optional.empty(), Optional.of(true), null);
+        update(manager, off.id(), Optional.of(Set.of(RoleId.VIEWER)), Optional.empty(), null);
+        UserAccount enabled = update(manager, off.id(), Optional.empty(), Optional.of(true), null);
 
         assertThat(enabled.enabled()).isTrue();
     }

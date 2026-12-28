@@ -112,11 +112,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP5: Limits in user management
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP4
 - **Files**: `domain/identity/core/.../inbound/ManageUsersPort.java`, `.../core/model/UserAccount.java`, `.../core/service/UserManagementService.java`, `.../core/service/UserManagementServiceTest.java`, `bff/impl/.../UsersApiDelegateImpl.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapperTest.java`
 - **Steps**:
-  - [ ] Extend `update` and `UserAccount`; the delegate passes `Optional.empty()` until WP6
+  - [x] Extend `update` and `UserAccount`; the delegate passes `Optional.empty()` until WP6
 - **Tests**: `UserManagementServiceTest`: limits set, reset to the default, unchanged when not given,
   refused when invalid, a stale version is `CONCURRENT_UPDATE`, and a role change succeeds for a user
   whose stored limits no longer fit the defaults

@@ -93,6 +93,7 @@ class UsersApiDelegateImpl implements UsersApiDelegate {
                 target,
                 Optional.ofNullable(request.roleIds()).map(this::roleIds),
                 Optional.ofNullable(request.enabled()),
+                Optional.empty(),
                 request.version());
         if (Boolean.FALSE.equals(request.enabled())) {
             userSessions.endAll(target);
