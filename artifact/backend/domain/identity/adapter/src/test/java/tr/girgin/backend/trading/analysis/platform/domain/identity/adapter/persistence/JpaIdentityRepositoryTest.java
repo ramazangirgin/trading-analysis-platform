@@ -520,6 +520,18 @@ class JpaIdentityRepositoryTest {
     }
 
     @Test
+    void ofTheBuiltInRolesOnlyAdminHoldsAnalysisUnlimited() {
+        assertThat(roleRepositoryPort.findById(RoleId.ADMIN).orElseThrow().permissions())
+                .contains(Permission.ANALYSIS_UNLIMITED);
+        assertThat(roleRepositoryPort.findById(RoleId.ANALYST).orElseThrow().permissions())
+                .doesNotContain(Permission.ANALYSIS_UNLIMITED);
+        assertThat(roleRepositoryPort.findById(RoleId.VIEWER).orElseThrow().permissions())
+                .doesNotContain(Permission.ANALYSIS_UNLIMITED);
+        assertThat(roleRepositoryPort.findById(RoleId.PUBLISHER).orElseThrow().permissions())
+                .doesNotContain(Permission.ANALYSIS_UNLIMITED);
+    }
+
+    @Test
     void aUserWithTheAnalystOrViewerRoleRoundTrips() {
         User saved = userRepositoryPort.save(user("seeded-analyst-viewer-user", Set.of(RoleId.ANALYST, RoleId.VIEWER)));
 

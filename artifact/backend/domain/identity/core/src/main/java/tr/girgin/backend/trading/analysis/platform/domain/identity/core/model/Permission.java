@@ -17,7 +17,8 @@ public enum Permission {
     AUDIT_READ("audit:read"),
     ANALYSIS_DEFAULTS_MANAGE("analysis:defaults:manage"),
     ANALYSIS_OVERRIDE_MODELS("analysis:override-models"),
-    ANALYSIS_SHARE("analysis:share");
+    ANALYSIS_SHARE("analysis:share"),
+    ANALYSIS_UNLIMITED("analysis:unlimited");
 
     private final String key;
 

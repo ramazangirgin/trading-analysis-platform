@@ -67,11 +67,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP1: Permission analysis:unlimited
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `domain/identity/core/.../model/Permission.java`, `bff/api/.../model/PermissionEnumDto.java`, `.../identity/adapter/persistence/migration/V11__add_analysis_unlimited_permission.sql`, `.../migration/V12__grant_analysis_unlimited_to_admin.sql`, `.../identity/adapter/persistence/JpaIdentityRepositoryTest.java`
 - **Steps**:
-  - [ ] Add the constant to both enums, and the two migrations
+  - [x] Add the constant to both enums, and the two migrations
 - **Tests**: `JpaIdentityRepositoryTest`: of the built-in roles only ADMIN holds it; the existing
   `RolePermissionsIntegrationTest` proves the key in the API
 
