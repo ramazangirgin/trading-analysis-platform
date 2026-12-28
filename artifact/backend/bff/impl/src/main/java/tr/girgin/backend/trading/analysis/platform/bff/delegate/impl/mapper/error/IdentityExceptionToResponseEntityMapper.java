@@ -22,7 +22,8 @@ public interface IdentityExceptionToResponseEntityMapper {
                     INVALID_USERNAME,
                     UNKNOWN_ROLE,
                     INVALID_ROLE_NAME,
-                    INVALID_ROLE_DESCRIPTION -> HttpStatus.BAD_REQUEST;
+                    INVALID_ROLE_DESCRIPTION,
+                    INVALID_LIMITS -> HttpStatus.BAD_REQUEST;
             case USER_NOT_FOUND, ROLE_NOT_FOUND -> HttpStatus.NOT_FOUND;
             case USERNAME_TAKEN,
                     CANNOT_DISABLE_SELF,

@@ -101,11 +101,11 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 ### WP4: Defaults and effective limits
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP3
 - **Files**: `domain/identity/core/.../model/EffectiveAnalysisLimits.java`, `.../core/inbound/GetAnalysisLimitsPort.java`, `.../core/service/AnalysisLimitsService.java`, `.../core/exception/IdentityError.java`, `bff/impl/.../mapper/error/IdentityExceptionToResponseEntityMapper.java`, `artifact/backend/src/main/resources/application.properties`, `.../core/service/AnalysisLimitsServiceTest.java`, `bff/impl/.../mapper/error/IdentityExceptionToResponseEntityMapperTest.java`
 - **Steps**:
-  - [ ] Read the settings from `PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY` / `_WEEK` / `_MONTH`
+  - [x] Read the settings from `PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY` / `_WEEK` / `_MONTH`
 - **Tests**: `AnalysisLimitsServiceTest`: defaults filled in per value, `0` allowed, negative values,
   day > week and week > month refused (also against a default), invalid defaults fail the
   constructor, an unknown user is `USER_NOT_FOUND`; the mapper test: 400 `invalid_limits`
