@@ -2,13 +2,10 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.pers
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import java.io.Serializable;
 import java.util.Objects;
 
 @Embeddable
-public class AnalysisLimitsEmbeddable implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+public class AnalysisLimitsEmbeddable {
 
     @Column(name = "ANALYSIS_LIMIT_DAY")
     private Integer day;
