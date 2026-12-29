@@ -8,9 +8,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.config.AnalysisQuotaProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -40,7 +42,7 @@ class UserManagementLimitsTest {
             new UserChangeService(),
             new UsernameService(),
             new LoginLockoutService(5, Duration.ofMinutes(15)),
-            new AnalysisLimitsService(inMemoryUserRepository, 1, 3, 10));
+            new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(1, 3, 10)));
 
     UserManagementLimitsTest() {
         inMemoryRoleRepository.add(role(RoleId.VIEWER));
@@ -49,45 +51,56 @@ class UserManagementLimitsTest {
 
     @Test
     void updateSetsTheLimitsAndShowsTheEffectiveOnes() {
-        User target = inMemoryUserRepository.add(user(new AnalysisLimits(null, null, null)));
+        User target = inMemoryUserRepository.add(
+                user(new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty())));
 
-        UserAccount updated = updateLimits(target, new AnalysisLimits(2, null, 50), null);
+        UserAccount updated = updateLimits(
+                target, new AnalysisLimits(OptionalInt.of(2), OptionalInt.empty(), OptionalInt.of(50)), null);
 
-        assertThat(updated.analysisLimits()).isEqualTo(new AnalysisLimits(2, null, 50));
+        assertThat(updated.analysisLimits())
+                .isEqualTo(new AnalysisLimits(OptionalInt.of(2), OptionalInt.empty(), OptionalInt.of(50)));
         assertThat(updated.effectiveAnalysisLimits()).isEqualTo(new EffectiveAnalysisLimits(2, 3, 50));
         assertThat(inMemoryUserRepository.findById(target.id()).orElseThrow().analysisLimits())
-                .isEqualTo(new AnalysisLimits(2, null, 50));
+                .isEqualTo(new AnalysisLimits(OptionalInt.of(2), OptionalInt.empty(), OptionalInt.of(50)));
     }
 
     @Test
     void limitsResetToTheDefault() {
-        User target = inMemoryUserRepository.add(user(new AnalysisLimits(5, 20, 50)));
+        User target = inMemoryUserRepository.add(
+                user(new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50))));
 
-        UserAccount reset = updateLimits(target, new AnalysisLimits(null, null, null), null);
+        UserAccount reset = updateLimits(
+                target, new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()), null);
 
-        assertThat(reset.analysisLimits()).isEqualTo(new AnalysisLimits(null, null, null));
+        assertThat(reset.analysisLimits())
+                .isEqualTo(new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()));
         assertThat(reset.effectiveAnalysisLimits()).isEqualTo(new EffectiveAnalysisLimits(1, 3, 10));
     }
 
     @Test
     void limitsStayWhenNoneAreGiven() {
-        User target = inMemoryUserRepository.add(user(new AnalysisLimits(5, 20, 50)));
+        User target = inMemoryUserRepository.add(
+                user(new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50))));
 
         UserAccount updated = updateRoles(target, null);
 
-        assertThat(updated.analysisLimits()).isEqualTo(new AnalysisLimits(5, 20, 50));
+        assertThat(updated.analysisLimits())
+                .isEqualTo(new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50)));
     }
 
     @Test
     void invalidLimitsAreRefusedAndNothingIsWritten() {
-        User target = inMemoryUserRepository.add(user(new AnalysisLimits(null, null, null)));
+        User target = inMemoryUserRepository.add(
+                user(new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty())));
 
-        assertThatThrownBy(() -> updateLimits(target, new AnalysisLimits(5, 3, 10), null))
+        assertThatThrownBy(() -> updateLimits(
+                        target, new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(3), OptionalInt.of(10)), null))
                 .isInstanceOfSatisfying(IdentityException.class, e -> {
                     assertThat(e.error()).isEqualTo(IdentityError.INVALID_LIMITS);
                     assertThat(e.params()).containsEntry("day", 5).containsEntry("week", 3);
                 });
-        assertThatThrownBy(() -> updateLimits(target, new AnalysisLimits(null, 0, null), null))
+        assertThatThrownBy(() -> updateLimits(
+                        target, new AnalysisLimits(OptionalInt.empty(), OptionalInt.of(0), OptionalInt.empty()), null))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.INVALID_LIMITS));
         assertThat(inMemoryUserRepository.saved()).isEmpty();
@@ -95,9 +108,13 @@ class UserManagementLimitsTest {
 
     @Test
     void aStaleVersionIsAConcurrentUpdate() {
-        User target = inMemoryUserRepository.add(user(new AnalysisLimits(null, null, null)));
+        User target = inMemoryUserRepository.add(
+                user(new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty())));
 
-        assertThatThrownBy(() -> updateLimits(target, new AnalysisLimits(2, 3, 4), target.version() + 1))
+        assertThatThrownBy(() -> updateLimits(
+                        target,
+                        new AnalysisLimits(OptionalInt.of(2), OptionalInt.of(3), OptionalInt.of(4)),
+                        target.version() + 1))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.CONCURRENT_UPDATE));
         assertThat(inMemoryUserRepository.saved()).isEmpty();
@@ -105,12 +122,14 @@ class UserManagementLimitsTest {
 
     @Test
     void aRoleChangeSucceedsWhenTheStoredLimitsNoLongerFitTheDefaults() {
-        User target = inMemoryUserRepository.add(user(new AnalysisLimits(5, null, null)));
+        User target = inMemoryUserRepository.add(
+                user(new AnalysisLimits(OptionalInt.of(5), OptionalInt.empty(), OptionalInt.empty())));
 
         UserAccount updated = updateRoles(target, null);
 
         assertThat(updated.roles()).extracting(Role::name).containsExactly("ANALYST");
-        assertThat(updated.analysisLimits()).isEqualTo(new AnalysisLimits(5, null, null));
+        assertThat(updated.analysisLimits())
+                .isEqualTo(new AnalysisLimits(OptionalInt.of(5), OptionalInt.empty(), OptionalInt.empty()));
     }
 
     private UserAccount updateLimits(User target, AnalysisLimits limits, Long expectedVersion) {

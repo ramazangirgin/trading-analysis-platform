@@ -9,9 +9,11 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.config.AnalysisQuotaProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -55,7 +57,7 @@ class UserManagementServiceTest {
     }
 
     private AnalysisLimitsService analysisLimitsService() {
-        return new AnalysisLimitsService(inMemoryUserRepository, 1, 3, 10);
+        return new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(1, 3, 10));
     }
 
     private static UserId newId() {
@@ -493,7 +495,7 @@ class UserManagementServiceTest {
                 NOW,
                 NOW,
                 Set.of(roleIds),
-                new AnalysisLimits(null, null, null),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 1L);
     }
 

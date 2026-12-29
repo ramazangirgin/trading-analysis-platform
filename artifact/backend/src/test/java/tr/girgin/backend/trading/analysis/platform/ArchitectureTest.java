@@ -25,6 +25,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MapperConfig;
 import org.mapstruct.control.MappingControl;
 import org.mapstruct.control.MappingControls;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.repository.Repository;
 import org.springframework.stereotype.Component;
@@ -382,7 +383,16 @@ class ArchitectureTest {
                     "..core.outbound..",
                     "..core.service..",
                     "..core.model..",
-                    "..core.exception..");
+                    "..core.exception..",
+                    "..core.config..");
+
+    @ArchTest
+    static final ArchRule domain_core_config_packages_hold_only_configuration_properties = topLevelClasses()
+            .and()
+            .resideInAPackage("..domain.*.core.config..")
+            .should()
+            .beAnnotatedWith(ConfigurationProperties.class)
+            .because("a domain core's config package holds configuration properties records only");
 
     @ArchTest
     static final ArchRule domain_services_implement_inbound_ports = topLevelClasses()

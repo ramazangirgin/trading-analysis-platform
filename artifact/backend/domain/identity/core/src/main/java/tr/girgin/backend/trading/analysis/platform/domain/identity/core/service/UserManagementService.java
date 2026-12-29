@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
@@ -112,7 +113,7 @@ class UserManagementService implements ManageUsersPort {
                 null,
                 null,
                 Set.copyOf(roleIds),
-                new AnalysisLimits(null, null, null),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 null);
         User saved;
         try {

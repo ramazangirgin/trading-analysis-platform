@@ -1,3 +1,5 @@
 package tr.girgin.backend.trading.analysis.platform.domain.identity.core.model;
 
-public record AnalysisLimits(Integer day, Integer week, Integer month) {}
+import java.util.OptionalInt;
+
+public record AnalysisLimits(OptionalInt day, OptionalInt week, OptionalInt month) {}

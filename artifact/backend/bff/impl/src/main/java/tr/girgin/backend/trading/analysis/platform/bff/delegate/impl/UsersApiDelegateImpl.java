@@ -83,7 +83,9 @@ class UsersApiDelegateImpl implements UsersApiDelegate {
     @Override
     @RequiresPermission(Permission.USER_MANAGE)
     public UserDto updateUser(String id, UpdateUserRequest request, HttpServletRequest http) {
-        if (request.roleIds() == null && request.enabled() == null && request.analysisLimits() == null) {
+        if (request.roleIds().isEmpty()
+                && request.enabled().isEmpty()
+                && request.analysisLimits().isEmpty()) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "invalid_request",
@@ -95,11 +97,11 @@ class UsersApiDelegateImpl implements UsersApiDelegate {
         UserAccount updated = manageUsersPort.update(
                 currentUserId(),
                 target,
-                Optional.ofNullable(request.roleIds()).map(this::roleIds),
-                Optional.ofNullable(request.enabled()),
-                Optional.ofNullable(request.analysisLimits()).map(analysisLimitsDtoToAnalysisLimitsMapper::map),
+                request.roleIds().map(this::roleIds),
+                request.enabled(),
+                request.analysisLimits().map(analysisLimitsDtoToAnalysisLimitsMapper::map),
                 request.version());
-        if (Boolean.FALSE.equals(request.enabled())) {
+        if (request.enabled().equals(Optional.of(false))) {
             userSessions.endAll(target);
         } else if (!roleIdsOf(updated).equals(rolesBefore)) {
             // A session keeps the authorities of its login: end the target's, but not the caller's own.

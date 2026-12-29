@@ -1,7 +1,9 @@
 package tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.persistence;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -13,7 +15,19 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 
 final class IdentityCopies {
 
+    static final AnalysisLimits NO_LIMITS =
+            new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty());
+
+    static final List<AnalysisLimits> STORABLE_LIMITS = List.of(
+            new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50)),
+            new AnalysisLimits(OptionalInt.empty(), OptionalInt.of(3), OptionalInt.of(0)),
+            NO_LIMITS);
+
     private IdentityCopies() {}
+
+    static AnalysisLimits limits(int day, int week, int month) {
+        return new AnalysisLimits(OptionalInt.of(day), OptionalInt.of(week), OptionalInt.of(month));
+    }
 
     static RoleId newRoleId() {
         return new RoleId(UUID.randomUUID().toString());

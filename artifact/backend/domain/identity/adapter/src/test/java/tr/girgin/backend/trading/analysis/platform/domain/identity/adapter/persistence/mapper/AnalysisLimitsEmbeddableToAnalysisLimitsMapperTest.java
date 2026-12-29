@@ -2,6 +2,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.pers
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.persistence.entity.AnalysisLimitsEmbeddable;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -12,18 +13,18 @@ class AnalysisLimitsEmbeddableToAnalysisLimitsMapperTest {
             new AnalysisLimitsEmbeddableToAnalysisLimitsMapperImpl();
 
     @Test
-    void aNullEmbeddableGivesThreeNulls() {
+    void aMissingEmbeddableGivesThreeEmptyValues() {
         assertThat(analysisLimitsEmbeddableToAnalysisLimitsMapper.map(null))
-                .isEqualTo(new AnalysisLimits(null, null, null));
+                .isEqualTo(new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()));
     }
 
     @Test
     void setValuesAreKept() {
-        AnalysisLimitsEmbeddable source = new AnalysisLimitsEmbeddable();
-        source.setDay(5);
-        source.setMonth(50);
+        AnalysisLimitsEmbeddable embeddable = new AnalysisLimitsEmbeddable();
+        embeddable.setDay(5);
+        embeddable.setMonth(50);
 
-        assertThat(analysisLimitsEmbeddableToAnalysisLimitsMapper.map(source))
-                .isEqualTo(new AnalysisLimits(5, null, 50));
+        assertThat(analysisLimitsEmbeddableToAnalysisLimitsMapper.map(embeddable))
+                .isEqualTo(new AnalysisLimits(OptionalInt.of(5), OptionalInt.empty(), OptionalInt.of(50)));
     }
 }

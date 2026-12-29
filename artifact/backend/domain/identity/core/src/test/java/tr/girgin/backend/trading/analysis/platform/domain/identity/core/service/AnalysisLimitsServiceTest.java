@@ -6,9 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.config.AnalysisQuotaProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -23,23 +25,27 @@ class AnalysisLimitsServiceTest {
 
     private final InMemoryUserRepository inMemoryUserRepository = new InMemoryUserRepository(Instant.now());
     private final AnalysisLimitsService analysisLimitsService =
-            new AnalysisLimitsService(inMemoryUserRepository, 1, 3, 10);
+            new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(1, 3, 10));
 
     @Test
     void fillsInTheDefaultForEveryMissingValue() {
-        assertThat(analysisLimitsService.effective(new AnalysisLimits(null, null, null)))
+        assertThat(analysisLimitsService.effective(
+                        new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty())))
                 .isEqualTo(new EffectiveAnalysisLimits(1, 3, 10));
-        assertThat(analysisLimitsService.effective(new AnalysisLimits(2, null, null)))
+        assertThat(analysisLimitsService.effective(
+                        new AnalysisLimits(OptionalInt.of(2), OptionalInt.empty(), OptionalInt.empty())))
                 .isEqualTo(new EffectiveAnalysisLimits(2, 3, 10));
-        assertThat(analysisLimitsService.effective(new AnalysisLimits(null, 5, null)))
+        assertThat(analysisLimitsService.effective(
+                        new AnalysisLimits(OptionalInt.empty(), OptionalInt.of(5), OptionalInt.empty())))
                 .isEqualTo(new EffectiveAnalysisLimits(1, 5, 10));
-        assertThat(analysisLimitsService.effective(new AnalysisLimits(null, null, 20)))
+        assertThat(analysisLimitsService.effective(
+                        new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(20))))
                 .isEqualTo(new EffectiveAnalysisLimits(1, 3, 20));
     }
 
     @Test
     void effectiveLimitsOfAStoredUser() {
-        UserId id = store(new AnalysisLimits(5, null, 50));
+        UserId id = store(new AnalysisLimits(OptionalInt.of(5), OptionalInt.empty(), OptionalInt.of(50)));
 
         assertThat(analysisLimitsService.effective(id)).isEqualTo(new EffectiveAnalysisLimits(5, 3, 50));
     }
@@ -55,38 +61,42 @@ class AnalysisLimitsServiceTest {
 
     @Test
     void acceptsOrderedLimitsAndZero() {
-        assertThatCode(() -> analysisLimitsService.validate(new AnalysisLimits(5, 20, 50)))
+        assertThatCode(() -> analysisLimitsService.validate(
+                        new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50))))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> analysisLimitsService.validate(new AnalysisLimits(0, 0, 0)))
+        assertThatCode(() -> analysisLimitsService.validate(
+                        new AnalysisLimits(OptionalInt.of(0), OptionalInt.of(0), OptionalInt.of(0))))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> analysisLimitsService.validate(new AnalysisLimits(null, null, null)))
+        assertThatCode(() -> analysisLimitsService.validate(
+                        new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty())))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void refusesNegativeValues() {
-        assertInvalid(new AnalysisLimits(-1, 3, 10));
-        assertInvalid(new AnalysisLimits(1, -3, 10));
-        assertInvalid(new AnalysisLimits(1, 3, -10));
+        assertInvalid(new AnalysisLimits(OptionalInt.of(-1), OptionalInt.of(3), OptionalInt.of(10)));
+        assertInvalid(new AnalysisLimits(OptionalInt.of(1), OptionalInt.of(-3), OptionalInt.of(10)));
+        assertInvalid(new AnalysisLimits(OptionalInt.of(1), OptionalInt.of(3), OptionalInt.of(-10)));
     }
 
     @Test
     void refusesDayAboveWeekAndWeekAboveMonth() {
-        assertInvalid(new AnalysisLimits(4, 3, 10));
-        assertInvalid(new AnalysisLimits(1, 11, 10));
+        assertInvalid(new AnalysisLimits(OptionalInt.of(4), OptionalInt.of(3), OptionalInt.of(10)));
+        assertInvalid(new AnalysisLimits(OptionalInt.of(1), OptionalInt.of(11), OptionalInt.of(10)));
     }
 
     @Test
     void checksAgainstTheDefaultsWhereAValueIsMissing() {
-        assertInvalid(new AnalysisLimits(4, null, null));
-        assertInvalid(new AnalysisLimits(null, 0, null));
-        assertInvalid(new AnalysisLimits(null, 11, null));
-        assertInvalid(new AnalysisLimits(null, null, 2));
+        assertInvalid(new AnalysisLimits(OptionalInt.of(4), OptionalInt.empty(), OptionalInt.empty()));
+        assertInvalid(new AnalysisLimits(OptionalInt.empty(), OptionalInt.of(0), OptionalInt.empty()));
+        assertInvalid(new AnalysisLimits(OptionalInt.empty(), OptionalInt.of(11), OptionalInt.empty()));
+        assertInvalid(new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(2)));
     }
 
     @Test
     void theErrorCarriesTheEffectiveValues() {
-        assertThatThrownBy(() -> analysisLimitsService.validate(new AnalysisLimits(4, null, null)))
+        assertThatThrownBy(() -> analysisLimitsService.validate(
+                        new AnalysisLimits(OptionalInt.of(4), OptionalInt.empty(), OptionalInt.empty())))
                 .isInstanceOfSatisfying(
                         IdentityException.class,
                         e -> assertThat(e.params())
@@ -97,13 +107,16 @@ class AnalysisLimitsServiceTest {
 
     @Test
     void invalidDefaultsFailTheConstructor() {
-        assertThatThrownBy(() -> new AnalysisLimitsService(inMemoryUserRepository, -1, 3, 10))
+        assertThatThrownBy(
+                        () -> new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(-1, 3, 10)))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new AnalysisLimitsService(inMemoryUserRepository, 4, 3, 10))
+        assertThatThrownBy(
+                        () -> new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(4, 3, 10)))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new AnalysisLimitsService(inMemoryUserRepository, 1, 11, 10))
+        assertThatThrownBy(
+                        () -> new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(1, 11, 10)))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatCode(() -> new AnalysisLimitsService(inMemoryUserRepository, 0, 0, 0))
+        assertThatCode(() -> new AnalysisLimitsService(inMemoryUserRepository, new AnalysisQuotaProperties(0, 0, 0)))
                 .doesNotThrowAnyException();
     }
 

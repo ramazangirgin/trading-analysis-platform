@@ -51,6 +51,7 @@ domain/<d>/core/
   outbound/<port>/                 *Port interfaces and the interfaces they exchange; their data types are in model/
   service/                         @Service beans named *Service holding the domain's behaviour,
                                    package-private; they implement the inbound ports
+  config/                          @ConfigurationProperties records
 domain/<d>/adapter/
   <port>/                          one package per outbound port, e.g. persistence, runner
     *Adapter                       the adapter(s) implementing the port: the package root only
@@ -137,7 +138,8 @@ packages like it are listed in `ArchitectureTest.SHARED_ADAPTER_PACKAGES`.
 | Model types: classes in `domain.<d>.core.model`, `orchestration.<f>.model` and `bff.controller.api.model` | pure data: only record accessors, `equals`, `hashCode`, `toString`, `values`, `valueOf` and an enum's field accessor, all generated or trivial; constructors call nothing but the super constructor. `PasswordHash` is the one class named by the rule, since its hand-written `toString` masks the hash | `models_are_data` |
 | Exception (anything `Throwable`) | `domain.<d>.core.exception` or `bff.controller.api.error` | `exceptions_live_in_exception_packages` |
 | Error-code enum `*Error` | `domain.<d>.core.exception`, next to its exception | `error_codes_live_next_to_their_exception` |
-| Domain core sub-packages | only `inbound`, `outbound`, `service`, `model`, `exception` | `domain_core_sub_packages_are_known_kinds` |
+| Domain core sub-packages | only `inbound`, `outbound`, `service`, `model`, `exception`, `config` | `domain_core_sub_packages_are_known_kinds` |
+| Top-level class in `domain.<d>.core.config` | annotated `@ConfigurationProperties` | `domain_core_config_packages_hold_only_configuration_properties` |
 | Orchestration feature sub-packages | only `model`, `config`: no `inbound`, which always means a domain's ports | `orchestration_feature_sub_packages_are_model_or_config` |
 | Top-level class in the root of `orchestration.<f>` | a Spring bean (`@Component`, `@Service`): a `*UseCase` or its helper bean; properties go to `config`, composite models to `model` | `orchestration_feature_roots_hold_only_beans` |
 | Top-level class in `orchestration.<f>.config` | annotated `@ConfigurationProperties` | `orchestration_config_packages_hold_only_configuration_properties` |
@@ -165,6 +167,13 @@ constructor. Four things stay on a model, each for a reason:
 
 Rules check top-level classes, without `package-info` and without nested types (a record nested in
 a `*Json` record belongs to it). Tests are not checked.
+
+## Mapper tests
+
+A mapper whose code MapStruct generates has no test class and no test methods of its own: the compile
+fails on an unmapped target property, and the tests of the code that uses the mapper cover the rest.
+Only hand-written logic in a mapper (a `default` method) is tested. No tool checks this; planning and
+review do.
 
 ## Visibility
 

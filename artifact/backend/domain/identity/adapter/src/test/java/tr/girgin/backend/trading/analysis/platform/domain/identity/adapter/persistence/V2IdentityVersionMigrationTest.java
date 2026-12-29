@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
@@ -69,7 +70,7 @@ class V2IdentityVersionMigrationTest {
                         Instant.parse("2026-10-01T09:00:00.25Z"),
                         Instant.parse("2026-10-02T09:30:00Z"),
                         Set.of(ROLE),
-                        new AnalysisLimits(null, null, null),
+                        new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                         0L));
     }
 

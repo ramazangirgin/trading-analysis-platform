@@ -7,7 +7,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -76,7 +75,7 @@ class JpaIdentityRepositoryTest {
                 null,
                 null,
                 Set.of(admin.id(), viewer.id()),
-                new AnalysisLimits(5, 20, 50),
+                IdentityCopies.limits(5, 20, 50),
                 null);
 
         User saved = userRepositoryPort.save(user);
@@ -133,10 +132,9 @@ class JpaIdentityRepositoryTest {
     void analysisLimitsRoundTripAsSetPartlyNullAndAllNull() {
         User saved = userRepositoryPort.save(user("limits-roundtrip", Set.of()));
         assertThat(userRepositoryPort.findById(saved.id()).orElseThrow().analysisLimits())
-                .isEqualTo(new AnalysisLimits(null, null, null));
+                .isEqualTo(IdentityCopies.NO_LIMITS);
 
-        for (AnalysisLimits limits : List.of(
-                new AnalysisLimits(5, 20, 50), new AnalysisLimits(null, 3, 0), new AnalysisLimits(null, null, null))) {
+        for (AnalysisLimits limits : IdentityCopies.STORABLE_LIMITS) {
             saved = userRepositoryPort.save(IdentityCopies.withAnalysisLimits(saved, limits));
             assertThat(userRepositoryPort.findById(saved.id()).orElseThrow().analysisLimits())
                     .isEqualTo(limits);
@@ -187,7 +185,7 @@ class JpaIdentityRepositoryTest {
                 null,
                 null,
                 Set.of(second.id()),
-                new AnalysisLimits(2, 4, 8),
+                IdentityCopies.limits(2, 4, 8),
                 user.version());
 
         User saved = userRepositoryPort.save(changed);
@@ -562,7 +560,7 @@ class JpaIdentityRepositoryTest {
                 null,
                 null,
                 roleIds,
-                new AnalysisLimits(null, null, null),
+                IdentityCopies.NO_LIMITS,
                 null);
     }
 

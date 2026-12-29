@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -219,7 +220,7 @@ class FirstAdminServiceTest {
                 null,
                 null,
                 Set.of(),
-                new AnalysisLimits(null, null, null),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 0L);
     }
 

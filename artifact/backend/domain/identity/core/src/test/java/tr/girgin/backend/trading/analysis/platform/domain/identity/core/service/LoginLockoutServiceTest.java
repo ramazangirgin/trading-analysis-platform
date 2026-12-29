@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,7 @@ class LoginLockoutServiceTest {
                 NOW,
                 NOW,
                 roles,
-                new AnalysisLimits(5, 20, 50),
+                new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50)),
                 3L);
     }
 

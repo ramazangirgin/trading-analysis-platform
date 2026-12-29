@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
@@ -19,7 +20,8 @@ class UserChangeServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-10-01T10:00:00Z");
 
-    private static final AnalysisLimits LIMITS = new AnalysisLimits(5, 20, 50);
+    private static final AnalysisLimits LIMITS =
+            new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50));
 
     private final UserChangeService userChangeService = new UserChangeService();
 
@@ -59,7 +61,7 @@ class UserChangeServiceTest {
                 null,
                 null,
                 Set.of(),
-                new AnalysisLimits(null, null, null),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 null);
 
         User changed = userChangeService.withRoleIds(unsaved, Set.of(new RoleId("r1")));
@@ -127,7 +129,7 @@ class UserChangeServiceTest {
     @Test
     void withAnalysisLimitsReplacesOnlyTheLimits() {
         User user = user(Set.of());
-        AnalysisLimits limits = new AnalysisLimits(1, null, 9);
+        AnalysisLimits limits = new AnalysisLimits(OptionalInt.of(1), OptionalInt.empty(), OptionalInt.of(9));
 
         assertThat(userChangeService.withAnalysisLimits(user, limits))
                 .isEqualTo(new User(

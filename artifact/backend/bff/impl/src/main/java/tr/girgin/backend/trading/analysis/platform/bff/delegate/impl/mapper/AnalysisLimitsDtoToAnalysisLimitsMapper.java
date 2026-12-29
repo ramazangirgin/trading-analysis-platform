@@ -5,7 +5,7 @@ import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.Anal
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-@Mapper(config = SharedMapperConfig.class)
+@Mapper(config = SharedMapperConfig.class, uses = IntegerToOptionalIntMapper.class)
 public interface AnalysisLimitsDtoToAnalysisLimitsMapper {
 
     AnalysisLimits map(AnalysisLimitsDto source);

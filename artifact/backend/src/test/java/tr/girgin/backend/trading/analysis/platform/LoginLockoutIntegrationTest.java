@@ -6,6 +6,7 @@ import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,7 +87,7 @@ class LoginLockoutIntegrationTest {
                 null,
                 null,
                 Set.of(roleRepositoryPort.findByName("ADMIN").orElseThrow().id()),
-                new AnalysisLimits(null, null, null),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 null));
         return username;
     }

@@ -1,8 +1,9 @@
 package tr.girgin.backend.trading.analysis.platform.domain.identity.core.service;
 
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.config.AnalysisQuotaProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound.GetAnalysisLimitsPort;
@@ -12,23 +13,23 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.UserRepositoryPort;
 
 @Service
+@EnableConfigurationProperties(AnalysisQuotaProperties.class)
 class AnalysisLimitsService implements GetAnalysisLimitsPort {
 
     private final UserRepositoryPort userRepositoryPort;
     private final EffectiveAnalysisLimits defaults;
 
-    AnalysisLimitsService(
-            UserRepositoryPort userRepositoryPort,
-            @Value("${platform.analysis.quota.default-day:1}") int defaultDay,
-            @Value("${platform.analysis.quota.default-week:3}") int defaultWeek,
-            @Value("${platform.analysis.quota.default-month:10}") int defaultMonth) {
+    AnalysisLimitsService(UserRepositoryPort userRepositoryPort, AnalysisQuotaProperties analysisQuotaProperties) {
         this.userRepositoryPort = userRepositoryPort;
-        if (!ordered(defaultDay, defaultWeek, defaultMonth)) {
+        int day = analysisQuotaProperties.defaultDay();
+        int week = analysisQuotaProperties.defaultWeek();
+        int month = analysisQuotaProperties.defaultMonth();
+        if (!ordered(day, week, month)) {
             throw new IllegalArgumentException(
                     "platform.analysis.quota.default-day, -week, -month must satisfy 0 <= day <= week <= month but are "
-                            + defaultDay + ", " + defaultWeek + ", " + defaultMonth);
+                            + day + ", " + week + ", " + month);
         }
-        this.defaults = new EffectiveAnalysisLimits(defaultDay, defaultWeek, defaultMonth);
+        this.defaults = new EffectiveAnalysisLimits(day, week, month);
     }
 
     @Override
@@ -42,9 +43,9 @@ class AnalysisLimitsService implements GetAnalysisLimitsPort {
 
     EffectiveAnalysisLimits effective(AnalysisLimits limits) {
         return new EffectiveAnalysisLimits(
-                limits.day() == null ? defaults.day() : limits.day(),
-                limits.week() == null ? defaults.week() : limits.week(),
-                limits.month() == null ? defaults.month() : limits.month());
+                limits.day().orElse(defaults.day()),
+                limits.week().orElse(defaults.week()),
+                limits.month().orElse(defaults.month()));
     }
 
     void validate(AnalysisLimits limits) {

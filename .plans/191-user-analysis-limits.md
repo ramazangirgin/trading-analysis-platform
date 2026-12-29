@@ -25,17 +25,17 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 - **Permission** `ANALYSIS_UNLIMITED` (`analysis:unlimited`), granted to ADMIN only: `V11` adds the
   enum value, `V12` grants it.
-- **`AnalysisLimits`** (identity `core.model`): a record of three `Integer`s `day`, `week`, `month`,
-  `null` meaning "platform default". `null` instead of the issue's `OptionalInt`: the same shape
-  goes through the embeddable, the PATCH body and the DTO without converters.
+- **`AnalysisLimits`** (identity `core.model`): a record of three `OptionalInt`s `day`, `week`,
+  `month`, empty meaning "platform default". The embeddable and the DTO keep `Integer`, converted by
+  the mappers. The optional fields of `UpdateUserRequest` are `Optional`, never null.
 - **Columns** `ANALYSIS_LIMIT_DAY`, `ANALYSIS_LIMIT_WEEK`, `ANALYSIS_LIMIT_MONTH` on `USERS`,
   nullable `INTEGER` (`V13`), mapped as one `AnalysisLimitsEmbeddable`. Hibernate reads an embeddable
-  whose columns are all `NULL` as `null`, so the mapper to `AnalysisLimits` returns a record of three
-  `null`s for it (`nullValueMappingStrategy = RETURN_DEFAULT`): `User.analysisLimits` is never null.
+  whose columns are all `NULL` as `null`, so the hand-written mapper to `AnalysisLimits` returns a record
+  of three empty values for it: `User.analysisLimits` is never null.
 - **No `CHECK` constraint** (the issue asks for `CHECK >= 0`): the naming convention has no name for
   one and its test reports any, and the persistence convention keeps value limits in the core. The
   developer decided that the core's validation is enough.
-- **Defaults** `platform.analysis.quota.default-day` / `-week` / `-month` belong to the identity core,
+- **Defaults** `platform.analysis.quota.default-day` / `-week` / `-month` belong to the identity core (`AnalysisQuotaProperties` in `core.config`),
   because it validates the limits with the defaults filled in and shows the effective ones. The new
   `AnalysisLimitsService` holds them, fails the start unless 0 ≤ day ≤ week ≤ month, and implements
   the inbound port `GetAnalysisLimitsPort` (`EffectiveAnalysisLimits effective(UserId)`), which plan 2
@@ -82,7 +82,7 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 - **Files**: `domain/identity/core/.../model/AnalysisLimits.java`, `.../identity/adapter/persistence/entity/AnalysisLimitsEmbeddable.java`, `.../persistence/mapper/AnalysisLimitsEmbeddableToAnalysisLimitsMapper.java`, `.../persistence/mapper/AnalysisLimitsToAnalysisLimitsEmbeddableMapper.java`, `.../persistence/migration/V13__add_analysis_limits.sql`, `.../persistence/mapper/AnalysisLimitsEmbeddableToAnalysisLimitsMapperTest.java`
 - **Steps**:
   - [x] Add the types, the mappers and the migration, not yet used by `User`
-- **Tests**: the mapper test: a `null` embeddable gives three `null`s, set values are kept
+- **Tests**: the mapper test: a `null` embeddable gives three empty values, set values are kept
 
 ### WP3: Limits on User
 
@@ -114,7 +114,7 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 - **Status**: done
 - **Depends on**: WP4
-- **Files**: `domain/identity/core/.../inbound/ManageUsersPort.java`, `.../core/model/UserAccount.java`, `.../core/service/UserManagementService.java`, `.../core/service/UserManagementServiceTest.java`, `bff/impl/.../UsersApiDelegateImpl.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapperTest.java`
+- **Files**: `domain/identity/core/.../inbound/ManageUsersPort.java`, `.../core/model/UserAccount.java`, `.../core/service/UserManagementService.java`, `.../core/service/UserManagementServiceTest.java`, `bff/impl/.../UsersApiDelegateImpl.java`
 - **Steps**:
   - [x] Extend `update` and `UserAccount`; the delegate passes `Optional.empty()` until WP6
 - **Tests**: `UserManagementServiceTest`: limits set, reset to the default, unchanged when not given,
@@ -125,7 +125,7 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
 
 - **Status**: done
 - **Depends on**: WP5
-- **Files**: `bff/api/.../model/AnalysisLimitsDto.java`, `bff/api/.../model/UpdateUserRequest.java`, `bff/api/.../model/UserDto.java`, `bff/impl/.../UsersApiDelegateImpl.java`, `bff/impl/.../mapper/AnalysisLimitsDtoToAnalysisLimitsMapper.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapper.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapperTest.java`, `artifact/backend/src/test/.../UsersApiIntegrationTest.java`
+- **Files**: `bff/api/.../model/AnalysisLimitsDto.java`, `bff/api/.../model/UpdateUserRequest.java`, `bff/api/.../model/UserDto.java`, `bff/impl/.../UsersApiDelegateImpl.java`, `bff/impl/.../mapper/AnalysisLimitsDtoToAnalysisLimitsMapper.java`, `bff/impl/.../mapper/UserAccountToUserDtoMapper.java`, `artifact/backend/src/test/.../UsersApiIntegrationTest.java`
 - **Steps**:
   - [x] Accept and return the limits
 - **Tests**: `UsersApiIntegrationTest`: a new user has `null` limits and the configured defaults as

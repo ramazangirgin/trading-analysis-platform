@@ -1,6 +1,7 @@
 package tr.girgin.backend.trading.analysis.platform.domain.identity.core.service;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,7 +90,7 @@ class FirstAdminService implements CreateFirstAdminPort {
                 null,
                 null,
                 Set.of(RoleId.ADMIN),
-                new AnalysisLimits(null, null, null),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 null);
         try {
             userRepositoryPort.save(admin);
