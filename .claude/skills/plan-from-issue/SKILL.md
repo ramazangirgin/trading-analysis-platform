@@ -81,6 +81,8 @@ do not read other plans in `.plans/` as models.
   ([code comments](../../../docs/coding-convention/repository-code-comments.md)), and Checkstyle
   asks for the Javadoc it requires. Never plan a comment on a table, a column or a migration, nor a
   comment that explains a design decision the plan already records.
+- **Mapper tests** ([mapper tests](../../../docs/coding-convention/backend-java-package-structure.md#mapper-tests)):
+  never plan a test for a mapper that MapStruct generates, only for hand-written mapper logic.
 - **REST endpoints** ([REST endpoints](../../../docs/coding-convention/backend-java-rest-api.md)):
   for every new or changed BFF endpoint, the plan names its success status and return type, and
   where each error is answered. An endpoint that only answers `200` returns its DTO, never

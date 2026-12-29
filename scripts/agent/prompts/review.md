@@ -40,6 +40,9 @@ files around it. Read the documents "What to read" below names before judging it
     "all rows where …" with a value the adapter fills in): `MAJOR`.
 - **Tests**: missing tests for new behaviour, tests that do not prove what they claim, weakened or
   deleted tests.
+  A mapper that MapStruct generates needs no test
+  (`docs/coding-convention/backend-java-package-structure.md#mapper-tests`): its absence is no
+  finding, and a test class or method added for one is a `MINOR` finding.
 - **Docs and screenshots**: the change is documented in this pull request. Every item under the
   plan's "Docs to update" is done; and independently of the plan: a new user-visible feature is
   described in the topic file of `docs/` where users look for it (the README links it); a new page
