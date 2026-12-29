@@ -18,8 +18,7 @@ public interface ManageUsersPort {
 
     CreatedUserAccount create(String username, Set<RoleId> roleIds, Optional<String> password);
 
-    // An empty argument leaves its part unchanged. Given limits replace all three stored values. A null
-    // expectedVersion applies the change to what is stored.
+    // An empty argument leaves its part unchanged. A null expectedVersion applies the change to what is stored.
     UserAccount update(
             UserId actor,
             UserId target,
