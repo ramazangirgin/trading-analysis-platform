@@ -44,8 +44,10 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   `RUNNER_START_FAILED`, `PLATFORM_RESTARTED` and `INCOMPLETE_REPORT`, which an import of report files
   without a decision writes) replaces the strings. `ERROR_CODE` becomes the PostgreSQL enum
   `"ANALYSIS"."ANALYSIS_ERROR_CODE"` (migration `V7`, which converts the stored lower-case values).
-  The API's `errorCode` stays a lower-case string and the events' `error_code` stays lower-case, so
-  neither contract changes. Asked for by the developer.
+  The API's `errorCode` is `AnalysisErrorCodeEnumDto`, serialised to the lower-case name, so the
+  frontend gets the value set as a type
+  ([shared types](../docs/coding-convention/repository-shared-types.md)); the events' `error_code`
+  stays lower-case too. The JSON values do not change. Asked for by the developer.
 - **Check**: `StartAnalysisPort.start` and `RerunAnalysisPort.rerun` take an `Optional<RunQuota>`.
   `AnalysisService` checks it inside its `lock`, after `ensureNotActive` and before the insert, with
   the new analysis's `createdAt` as "now".
@@ -199,11 +201,13 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 - **Status**: done
 - **Depends on**: WP3
-- **Files**: `domain/analysis/core/.../model/AnalysisErrorCode.java`, `.../core/model/Analysis.java`, `.../core/service/AnalysisService.java`, `.../core/service/AnalysisTransitionService.java`, `.../core/service/AnalysisQuotaService.java`, `.../core/outbound/persistence/AnalysisRepositoryPort.java`, `domain/analysis/adapter/.../persistence/entity/AnalysisEntity.java`, `.../persistence/AnalysisJpaRepository.java`, `.../persistence/JpaAnalysisRepositoryAdapter.java`, `.../persistence/migration/V7__store_error_code_as_enum.sql`, `bff/impl/.../mapper/AnalysisViewToAnalysisDtoMapper.java`
+- **Files**: `domain/analysis/core/.../model/AnalysisErrorCode.java`, `.../core/model/Analysis.java`, `.../core/service/AnalysisService.java`, `.../core/service/AnalysisTransitionService.java`, `.../core/service/AnalysisQuotaService.java`, `.../core/outbound/persistence/AnalysisRepositoryPort.java`, `domain/analysis/adapter/.../persistence/entity/AnalysisEntity.java`, `.../persistence/AnalysisJpaRepository.java`, `.../persistence/JpaAnalysisRepositoryAdapter.java`, `.../persistence/migration/V7__store_error_code_as_enum.sql`, `bff/impl/.../mapper/AnalysisViewToAnalysisDtoMapper.java`, `bff/impl/.../mapper/AnalysisErrorCodeToAnalysisErrorCodeEnumDtoMapper.java`, `bff/api/.../model/AnalysisErrorCodeEnumDto.java`, `bff/api/.../model/AnalysisDto.java`, `artifact/frontend/openapi.json`, `artifact/frontend/src/shared/api/schema.d.ts`, `artifact/frontend/src/shared/api/types.ts`, `artifact/frontend/src/shared/composables/useLabels.ts`
 - **Steps**:
   - [x] The enum, the migration and the lower-case form at the API and in the events
+  - [x] The API's enum mirror, the regenerated API types and their use in the frontend
 - **Tests**: `V7AnalysisErrorCodeMigrationTest`: every value written at V6 reads as its constant, no
-  code stays none; `JpaAnalysisRepositoryAdapterTest`: every constant can be stored
+  code stays none; `JpaAnalysisRepositoryAdapterTest`: every constant can be stored;
+  `AnalysisSharingIntegrationTest`: every constant is served as its lower-case name
 
 ## Tests
 

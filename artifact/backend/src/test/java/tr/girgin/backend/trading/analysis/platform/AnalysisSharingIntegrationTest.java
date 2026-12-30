@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -160,6 +161,25 @@ class AnalysisSharingIntegrationTest {
             assertError(response, 409, "analysis_not_shareable");
             assertThat(JSON.readTree(response.body()).at("/params/status").asString())
                     .isEqualTo(dto.get("status").asString());
+        }
+    }
+
+    @Test
+    void everyErrorCodeIsServedAsItsLowerCaseName() throws Exception {
+        OwnerId owner = ownerOf(analystAName);
+        for (AnalysisErrorCode errorCode : AnalysisErrorCode.values()) {
+            AnalysisId id = TestAnalyses.newId();
+            analysisRepositoryPort.insert(
+                    TestAnalyses.queued(id, spec("ERR" + errorCode.ordinal()), owner, Instant.now()));
+            analysisRepositoryPort.update(TestAnalyses.finished(
+                    analysisRepositoryPort.findById(id).orElseThrow(),
+                    AnalysisStatus.FAILED,
+                    Instant.now(),
+                    errorCode,
+                    "failed"));
+
+            assertThat(get(analystA, id.value()).get("errorCode").asString())
+                    .isEqualTo(errorCode.name().toLowerCase(Locale.ROOT));
         }
     }
 

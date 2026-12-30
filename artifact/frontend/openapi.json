@@ -1846,7 +1846,14 @@
                         "format": "date-time"
                     },
                     "errorCode": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "runner_error",
+                            "runner_died",
+                            "runner_start_failed",
+                            "platform_restarted",
+                            "incomplete_report"
+                        ]
                     },
                     "errorMessage": {
                         "type": "string"

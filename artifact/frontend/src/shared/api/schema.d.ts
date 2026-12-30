@@ -679,7 +679,8 @@ export interface components {
             startedAt?: string;
             /** Format: date-time */
             endedAt?: string;
-            errorCode?: string;
+            /** @enum {string} */
+            errorCode?: "runner_error" | "runner_died" | "runner_start_failed" | "platform_restarted" | "incomplete_report";
             errorMessage?: string;
             owner?: components["schemas"]["AnalysisOwnerDto"];
             /** @enum {string} */

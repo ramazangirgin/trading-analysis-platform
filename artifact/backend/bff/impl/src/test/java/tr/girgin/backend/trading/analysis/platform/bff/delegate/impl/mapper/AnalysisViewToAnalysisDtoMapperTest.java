@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.AnalysisDto;
+import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.AnalysisErrorCodeEnumDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.AnalysisSourceEnumDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.AnalysisStatusEnumDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.AnalystEnumDto;
@@ -30,7 +31,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Visibility;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapperImpl;
-import tr.girgin.backend.trading.analysis.platform.library.mapper.EnumToLowerCaseNameMapperImpl;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.model.AnalysisOwner;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.model.AnalysisView;
 
@@ -46,7 +46,7 @@ class AnalysisViewToAnalysisDtoMapperTest {
                     new AnalysisIdToStringMapperImpl(),
                     new RunStatsToRunStatsDtoMapperImpl(new DurationToMillisMapperImpl()),
                     new VisibilityToVisibilityEnumDtoMapperImpl(),
-                    new EnumToLowerCaseNameMapperImpl());
+                    new AnalysisErrorCodeToAnalysisErrorCodeEnumDtoMapperImpl());
 
     @Test
     void mapsEveryAnalysisFieldAndTheRights() {
@@ -82,7 +82,7 @@ class AnalysisViewToAnalysisDtoMapperTest {
         assertThat(dto.createdAt()).isEqualTo(CREATED);
         assertThat(dto.startedAt()).isEqualTo(STARTED);
         assertThat(dto.endedAt()).isEqualTo(ENDED);
-        assertThat(dto.errorCode()).isEqualTo("runner_died");
+        assertThat(dto.errorCode()).isEqualTo(AnalysisErrorCodeEnumDto.RUNNER_DIED);
         assertThat(dto.errorMessage()).isEqualTo("message");
         assertThat(dto.visibility()).isEqualTo(VisibilityEnumDto.PUBLIC);
         assertThat(dto.visibilityChangedAt()).isEqualTo(VISIBILITY_CHANGED);

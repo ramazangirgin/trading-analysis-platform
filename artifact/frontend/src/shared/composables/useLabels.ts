@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n'
 import { ApiError } from '@/shared/api/error'
-import type { Analysis } from '@/shared/api/types'
+import type { Analysis, AnalysisErrorCode } from '@/shared/api/types'
 
 /** Upstream agent name ("Market Analyst") -> message key ("market_analyst"). */
 export const agentKey = (agent: string): string => agent.toLowerCase().replace(/ /g, '_')
@@ -34,7 +34,7 @@ export function useLabels() {
     })
   }
 
-  const errorCode = (code: string | null, fallback: string | null): string =>
+  const errorCode = (code: AnalysisErrorCode | null, fallback: string | null): string =>
     code && te(`errors.${code}`) ? t(`errors.${code}`) : (fallback ?? t('errors.unexpected_error'))
 
   const dateTime = (iso: string | null): string =>

@@ -13,6 +13,7 @@ export type Visibility = NonNullable<Schemas['AnalysisDto']['visibility']>
 export type AnalysisScope = NonNullable<
   NonNullable<operations['listAnalyses']['parameters']['query']>['scope']
 >
+export type AnalysisErrorCode = NonNullable<Schemas['AnalysisDto']['errorCode']>
 export type Rating = NonNullable<Schemas['AnalysisDto']['rating']>
 export type Analyst = NonNullable<Schemas['StartAnalysisRequest']['analysts']>[number]
 export type AnalysisSpec = Present<Schemas['AnalysisSpecDto']>
