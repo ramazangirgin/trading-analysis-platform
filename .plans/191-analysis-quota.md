@@ -149,11 +149,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP7: Quota in the frontend's API and model
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP6
 - **Files**: `artifact/frontend/openapi.json`, `artifact/frontend/src/shared/api/schema.d.ts`, `artifact/frontend/src/shared/api/types.ts`, `artifact/frontend/src/features/analysis/api.ts`, `artifact/frontend/src/features/analysis/api.spec.ts`, `artifact/frontend/src/features/analysis/model/quota.ts`, `artifact/frontend/src/features/analysis/model/quota.spec.ts`
 - **Steps**:
-  - [ ] `mise run api-types`; `analysisApi.getQuota()` and the quota model
+  - [x] `mise run api-types`; `analysisApi.getQuota()` and the quota model
 - **Tests**: `quota.spec.ts`: left per window, never below 0 (a limit lowered under the use), the
   blocking window, unlimited; `api.spec.ts`: the path
 

@@ -83,6 +83,11 @@ export type SecretStatus = Present<Schemas['SecretStatusDto']>
 export type UserRole = Present<Schemas['UserRoleDto']>
 export type AnalysisLimits = { day: number | null; week: number | null; month: number | null }
 export type EffectiveAnalysisLimits = { day: number; week: number; month: number }
+export type QuotaWindowUsage = Present<Schemas['QuotaWindowUsageDto']>
+export type QuotaWindow = QuotaWindowUsage['window']
+export type AnalysisQuota = Omit<Present<Schemas['AnalysisQuotaDto']>, 'windows'> & {
+  windows: QuotaWindowUsage[]
+}
 export type User = Omit<
   Present<Schemas['UserDto'], 'lockedUntil' | 'lastLoginAt'>,
   'roles' | 'analysisLimits' | 'effectiveAnalysisLimits'

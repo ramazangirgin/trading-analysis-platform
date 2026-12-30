@@ -1182,6 +1182,26 @@
                     }
                 }
             }
+        },
+        "/api/me/analysis-quota": {
+            "get": {
+                "tags": [
+                    "me-api-controller"
+                ],
+                "operationId": "getAnalysisQuota",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalysisQuotaDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2329,6 +2349,45 @@
                         "items": {
                             "type": "string"
                         }
+                    }
+                }
+            },
+            "AnalysisQuotaDto": {
+                "type": "object",
+                "properties": {
+                    "unlimited": {
+                        "type": "boolean"
+                    },
+                    "windows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuotaWindowUsageDto"
+                        }
+                    }
+                }
+            },
+            "QuotaWindowUsageDto": {
+                "type": "object",
+                "properties": {
+                    "window": {
+                        "type": "string",
+                        "enum": [
+                            "DAY",
+                            "WEEK",
+                            "MONTH"
+                        ]
+                    },
+                    "used": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "resetsAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             }

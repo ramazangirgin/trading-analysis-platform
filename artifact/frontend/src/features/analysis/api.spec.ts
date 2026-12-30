@@ -18,6 +18,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('analysisApi.getQuota', () => {
+  it('reads the quota of the current user', async () => {
+    await analysisApi.getQuota()
+    expect(requestedUrl()).toBe('/api/me/analysis-quota')
+  })
+})
+
 describe('analysisApi.listAnalyses', () => {
   it('asks for nothing special by default', async () => {
     await analysisApi.listAnalyses()
