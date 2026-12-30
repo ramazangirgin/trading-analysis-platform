@@ -24,9 +24,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   (`DAY`, `WEEK`, `MONTH`) and `QuotaWindowUsage(QuotaWindow window, long used, int limit,
   Instant resetsAt)`. "Unlimited" is an empty `Optional<RunQuota>`.
 - **`AnalysisQuotaService`** (analysis `core.service`) holds the rules: which runs count and where the
-  windows start in the zone `platform.analysis.quota.zone` (default `UTC`; an unknown zone fails the
-  start). It implements the inbound port `GetAnalysisQuotaPort`
+  windows start in the configured zone. It implements the inbound port `GetAnalysisQuotaPort`
   (`List<QuotaWindowUsage> usage(OwnerId, RunQuota)`) and gives `AnalysisService` the check.
+- **Zone**: `platform.analysis.quota.zone` (default `UTC`; an unknown zone fails the start) is bound as
+  a `ZoneId` by `QuotaZoneProperties` in a new analysis `core.config` package. It shares the prefix,
+  not the record, with identity's `AnalysisQuotaProperties`: domains are independent.
 - **`runner_error` counts**, also when the cause is not the user's, such as a missing or rejected
   provider key: such a run can have used the LLM budget, and an admin can raise the user's limits.
   Decided by the developer.
@@ -50,15 +52,18 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   that resets last, so the user can start at the time shown. `AnalysisExceptionToResponseEntityMapper`
   answers 429 `analysis_quota_exceeded`, through `DomainExceptionHandler`.
 - **Orchestration**: `GetAnalysisQuotaUseCase` in the new feature `orchestration.analysisquota` turns
-  the user's `GetAnalysisLimitsPort.effective` into an `Optional<RunQuota>` (empty when unlimited)
-  and gives the usage as `model.AnalysisQuota(boolean unlimited, List<QuotaWindowUsage> windows)`,
-  without windows when unlimited. `StartAnalysisWithDefaultsUseCase` and a new
+  the `EffectiveAnalysisLimits` of identity's `GetAnalysisLimitsPort.effective(UserId)` into an
+  `Optional<RunQuota>` (empty when unlimited), taking the `UserId` from the `OwnerId` like
+  `ViewAnalysesUseCase`. It gives the usage as
+  `model.AnalysisQuota(boolean unlimited, List<QuotaWindowUsage> windows)`, whose list is empty when
+  unlimited, never null. `StartAnalysisWithDefaultsUseCase` and a new
   `RerunAnalysisUseCase` in `orchestration.analysisstart` use it. All take `boolean unlimited`, which
   the delegate reads from `CurrentUser.has(ANALYSIS_UNLIMITED)`, like `mayOverrideModels`. The limits
   are read on every start, never from the session.
 - **REST**: `GET /api/me/analysis-quota` (`analysis:run`) answers 200 with `AnalysisQuotaDto`
   (`unlimited`, `windows` of `window`, `used`, `limit`, `resetsAt`), in a new `MeApiController` /
-  `MeApiDelegate` / `MeApiDelegateImpl`; it has no error of its own. `POST /api/analyses` and
+  `MeApiDelegate` / `MeApiDelegateImpl`; it has no error of its own. One generated mapper
+  with one method is enough: MapStruct maps the nested windows itself. `POST /api/analyses` and
   `…/{id}/rerun` keep their 201 and answer the 429 above.
 - **Frontend**: `features/analysis/model/quota.ts` works out what is left per window and which window
   blocks, by the same order as the error. `QuotaNotice.vue` shows "Analyses left: today 1/1, this week
@@ -92,10 +97,10 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 ### WP3: Windows and usage
 
 - **Status**: open
-- **Depends on**: WP1, WP2
-- **Files**: `domain/analysis/core/.../model/RunQuota.java`, `.../core/model/QuotaWindow.java`, `.../core/model/QuotaWindowUsage.java`, `.../core/inbound/GetAnalysisQuotaPort.java`, `.../core/service/AnalysisQuotaService.java`, `.../core/service/AnalysisQuotaServiceTest.java`, `artifact/backend/src/main/resources/application.properties`
+- **Depends on**: WP1, WP2, WP10
+- **Files**: `domain/analysis/core/.../model/RunQuota.java`, `.../core/model/QuotaWindow.java`, `.../core/model/QuotaWindowUsage.java`, `.../core/inbound/GetAnalysisQuotaPort.java`, `.../core/service/AnalysisQuotaService.java`, `.../core/service/AnalysisQuotaServiceTest.java`
 - **Steps**:
-  - [ ] Read the zone from `PLATFORM_ANALYSIS_QUOTA_ZONE`
+  - [ ] Enable `QuotaZoneProperties` on the service, as `AnalysisLimitsService` does with its own
 - **Tests**: `AnalysisQuotaServiceTest` with a test clock: with 1 / 3 / 10 the 2nd run of a day, the
   4th of a week and the 11th of a month are refused, and allowed again after midnight, Monday and the
   1st in the configured zone (one not UTC, one day with a clock change); a week that began in the
@@ -174,14 +179,15 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   analyst can start again. The other tests start at most one run per non-admin user, so the
   production defaults stay in `e2e/start-platform.sh`
 
-### WP10: Zone in the Compose setup
+### WP10: Zone setting
 
 - **Status**: open
-- **Depends on**: WP3
-- **Files**: `deploy/docker-compose.yml`, `deploy/.env.example`
+- **Depends on**: none
+- **Files**: `domain/analysis/core/.../config/QuotaZoneProperties.java`, `artifact/backend/domain/analysis/core/build.gradle.kts`, `artifact/backend/src/main/resources/application.properties`, `deploy/docker-compose.yml`, `deploy/.env.example`
 - **Steps**:
-  - [ ] Pass `PLATFORM_ANALYSIS_QUOTA_ZONE` to the platform, next to the three default limits
-- **Tests**: none of its own; `docker compose config` resolves the default to `UTC`
+  - [ ] Bind the zone and read it from `PLATFORM_ANALYSIS_QUOTA_ZONE`, next to the three default limits
+- **Tests**: none of its own (WP3 tests the windows in a zone); `docker compose config` resolves the
+  default to `UTC`
 
 ## Tests
 
@@ -192,8 +198,9 @@ Each work package's tests.
 | What | Where | Change |
 |---|---|---|
 | Text | `docs/user-guide.md` section "5. Start an analysis" | The remaining analyses, what counts, when the windows reset, that a rerun counts |
-| Text | `docs/user-guide.md` section "3. Log in", the Users paragraph | Remove that the limits are not enforced yet |
-| Text | `docs/login-and-backend.md` section "Login" | `GET /api/me/analysis-quota` and its row in the permission table; 429 `analysis_quota_exceeded` with its params on start and rerun; the zone variable |
+| Text | `docs/user-guide.md` section "3. Log in", the **Limits** paragraph | Remove that the limits are not enforced yet |
+| Text | `docs/login-and-backend.md` section "Login" | `GET /api/me/analysis-quota` and its row in the permission table; 429 `analysis_quota_exceeded` with its params on start and rerun; the zone in the table of the default limits; remove "The limits are not enforced yet." |
+| Text | `docs/docker-compose.md`, the quick start's sentence on the default limits | Name `PLATFORM_ANALYSIS_QUOTA_ZONE` too |
 | Text | `docs/docker-compose.md`, a new section "Upgrading to 6.0.0" (the version the bump gives) above "Upgrading to 5.0.0" | Users without `analysis:unlimited` are limited to 1 / 3 / 10 from now on, runs already started in the current windows included; how to raise the defaults, a user's limits or grant the permission |
 | Screenshot | `docs/screenshots/new-analysis-readonly.png` and `docs/screenshots/light/new-analysis-readonly.png`, retaken | The New analysis form of an ANALYST, now with the remaining analyses |
 
