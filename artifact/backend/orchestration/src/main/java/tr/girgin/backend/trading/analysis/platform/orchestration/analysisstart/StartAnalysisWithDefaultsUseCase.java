@@ -72,7 +72,8 @@ public class StartAnalysisWithDefaultsUseCase {
                         riskRounds.orElse(platform.maxRiskDiscussRounds()),
                         requested.outputLanguage() == null ? "English" : requested.outputLanguage(),
                         Boolean.TRUE.equals(requested.checkpointEnabled())),
-                owner);
+                owner,
+                Optional.empty());
     }
 
     private <T> Optional<T> override(T sent, T platform) {

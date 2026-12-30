@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.config.QuotaZoneProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.RunEventListener;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
@@ -39,6 +41,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunnerPort;
 
+// ClassFanOutComplexity: the doubles and builders of every service's tests live here.
+@SuppressWarnings("checkstyle:ClassFanOutComplexity")
 final class Fakes {
 
     static final OwnerId OWNER = new OwnerId("user-a");
@@ -119,6 +123,7 @@ final class Fakes {
                 new AnalysisTransitionService(analysisSpecService),
                 new AnalysisIdService(),
                 new AnalysisAccessService(),
+                new AnalysisQuotaService(analysisRepositoryPort, clock, new QuotaZoneProperties(ZoneOffset.UTC)),
                 clock,
                 maxConcurrentRuns);
     }

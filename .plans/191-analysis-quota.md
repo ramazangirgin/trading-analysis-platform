@@ -109,14 +109,14 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP4: Check on start and rerun
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP3
 - **Files**: `domain/analysis/core/.../inbound/StartAnalysisPort.java`, `.../core/inbound/RerunAnalysisPort.java`, `.../core/service/AnalysisService.java`, `.../core/service/Fakes.java`, `.../core/service/AnalysisServiceTest.java`, `orchestration/.../analysisstart/StartAnalysisWithDefaultsUseCase.java`, `bff/impl/.../AnalysesApiDelegateImpl.java`, `artifact/backend/src/test/.../TestPlatformHome.java`
 - **Steps**:
-  - [ ] Check the quota under the lock; both callers pass `Optional.empty()` until WP5
-  - [ ] End a run that was asked to stop as `STOPPED` when its runner exits without a report
-  - [ ] Mechanical: the other tests that call the two ports pass `Optional.empty()`
-  - [ ] `TestPlatformHome.register` sets the three default limits to 1000: the integration tests start
+  - [x] Check the quota under the lock; both callers pass `Optional.empty()` until WP5
+  - [x] End a run that was asked to stop as `STOPPED` when its runner exits without a report
+  - [x] Mechanical: the other tests that call the two ports pass `Optional.empty()`
+  - [x] `TestPlatformHome.register` sets the three default limits to 1000: the integration tests start
     several runs as one ANALYST
 - **Tests**: `AnalysisServiceTest`: a refused start inserts and queues nothing; a rerun counts like a
   start; two parallel starts with one credit left give exactly one run; an empty quota never refuses;

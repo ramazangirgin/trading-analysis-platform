@@ -29,5 +29,8 @@ final class TestPlatformHome {
         registry.add("platform.data-dir", home::toString);
         registry.add("platform.results-dir", () -> home.resolve("logs").toString());
         registry.add("platform.cache-dir", () -> home.resolve("cache").toString());
+        registry.add("platform.analysis.quota.default-day", () -> "1000");
+        registry.add("platform.analysis.quota.default-week", () -> "1000");
+        registry.add("platform.analysis.quota.default-month", () -> "1000");
     }
 }

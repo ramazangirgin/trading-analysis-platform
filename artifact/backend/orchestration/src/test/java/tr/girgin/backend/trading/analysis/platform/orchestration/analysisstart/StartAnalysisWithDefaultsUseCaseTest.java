@@ -61,7 +61,7 @@ class StartAnalysisWithDefaultsUseCaseTest {
             new StartAnalysisWithDefaultsUseCase(
                     new ManageAnalysisDefaultsUseCase(new StoredDefaults(), getCatalogPort),
                     getCatalogPort,
-                    (spec, owner) -> {
+                    (spec, owner, _) -> {
                         started.add(spec);
                         return TestAnalyses.queued(new AnalysisId("r_1"), spec, owner, Instant.EPOCH);
                     });

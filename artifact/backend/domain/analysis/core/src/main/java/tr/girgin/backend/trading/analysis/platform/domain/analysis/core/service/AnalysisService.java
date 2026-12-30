@@ -6,9 +6,11 @@ import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +35,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunEventType;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunHandle;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunOutcome;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunQuota;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.credentials.CredentialsPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.eventstore.EventStorePort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.persistence.AnalysisRepositoryPort;
@@ -68,6 +71,7 @@ class AnalysisService
     private final AnalysisTransitionService analysisTransitionService;
     private final AnalysisIdService analysisIdService;
     private final AnalysisAccessService analysisAccessService;
+    private final AnalysisQuotaService analysisQuotaService;
     private final Clock clock;
     private final int maxConcurrentRuns;
 
@@ -76,6 +80,8 @@ class AnalysisService
     private final Deque<AnalysisId> queue = new ArrayDeque<>();
     private final Map<AnalysisId, RunHandle> running = new HashMap<>();
     private final Map<AnalysisId, AnalysisSpec> active = new LinkedHashMap<>();
+    // Guarded by lock. A killed runner reports no end, and a stopped run must still count against the quota.
+    private final Set<AnalysisId> stopRequested = new HashSet<>();
 
     @SuppressWarnings("checkstyle:ParameterNumber") // constructor injection of the collaborators above
     AnalysisService(
@@ -88,6 +94,7 @@ class AnalysisService
             AnalysisTransitionService analysisTransitionService,
             AnalysisIdService analysisIdService,
             AnalysisAccessService analysisAccessService,
+            AnalysisQuotaService analysisQuotaService,
             Clock clock,
             @Value("${platform.analysis.max-concurrent-runs:2}") int maxConcurrentRuns) {
         if (maxConcurrentRuns < 1) {
@@ -102,6 +109,7 @@ class AnalysisService
         this.analysisTransitionService = analysisTransitionService;
         this.analysisIdService = analysisIdService;
         this.analysisAccessService = analysisAccessService;
+        this.analysisQuotaService = analysisQuotaService;
         this.clock = clock;
         this.maxConcurrentRuns = maxConcurrentRuns;
     }
@@ -156,12 +164,13 @@ class AnalysisService
     }
 
     @Override
-    public Analysis start(AnalysisSpec requested, OwnerId owner) {
+    public Analysis start(AnalysisSpec requested, OwnerId owner, Optional<RunQuota> quota) {
         AnalysisSpec spec = analysisSpecService.normalized(requested);
         analysisSpecService.validate(spec, LocalDate.now(clock));
         Analysis analysis = analysisTransitionService.queued(analysisIdService.newId(), spec, owner, clock.instant());
         synchronized (lock) {
             ensureNotActive(spec);
+            quota.ifPresent(limits -> analysisQuotaService.check(owner, limits, analysis.createdAt()));
             analysisRepositoryPort.insert(analysis);
             queue.addLast(analysis.id());
             active.put(analysis.id(), spec);
@@ -172,8 +181,8 @@ class AnalysisService
     }
 
     @Override
-    public Analysis rerun(AnalysisId id, AnalysisAccess access) {
-        return start(getManaged(id, access).spec(), access.user());
+    public Analysis rerun(AnalysisId id, AnalysisAccess access, Optional<RunQuota> quota) {
+        return start(getManaged(id, access).spec(), access.user(), quota);
     }
 
     @Override
@@ -187,6 +196,9 @@ class AnalysisService
                 return get(id);
             }
             handle = running.get(id);
+            if (handle != null) {
+                stopRequested.add(id);
+            }
         }
         if (handle == null) {
             throw new AnalysisException(
@@ -361,7 +373,11 @@ class AnalysisService
             synchronized (lock) {
                 running.remove(id);
                 active.remove(id);
-                if (!finishedReported) {
+                boolean stopAsked = stopRequested.remove(id);
+                if (!finishedReported && stopAsked) {
+                    log.info("{} exited with code {} after it was asked to stop", id.value(), exitCode);
+                    end(get(id), RunOutcome.STOPPED, null, null);
+                } else if (!finishedReported) {
                     log.warn("{} exited with code {} without reporting an end", id.value(), exitCode);
                     end(get(id), RunOutcome.FAILED, RUNNER_DIED, "Runner exited with code " + exitCode);
                 } else {
