@@ -26,7 +26,8 @@ public interface AnalysisExceptionToResponseEntityMapper {
                 || source.error() == AnalysisError.NOT_SHAREABLE
                 || source.error() == AnalysisError.QUOTA_EXCEEDED) {
             // "forbidden" alone is the code of a missing endpoint permission; not_shareable is
-            // prefixed to sit with the other sharing codes
+            // prefixed to sit with the other sharing codes; quota_exceeded is prefixed to tell it
+            // from the platform's other 429 codes
             code = "analysis_" + code;
         }
         return ResponseEntity.status(status).body(new ApiErrorDto(code, source.getMessage(), source.params()));
