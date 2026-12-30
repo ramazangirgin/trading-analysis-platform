@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n'
 import { ApiError } from '@/shared/api/error'
-import type { Analysis } from '@/shared/api/types'
+import type { Analysis, AnalysisErrorCode } from '@/shared/api/types'
 
 /** Upstream agent name ("Market Analyst") -> message key ("market_analyst"). */
 export const agentKey = (agent: string): string => agent.toLowerCase().replace(/ /g, '_')
@@ -18,12 +18,23 @@ export function useLabels() {
 
   const error = (e: unknown): string => {
     if (e instanceof ApiError) {
+      if (e.errorCode === 'analysis_quota_exceeded') return quotaError(e)
       return te(`errors.${e.errorCode}`) ? t(`errors.${e.errorCode}`, e.params) : e.message
     }
     return t('errors.unexpected_error')
   }
 
-  const errorCode = (code: string | null, fallback: string | null): string =>
+  const quotaError = (e: ApiError): string => {
+    const window = t(`quota.windows.${e.params.window}`)
+    const key = Number(e.params.limit) === 0 ? 'analysis_quota_forbidden' : e.errorCode
+    return t(`errors.${key}`, {
+      ...e.params,
+      window,
+      resetsAt: dateTime(String(e.params.resetsAt)),
+    })
+  }
+
+  const errorCode = (code: AnalysisErrorCode | null, fallback: string | null): string =>
     code && te(`errors.${code}`) ? t(`errors.${code}`) : (fallback ?? t('errors.unexpected_error'))
 
   const dateTime = (iso: string | null): string =>

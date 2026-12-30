@@ -13,7 +13,8 @@ import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.mo
         uses = {
             AnalysisIdToStringMapper.class,
             RunStatsToRunStatsDtoMapper.class,
-            VisibilityToVisibilityEnumDtoMapper.class
+            VisibilityToVisibilityEnumDtoMapper.class,
+            AnalysisErrorCodeToAnalysisErrorCodeEnumDtoMapper.class
         })
 public interface AnalysisViewToAnalysisDtoMapper {
 

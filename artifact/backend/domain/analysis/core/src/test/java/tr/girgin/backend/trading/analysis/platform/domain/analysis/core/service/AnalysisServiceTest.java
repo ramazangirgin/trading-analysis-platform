@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -15,6 +16,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exceptio
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisScope;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
@@ -51,7 +53,7 @@ class AnalysisServiceTest {
     }
 
     private Analysis start(AnalysisSpec spec) {
-        return analysisService.start(spec, Fakes.OWNER);
+        return analysisService.start(spec, Fakes.OWNER, Optional.empty());
     }
 
     private Analysis get(AnalysisId id) {
@@ -239,7 +241,7 @@ class AnalysisServiceTest {
 
         Analysis failed = get(id);
         assertThat(failed.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(failed.errorCode()).isEqualTo(AnalysisService.RUNNER_ERROR);
+        assertThat(failed.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_ERROR);
         assertThat(failed.errorMessage()).isEqualTo("RuntimeError: provider exploded");
     }
 
@@ -252,11 +254,11 @@ class AnalysisServiceTest {
 
         Analysis died = get(id);
         assertThat(died.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(died.errorCode()).isEqualTo(AnalysisService.RUNNER_DIED);
+        assertThat(died.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_DIED);
         assertThat(eventStore.read(id, 0)).singleElement().satisfies(e -> {
             assertThat(e.type()).isEqualTo(RunEventType.RUN_FINISHED);
             assertThat(e.seq()).isEqualTo(1);
-            assertThat(e.payload()).containsEntry("error_code", AnalysisService.RUNNER_DIED);
+            assertThat(e.payload()).containsEntry("error_code", "runner_died");
         });
     }
 
@@ -267,7 +269,7 @@ class AnalysisServiceTest {
         Analysis analysis = start(Fakes.spec("NVDA"));
 
         assertThat(analysis.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(analysis.errorCode()).isEqualTo(AnalysisService.RUNNER_START_FAILED);
+        assertThat(analysis.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_START_FAILED);
         assertThat(analysis.errorMessage()).isEqualTo("python not found");
     }
 
@@ -309,7 +311,7 @@ class AnalysisServiceTest {
         runner.sink(first.id()).onEvent(Fakes.finished(1, RunOutcome.COMPLETED, null));
         runner.sink(first.id()).onExit(0);
 
-        Analysis again = analysisService.rerun(first.id(), Fakes.OWN);
+        Analysis again = analysisService.rerun(first.id(), Fakes.OWN, Optional.empty());
 
         assertThat(again.id()).isNotEqualTo(first.id());
         assertThat(again.spec()).isEqualTo(first.spec());
@@ -321,7 +323,7 @@ class AnalysisServiceTest {
         runner.sink(first.id()).onEvent(Fakes.finished(1, RunOutcome.COMPLETED, null));
         runner.sink(first.id()).onExit(0);
 
-        Analysis again = analysisService.rerun(first.id(), Fakes.EVERYONE);
+        Analysis again = analysisService.rerun(first.id(), Fakes.EVERYONE, Optional.empty());
 
         assertThat(again.owner()).isEqualTo(Fakes.OTHER);
         assertThat(get(first.id()).owner()).isEqualTo(Fakes.OWNER);
@@ -335,7 +337,7 @@ class AnalysisServiceTest {
 
         Analysis failed = get(orphan.id());
         assertThat(failed.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(failed.errorCode()).isEqualTo(AnalysisService.PLATFORM_RESTARTED);
+        assertThat(failed.errorCode()).isEqualTo(AnalysisErrorCode.PLATFORM_RESTARTED);
         assertThat(eventStore.read(orphan.id(), 0))
                 .last()
                 .satisfies(e -> assertThat(e.type()).isEqualTo(RunEventType.RUN_FINISHED));
@@ -418,7 +420,7 @@ class AnalysisServiceTest {
     @Test
     void listsOnlyTheCallersRunsInTheMineScope() {
         Analysis mine = start(Fakes.spec("NVDA"));
-        analysisService.start(Fakes.spec("MU"), Fakes.OTHER);
+        analysisService.start(Fakes.spec("MU"), Fakes.OTHER, Optional.empty());
 
         assertThat(analysisListService.list(Fakes.ALL, AnalysisScope.MINE, Fakes.OWN))
                 .extracting(Analysis::id)
@@ -434,8 +436,8 @@ class AnalysisServiceTest {
     @Test
     void listsEveryonesRunsInTheAllScopeWithAllUsers() {
         start(Fakes.spec("NVDA"));
-        analysisService.start(Fakes.spec("MU"), Fakes.OTHER);
-        analysisService.start(Fakes.spec("GOOG"), Fakes.OTHER);
+        analysisService.start(Fakes.spec("MU"), Fakes.OTHER, Optional.empty());
+        analysisService.start(Fakes.spec("GOOG"), Fakes.OTHER, Optional.empty());
 
         assertThat(analysisListService.list(Fakes.ALL, AnalysisScope.ALL, Fakes.EVERYONE))
                 .hasSize(3);
@@ -447,7 +449,7 @@ class AnalysisServiceTest {
     @Test
     void theAllScopeIsTheMineScopeWithoutAllUsers() {
         Analysis mine = start(Fakes.spec("NVDA"));
-        analysisService.start(Fakes.spec("MU"), Fakes.OTHER);
+        analysisService.start(Fakes.spec("MU"), Fakes.OTHER, Optional.empty());
 
         assertThat(analysisListService.list(Fakes.ALL, AnalysisScope.ALL, Fakes.OWN))
                 .extracting(Analysis::id)
@@ -459,7 +461,7 @@ class AnalysisServiceTest {
         Analysis ownPublic = publicRun("NVDA", Fakes.OWNER);
         Analysis othersPublic = publicRun("MU", Fakes.OTHER);
         Analysis othersPartial = sharedRun("AMD", Fakes.OTHER, Visibility.PARTIAL);
-        Analysis othersPrivate = analysisService.start(Fakes.spec("GOOG"), Fakes.OTHER);
+        Analysis othersPrivate = analysisService.start(Fakes.spec("GOOG"), Fakes.OTHER, Optional.empty());
 
         assertThat(analysisListService.list(Fakes.ALL, AnalysisScope.SHARED, Fakes.OWN))
                 .extracting(Analysis::id)
@@ -502,7 +504,7 @@ class AnalysisServiceTest {
 
             assertThat(analysisService.get(shared.id(), Fakes.OTHERS).id()).isEqualTo(shared.id());
             assertNotFound(() -> analysisService.stop(shared.id(), Fakes.OTHERS), shared.id());
-            assertNotFound(() -> analysisService.rerun(shared.id(), Fakes.OTHERS), shared.id());
+            assertNotFound(() -> analysisService.rerun(shared.id(), Fakes.OTHERS, Optional.empty()), shared.id());
         }
     }
 
@@ -510,7 +512,10 @@ class AnalysisServiceTest {
     void aRerunOfAPublicRunIsPrivate() {
         Analysis shared = publicRun("NVDA", Fakes.OWNER);
 
-        assertThat(analysisService.rerun(shared.id(), Fakes.OWN).visibility()).isEqualTo(Visibility.PRIVATE);
+        assertThat(analysisService
+                        .rerun(shared.id(), Fakes.OWN, Optional.empty())
+                        .visibility())
+                .isEqualTo(Visibility.PRIVATE);
     }
 
     private Analysis publicRun(String ticker, OwnerId owner) {
@@ -518,7 +523,7 @@ class AnalysisServiceTest {
     }
 
     private Analysis sharedRun(String ticker, OwnerId owner, Visibility visibility) {
-        Analysis run = analysisService.start(Fakes.spec(ticker), owner);
+        Analysis run = analysisService.start(Fakes.spec(ticker), owner, Optional.empty());
         runner.sink(run.id()).onEvent(Fakes.finished(1, RunOutcome.COMPLETED, null));
         runner.sink(run.id()).onExit(0);
         Analysis shared = Fakes.withVisibility(repository.rows.get(run.id()), visibility, NOW);
@@ -532,7 +537,7 @@ class AnalysisServiceTest {
 
         assertNotFound(() -> analysisService.get(id, Fakes.OTHERS), id);
         assertNotFound(() -> analysisService.stop(id, Fakes.OTHERS), id);
-        assertNotFound(() -> analysisService.rerun(id, Fakes.OTHERS), id);
+        assertNotFound(() -> analysisService.rerun(id, Fakes.OTHERS, Optional.empty()), id);
         assertThat(runner.stopped).isEmpty();
         assertThat(repository.rows).hasSize(1);
     }
@@ -555,7 +560,8 @@ class AnalysisServiceTest {
         assertThat(runner.stopped).hasSize(1);
         runner.sink(id).onEvent(Fakes.finished(1, RunOutcome.STOPPED, null));
         runner.sink(id).onExit(0);
-        assertThat(analysisService.rerun(id, Fakes.EVERYONE).owner()).isEqualTo(Fakes.OTHER);
+        assertThat(analysisService.rerun(id, Fakes.EVERYONE, Optional.empty()).owner())
+                .isEqualTo(Fakes.OTHER);
     }
 
     @Test
