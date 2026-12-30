@@ -27,7 +27,9 @@ when an analysis starts comes with plan 2, `191-analysis-quota`.
   enum value, `V12` grants it.
 - **`AnalysisLimits`** (identity `core.model`): a record of three `OptionalInt`s `day`, `week`,
   `month`, empty meaning "platform default". The embeddable and the DTO keep `Integer`, converted by
-  the mappers. The optional fields of `UpdateUserRequest` are `Optional`, never null.
+  the mappers. The change fields of `UpdateUserRequest` (`roleIds`, `enabled`,
+  `analysisLimits`) are `Optional`, never null; `version` stays a nullable `Long` like in the other
+  update requests and in `ManageUsersPort.update`.
 - **Columns** `ANALYSIS_LIMIT_DAY`, `ANALYSIS_LIMIT_WEEK`, `ANALYSIS_LIMIT_MONTH` on `USERS`,
   nullable `INTEGER` (`V13`), mapped as one `AnalysisLimitsEmbeddable`. Hibernate reads an embeddable
   whose columns are all `NULL` as `null`, so the hand-written mapper to `AnalysisLimits` returns a record
