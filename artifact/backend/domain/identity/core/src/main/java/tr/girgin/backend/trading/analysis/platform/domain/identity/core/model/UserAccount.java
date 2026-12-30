@@ -16,4 +16,6 @@ public record UserAccount(
         Optional<Instant> lastLoginAt,
         Instant createdAt,
         Instant updatedAt,
+        AnalysisLimits analysisLimits,
+        EffectiveAnalysisLimits effectiveAnalysisLimits,
         Long version) {}

@@ -7,9 +7,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
@@ -35,6 +37,7 @@ class LoginLockoutServiceTest {
                 NOW,
                 NOW,
                 roles,
+                new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50)),
                 3L);
     }
 
@@ -67,6 +70,7 @@ class LoginLockoutServiceTest {
                         NOW,
                         NOW,
                         roles,
+                        user.analysisLimits(),
                         3L));
     }
 

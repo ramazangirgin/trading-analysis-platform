@@ -14,4 +14,6 @@ public record UserDto(
         Instant lastLoginAt,
         Instant createdAt,
         Instant updatedAt,
+        AnalysisLimitsDto analysisLimits,
+        AnalysisLimitsDto effectiveAnalysisLimits,
         Long version) {}

@@ -9,7 +9,13 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 import tr.girgin.backend.trading.analysis.platform.library.mapper.OptionalInstantToInstantMapper;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.SharedMapperConfig;
 
-@Mapper(config = SharedMapperConfig.class, uses = OptionalInstantToInstantMapper.class)
+@Mapper(
+        config = SharedMapperConfig.class,
+        uses = {
+            OptionalInstantToInstantMapper.class,
+            AnalysisLimitsToAnalysisLimitsDtoMapper.class,
+            EffectiveAnalysisLimitsToAnalysisLimitsDtoMapper.class
+        })
 public interface UserAccountToUserDtoMapper {
 
     @Mapping(target = "id", source = "id.value")

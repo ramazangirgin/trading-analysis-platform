@@ -106,6 +106,7 @@ final class InMemoryUserRepository implements UserRepositoryPort {
                         now,
                         now,
                         user.roleIds(),
+                        user.analysisLimits(),
                         1L)
                 : user;
         saved.add(stored);

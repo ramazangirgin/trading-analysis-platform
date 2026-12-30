@@ -36,6 +36,7 @@ final class TestUsers {
                 user.createdAt(),
                 user.updatedAt(),
                 roleIds,
+                user.analysisLimits(),
                 user.version());
     }
 }

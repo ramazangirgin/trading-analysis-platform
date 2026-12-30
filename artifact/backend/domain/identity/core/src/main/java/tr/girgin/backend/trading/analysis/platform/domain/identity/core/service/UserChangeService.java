@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
@@ -30,6 +31,7 @@ class UserChangeService {
                 user.createdAt(),
                 user.updatedAt(),
                 Set.copyOf(roleIds),
+                user.analysisLimits(),
                 user.version());
     }
 
@@ -46,6 +48,24 @@ class UserChangeService {
                 user.createdAt(),
                 user.updatedAt(),
                 user.roleIds(),
+                user.analysisLimits(),
+                user.version());
+    }
+
+    User withAnalysisLimits(User user, AnalysisLimits analysisLimits) {
+        return new User(
+                user.id(),
+                user.username(),
+                user.passwordHash(),
+                user.enabled(),
+                user.mustChangePassword(),
+                user.failedLoginCount(),
+                user.lockedUntil(),
+                user.lastLoginAt(),
+                user.createdAt(),
+                user.updatedAt(),
+                user.roleIds(),
+                analysisLimits,
                 user.version());
     }
 
@@ -62,6 +82,7 @@ class UserChangeService {
                 user.createdAt(),
                 user.updatedAt(),
                 user.roleIds(),
+                user.analysisLimits(),
                 user.version());
     }
 
@@ -78,6 +99,7 @@ class UserChangeService {
                 user.createdAt(),
                 user.updatedAt(),
                 user.roleIds(),
+                user.analysisLimits(),
                 user.version());
     }
 
@@ -94,6 +116,7 @@ class UserChangeService {
                 user.createdAt(),
                 user.updatedAt(),
                 user.roleIds(),
+                user.analysisLimits(),
                 user.version());
     }
 }

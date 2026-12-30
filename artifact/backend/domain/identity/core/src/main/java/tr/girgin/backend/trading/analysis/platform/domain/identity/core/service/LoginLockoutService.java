@@ -52,6 +52,7 @@ class LoginLockoutService {
                 user.createdAt(),
                 user.updatedAt(),
                 user.roleIds(),
+                user.analysisLimits(),
                 user.version());
     }
 

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
 import tools.jackson.databind.JsonNode;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
@@ -16,6 +17,15 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Ro
 class UsersApiIntegrationTest extends UsersApiTestBase {
 
     private static final String NEW_PASSWORD = "a brand new password";
+
+    @Value("${platform.analysis.quota.default-day}")
+    private int defaultDay;
+
+    @Value("${platform.analysis.quota.default-week}")
+    private int defaultWeek;
+
+    @Value("${platform.analysis.quota.default-month}")
+    private int defaultMonth;
 
     private static List<String[]> endpoints() {
         String id = UUID.randomUUID().toString();
@@ -321,6 +331,96 @@ class UsersApiIntegrationTest extends UsersApiTestBase {
 
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(errorCode(response)).isEqualTo("invalid_request");
+    }
+
+    @Test
+    void aNewUserHasNoLimitsOfTheirOwnAndTheConfiguredDefaultsAsEffectiveOnes() throws Exception {
+        TestSession admin = admin();
+        String id = newAccount(RoleId.VIEWER).id();
+
+        JsonNode user = getUser(admin, id);
+
+        assertThat(user.get("analysisLimits").get("day").isNull()).isTrue();
+        assertThat(user.get("analysisLimits").get("week").isNull()).isTrue();
+        assertThat(user.get("analysisLimits").get("month").isNull()).isTrue();
+        assertThat(user.get("effectiveAnalysisLimits").get("day").asInt()).isEqualTo(defaultDay);
+        assertThat(user.get("effectiveAnalysisLimits").get("week").asInt()).isEqualTo(defaultWeek);
+        assertThat(user.get("effectiveAnalysisLimits").get("month").asInt()).isEqualTo(defaultMonth);
+    }
+
+    @Test
+    void aPatchSetsTheLimitsAndAnEmptyRecordResetsThemToTheDefaults() throws Exception {
+        TestSession admin = admin();
+        String id = newAccount(RoleId.VIEWER).id();
+
+        HttpResponse<String> set =
+                admin.send("PATCH", "/api/users/" + id, "{\"analysisLimits\":{\"day\":5,\"week\":20,\"month\":50}}");
+
+        assertThat(set.statusCode()).isEqualTo(200);
+        JsonNode stored = getUser(admin, id);
+        assertThat(stored.get("analysisLimits").get("day").asInt()).isEqualTo(5);
+        assertThat(stored.get("analysisLimits").get("week").asInt()).isEqualTo(20);
+        assertThat(stored.get("analysisLimits").get("month").asInt()).isEqualTo(50);
+        assertThat(stored.get("effectiveAnalysisLimits").get("month").asInt()).isEqualTo(50);
+
+        HttpResponse<String> reset = admin.send("PATCH", "/api/users/" + id, "{\"analysisLimits\":{}}");
+
+        assertThat(reset.statusCode()).isEqualTo(200);
+        JsonNode defaults = getUser(admin, id);
+        assertThat(defaults.get("analysisLimits").get("day").isNull()).isTrue();
+        assertThat(defaults.get("effectiveAnalysisLimits").get("day").asInt()).isEqualTo(defaultDay);
+        assertThat(defaults.get("effectiveAnalysisLimits").get("month").asInt()).isEqualTo(defaultMonth);
+    }
+
+    @Test
+    void aDayLimitAboveTheWeekLimitIs400() throws Exception {
+        TestSession admin = admin();
+        String id = newAccount(RoleId.VIEWER).id();
+
+        HttpResponse<String> response =
+                admin.send("PATCH", "/api/users/" + id, "{\"analysisLimits\":{\"day\":30,\"week\":20,\"month\":50}}");
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(errorCode(response)).isEqualTo("invalid_limits");
+    }
+
+    @Test
+    void aStaleVersionOnALimitsChangeIs409() throws Exception {
+        TestSession admin = admin();
+        String id = newAccount(RoleId.VIEWER).id();
+        long stale = getUser(admin, id).get("version").asLong();
+        assertThat(admin.send("PATCH", "/api/users/" + id, "{\"analysisLimits\":{\"day\":2}}")
+                        .statusCode())
+                .isEqualTo(200);
+
+        HttpResponse<String> response =
+                admin.send("PATCH", "/api/users/" + id, "{\"analysisLimits\":{\"day\":3},\"version\":" + stale + "}");
+
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(errorCode(response)).isEqualTo("concurrent_update");
+    }
+
+    @Test
+    void aCallerWithoutUserManageCannotChangeLimits() throws Exception {
+        TestSession reader = userWithPermissions(Permission.USER_READ);
+        String id = newAccount(RoleId.VIEWER).id();
+
+        HttpResponse<String> response = reader.send("PATCH", "/api/users/" + id, "{\"analysisLimits\":{\"day\":2}}");
+
+        assertThat(response.statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void aLimitsChangeKeepsTheSessionOfTheUser() throws Exception {
+        TestSession admin = admin();
+        Account account = newAccount(RoleId.ADMIN);
+        TestSession target = login(account);
+
+        HttpResponse<String> response = admin.send(
+                "PATCH", "/api/users/" + account.id(), "{\"analysisLimits\":{\"day\":2,\"week\":4,\"month\":8}}");
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(target.send("GET", "/api/users", null).statusCode()).isEqualTo(200);
     }
 
     @Test

@@ -81,14 +81,23 @@ export type CurrentUser = Present<Schemas['CurrentUserDto']>
 export type ChangePasswordRequest = Present<Schemas['ChangePasswordRequest']>
 export type SecretStatus = Present<Schemas['SecretStatusDto']>
 export type UserRole = Present<Schemas['UserRoleDto']>
-export type User = Omit<Present<Schemas['UserDto'], 'lockedUntil' | 'lastLoginAt'>, 'roles'> & {
+export type AnalysisLimits = { day: number | null; week: number | null; month: number | null }
+export type EffectiveAnalysisLimits = { day: number; week: number; month: number }
+export type User = Omit<
+  Present<Schemas['UserDto'], 'lockedUntil' | 'lastLoginAt'>,
+  'roles' | 'analysisLimits' | 'effectiveAnalysisLimits'
+> & {
   roles: UserRole[]
+  analysisLimits: AnalysisLimits
+  effectiveAnalysisLimits: EffectiveAnalysisLimits
 }
 export type Role = Present<Schemas['RoleDto'], 'description'>
 export type CreateRoleRequest = Schemas['CreateRoleRequest']
 export type UpdateRoleRequest = Schemas['UpdateRoleRequest']
 export type CreateUserRequest = Schemas['CreateUserRequest']
-export type UpdateUserRequest = Schemas['UpdateUserRequest']
+export type UpdateUserRequest = Omit<Schemas['UpdateUserRequest'], 'analysisLimits'> & {
+  analysisLimits?: AnalysisLimits
+}
 export type CreatedUser = { user: User; oneTimePassword: string | null }
 export type OneTimePassword = { oneTimePassword: string | null }
 export type AnalysisDefaults = Present<Schemas['AnalysisDefaultsDto'], 'version'>

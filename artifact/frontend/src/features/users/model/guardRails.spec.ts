@@ -44,6 +44,8 @@ function user(id: string, roleIds: string[], enabled = true): User {
     lastLoginAt: null,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
+    analysisLimits: { day: null, week: null, month: null },
+    effectiveAnalysisLimits: { day: 1, week: 3, month: 10 },
     version: 0,
   }
 }

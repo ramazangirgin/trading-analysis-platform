@@ -6,8 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.User;
@@ -17,6 +19,9 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 class UserChangeServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-10-01T10:00:00Z");
+
+    private static final AnalysisLimits LIMITS =
+            new AnalysisLimits(OptionalInt.of(5), OptionalInt.of(20), OptionalInt.of(50));
 
     private final UserChangeService userChangeService = new UserChangeService();
 
@@ -33,6 +38,7 @@ class UserChangeServiceTest {
                 NOW,
                 NOW,
                 roleIds,
+                LIMITS,
                 3L);
     }
 
@@ -55,6 +61,7 @@ class UserChangeServiceTest {
                 null,
                 null,
                 Set.of(),
+                new AnalysisLimits(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty()),
                 null);
 
         User changed = userChangeService.withRoleIds(unsaved, Set.of(new RoleId("r1")));
@@ -94,6 +101,7 @@ class UserChangeServiceTest {
                         NOW,
                         NOW,
                         roles,
+                        LIMITS,
                         3L));
     }
 
@@ -114,6 +122,29 @@ class UserChangeServiceTest {
                         NOW,
                         NOW,
                         Set.of(),
+                        LIMITS,
+                        3L));
+    }
+
+    @Test
+    void withAnalysisLimitsReplacesOnlyTheLimits() {
+        User user = user(Set.of());
+        AnalysisLimits limits = new AnalysisLimits(OptionalInt.of(1), OptionalInt.empty(), OptionalInt.of(9));
+
+        assertThat(userChangeService.withAnalysisLimits(user, limits))
+                .isEqualTo(new User(
+                        user.id(),
+                        user.username(),
+                        user.passwordHash(),
+                        true,
+                        false,
+                        0,
+                        Optional.empty(),
+                        Optional.empty(),
+                        NOW,
+                        NOW,
+                        Set.of(),
+                        limits,
                         3L));
     }
 
@@ -136,6 +167,7 @@ class UserChangeServiceTest {
                         NOW,
                         NOW,
                         roles,
+                        LIMITS,
                         3L));
     }
 
@@ -158,6 +190,7 @@ class UserChangeServiceTest {
                         NOW,
                         NOW,
                         roles,
+                        LIMITS,
                         3L));
     }
 
@@ -180,6 +213,7 @@ class UserChangeServiceTest {
                         NOW,
                         NOW,
                         roles,
+                        LIMITS,
                         3L));
     }
 }

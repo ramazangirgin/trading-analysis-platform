@@ -349,7 +349,8 @@
     "analysis_share_forbidden": "You may not make analyses public.",
     "analysis_not_shareable": "Only a completed analysis can be made public (this one is {status}).",
     "preset_not_found": "Preset not found.",
-    "prices_not_found": "No cached prices for this analysis."
+    "prices_not_found": "No cached prices for this analysis.",
+    "invalid_limits": "The limits must not fall from day to week to month: {day} per day, {week} per week and {month} per month do not fit."
   },
   "users": {
     "title": "Users",
@@ -358,10 +359,28 @@
     "columns": {
       "username": "Username",
       "roles": "Roles",
+      "limits": "Limits",
       "status": "Status",
       "lastLogin": "Last login",
       "created": "Created",
       "actions": "Actions"
+    },
+    "limits": {
+      "title": "Analysis limits of {username}",
+      "hint": "Analyses a user may start per day, week and month, in this order: 0 ≤ day ≤ week ≤ month. A value on the default follows the platform's default.",
+      "day": "Per day",
+      "week": "Per week",
+      "month": "Per month",
+      "useDefault": "Use default",
+      "useDefaultFor": "Use the default limit per {period}",
+      "periodName": {
+        "day": "day",
+        "week": "week",
+        "month": "month"
+      },
+      "defaultTag": "Default",
+      "unlimited": "Unlimited",
+      "submit": "Save"
     },
     "status": {
       "active": "Active",
@@ -372,6 +391,7 @@
     "neverLoggedIn": "Never",
     "actions": {
       "editRoles": "Edit roles",
+      "limits": "Limits",
       "disable": "Disable",
       "enable": "Enable",
       "resetPassword": "Reset password",
@@ -473,6 +493,7 @@
       "analysis:defaults:manage": "Manage the analysis defaults",
       "analysis:override-models": "Choose models and rounds per analysis",
       "analysis:share": "Make own analyses public",
+      "analysis:unlimited": "Start analyses without a limit",
       "preset:read": "See presets",
       "preset:manage": "Manage presets",
       "preset:read:all": "See everyone's presets",
