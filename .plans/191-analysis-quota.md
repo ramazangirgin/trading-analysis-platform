@@ -169,11 +169,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP9: End-to-end test
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP8
 - **Files**: `e2e/tests/quota.e2e.ts`
 - **Steps**:
-  - [ ] Cover the flow below on a user and tickers of its own
+  - [x] Cover the flow below on a user and tickers of its own
 - **Tests**: a new ANALYST sees 1/1 left today and starts a run; then Start is disabled with the reset
   time, and **Run again** shows the message; an admin raises the limits on the Users page and the
   analyst can start again. The other tests start at most one run per non-admin user, so the
