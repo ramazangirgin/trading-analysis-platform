@@ -165,7 +165,7 @@ function disableAction(user: User) {
 }
 
 const columns = computed<DataTableColumns<User>>(() => [
-  { title: t('users.columns.username'), key: 'username' },
+  { title: t('users.columns.username'), key: 'username', width: 130 },
   {
     title: t('users.columns.roles'),
     key: 'roles',
@@ -177,6 +177,7 @@ const columns = computed<DataTableColumns<User>>(() => [
   {
     title: t('users.columns.limits'),
     key: 'limits',
+    width: 145,
     render: (user) => {
       const view = limitsView(user, roles.value)
       if (view.kind === 'unlimited') {
@@ -216,11 +217,13 @@ const columns = computed<DataTableColumns<User>>(() => [
   {
     title: t('users.columns.lastLogin'),
     key: 'lastLoginAt',
+    width: 105,
     render: (user) => (user.lastLoginAt ? dateTime(user.lastLoginAt) : t('users.neverLoggedIn')),
   },
   {
     title: t('users.columns.created'),
     key: 'createdAt',
+    width: 105,
     render: (user) => dateTime(user.createdAt),
   },
   ...(props.canManage
@@ -228,8 +231,9 @@ const columns = computed<DataTableColumns<User>>(() => [
         {
           title: t('users.columns.actions'),
           key: 'actions',
+          width: 250,
           render: (user: User) =>
-            h(NSpace, { size: 4, wrap: false }, () => [
+            h(NSpace, { size: 4 }, () => [
               h(NButton, { size: 'small', onClick: () => (editing.value = user) }, () =>
                 t('users.actions.editRoles'),
               ),
