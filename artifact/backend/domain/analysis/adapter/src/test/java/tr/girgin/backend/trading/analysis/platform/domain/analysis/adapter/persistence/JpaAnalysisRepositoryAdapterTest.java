@@ -440,6 +440,34 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
         assertThat(roundTrip(none).spec().analysts()).isEmpty();
     }
 
+    @Test
+    void findsTheCreationTimesOfAnOwnersPlatformRunsFromAnInstantOnAndWithoutTheExcludedCodes() {
+        OwnerId owner = new OwnerId("zz-quota-owner");
+        Instant from = Instant.parse("2026-09-29T10:00:00Z");
+        Analysis before =
+                inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ1"), owner, from.minusSeconds(1)));
+        Analysis atFrom = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ2"), owner, from));
+        Analysis noCode = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ3"), owner, from.plusSeconds(1)));
+        Analysis excluded =
+                inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ4"), owner, from.plusSeconds(2)));
+        jpaAnalysisRepositoryAdapter.update(
+                TestAnalyses.finished(excluded, AnalysisStatus.FAILED, from.plusSeconds(3), "runner_died", "died"));
+        Analysis otherCode =
+                inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ5"), owner, from.plusSeconds(4)));
+        jpaAnalysisRepositoryAdapter.update(
+                TestAnalyses.finished(otherCode, AnalysisStatus.FAILED, from.plusSeconds(5), "runner_error", "boom"));
+        inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ6"), OTHER_OWNER, from.plusSeconds(6)));
+        jpaAnalysisRepositoryAdapter.insert(newImport(owner, "ZZQ7", from.plusSeconds(7)));
+
+        assertThat(jpaAnalysisRepositoryAdapter.findCreationTimes(
+                        owner, AnalysisSource.PLATFORM, Set.of("runner_died"), from))
+                .containsExactlyInAnyOrder(atFrom.createdAt(), noCode.createdAt(), otherCode.createdAt());
+        assertThat(jpaAnalysisRepositoryAdapter.findCreationTimes(owner, AnalysisSource.PLATFORM, Set.of(), from))
+                .contains(excluded.createdAt())
+                .doesNotContain(before.createdAt())
+                .hasSize(4);
+    }
+
     private static Analysis newImport(OwnerId owner, String ticker, Instant ended) {
         return imported(TestAnalyses.newId(), null, owner, ticker, List.of(), null, null, null, ended);
     }

@@ -1,12 +1,16 @@
 package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.persistence;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.PartialAnalysisPage;
 
 public interface AnalysisRepositoryPort {
@@ -30,4 +34,7 @@ public interface AnalysisRepositoryPort {
     List<Analysis> findByStatusIn(Collection<AnalysisStatus> statuses);
 
     List<Analysis> findWithoutOwner();
+
+    // A run without an error code matches too; from is inclusive.
+    List<Instant> findCreationTimes(OwnerId owner, AnalysisSource source, Set<String> excludedErrorCodes, Instant from);
 }

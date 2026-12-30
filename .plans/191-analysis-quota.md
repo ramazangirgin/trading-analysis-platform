@@ -77,11 +77,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP1: Creation times of a user's runs
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `domain/analysis/core/.../outbound/persistence/AnalysisRepositoryPort.java`, `domain/analysis/adapter/.../persistence/AnalysisJpaRepository.java`, `domain/analysis/adapter/.../persistence/JpaAnalysisRepositoryAdapter.java`, `domain/analysis/core/src/test/.../service/Fakes.java`, `domain/analysis/adapter/src/test/.../persistence/JpaAnalysisRepositoryAdapterTest.java`
 - **Steps**:
-  - [ ] Add `findCreationTimes` to the port, the adapter and the fake
+  - [x] Add `findCreationTimes` to the port, the adapter and the fake
 - **Tests**: `JpaAnalysisRepositoryAdapterTest`: filters by owner, source, excluded codes and `from`
   (inclusive); a run without an error code is found
 

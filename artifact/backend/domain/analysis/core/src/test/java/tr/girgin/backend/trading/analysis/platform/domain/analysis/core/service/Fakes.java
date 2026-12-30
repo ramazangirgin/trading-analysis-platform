@@ -19,6 +19,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analyst;
@@ -235,6 +236,18 @@ final class Fakes {
         @Override
         public List<Analysis> findWithoutOwner() {
             return rows.values().stream().filter(a -> a.owner() == null).toList();
+        }
+
+        @Override
+        public List<Instant> findCreationTimes(
+                OwnerId owner, AnalysisSource source, Set<String> excludedErrorCodes, Instant from) {
+            return rows.values().stream()
+                    .filter(a -> owner.equals(a.owner()))
+                    .filter(a -> a.source() == source)
+                    .filter(a -> a.errorCode() == null || !excludedErrorCodes.contains(a.errorCode()))
+                    .map(Analysis::createdAt)
+                    .filter(createdAt -> !createdAt.isBefore(from))
+                    .toList();
         }
 
         @Override
