@@ -125,11 +125,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP5: Quota of the current user in the use cases
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP4
 - **Files**: `orchestration/.../analysisquota/GetAnalysisQuotaUseCase.java`, `orchestration/.../analysisquota/model/AnalysisQuota.java`, `orchestration/.../analysisstart/RerunAnalysisUseCase.java`, `orchestration/.../analysisstart/StartAnalysisWithDefaultsUseCase.java`, `bff/impl/.../AnalysesApiDelegateImpl.java`, `orchestration/src/test/.../analysisquota/GetAnalysisQuotaUseCaseTest.java`, `orchestration/src/test/.../analysisstart/RerunAnalysisUseCaseTest.java`, `orchestration/src/test/.../analysisstart/StartAnalysisWithDefaultsUseCaseTest.java`
 - **Steps**:
-  - [ ] Pass the effective quota to both ports; the delegate's rerun goes through the new use case
+  - [x] Pass the effective quota to both ports; the delegate's rerun goes through the new use case
 - **Tests**: the three use case tests: effective limits passed on; unlimited reads no limits and has
   no windows
 

@@ -17,15 +17,19 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analyst;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AssetType;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunQuota;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.TestAnalyses;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.inbound.GetCatalogPort;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Catalog;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.ModelDefaults;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.ModelOption;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Provider;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.EffectiveAnalysisLimits;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.AnalysisDefaults;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.outbound.persistence.AnalysisDefaultsRepositoryPort;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.ManageAnalysisDefaultsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.analysisquota.GetAnalysisQuotaUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.model.RequestedAnalysis;
 
 class StartAnalysisWithDefaultsUseCaseTest {
@@ -57,18 +61,43 @@ class StartAnalysisWithDefaultsUseCaseTest {
         catalogCalls++;
         return CATALOG;
     };
+    private final List<Optional<RunQuota>> quotas = new ArrayList<>();
+    private final List<UserId> limitLookups = new ArrayList<>();
     private final StartAnalysisWithDefaultsUseCase startAnalysisWithDefaultsUseCase =
             new StartAnalysisWithDefaultsUseCase(
                     new ManageAnalysisDefaultsUseCase(new StoredDefaults(), getCatalogPort),
                     getCatalogPort,
-                    (spec, owner, _) -> {
+                    (spec, owner, quota) -> {
                         started.add(spec);
+                        quotas.add(quota);
                         return TestAnalyses.queued(new AnalysisId("r_1"), spec, owner, Instant.EPOCH);
-                    });
+                    },
+                    new GetAnalysisQuotaUseCase(
+                            id -> {
+                                limitLookups.add(id);
+                                return new EffectiveAnalysisLimits(1, 3, 10);
+                            },
+                            (_, _) -> List.of()));
+
+    @Test
+    void passesTheEffectiveLimitsOfTheOwnerToThePort() {
+        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, null, null), OWNER, false, false);
+
+        assertThat(quotas).containsExactly(Optional.of(new RunQuota(1, 3, 10)));
+        assertThat(limitLookups).containsExactly(new UserId("u1"));
+    }
+
+    @Test
+    void readsNoLimitsForAnUnlimitedUser() {
+        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, null, null), OWNER, false, true);
+
+        assertThat(quotas).containsExactly(Optional.empty());
+        assertThat(limitLookups).isEmpty();
+    }
 
     @Test
     void usesThePlatformValuesWhenNothingIsSent() {
-        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, null, null), OWNER, false);
+        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, null, null), OWNER, false, false);
 
         assertThat(started).singleElement().satisfies(spec -> {
             assertThat(spec.llmProvider()).isEqualTo("openai");
@@ -85,7 +114,7 @@ class StartAnalysisWithDefaultsUseCaseTest {
 
     @Test
     void acceptsExactlyThePlatformValuesWithoutThePermission() {
-        startAnalysisWithDefaultsUseCase.start(requested("openai", "gpt-deep", "gpt-quick", 3, 2), OWNER, false);
+        startAnalysisWithDefaultsUseCase.start(requested("openai", "gpt-deep", "gpt-quick", 3, 2), OWNER, false, false);
 
         assertThat(started).hasSize(1);
         assertThat(catalogCalls).isZero();
@@ -93,8 +122,8 @@ class StartAnalysisWithDefaultsUseCaseTest {
 
     @Test
     void refusesADifferingValueWithoutThePermissionAndStartsNothing() {
-        assertThatThrownBy(() ->
-                        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, 4, null), OWNER, false))
+        assertThatThrownBy(() -> startAnalysisWithDefaultsUseCase.start(
+                        requested(null, null, null, 4, null), OWNER, false, false))
                 .isInstanceOfSatisfying(AnalysisException.class, e -> {
                     assertThat(e.error()).isEqualTo(AnalysisError.OVERRIDE_FORBIDDEN);
                     assertThat(e.params()).isEqualTo(Map.of("field", "maxDebateRounds"));
@@ -105,19 +134,19 @@ class StartAnalysisWithDefaultsUseCaseTest {
 
     @Test
     void namesTheFirstDifferingField() {
-        assertThatThrownBy(() ->
-                        startAnalysisWithDefaultsUseCase.start(requested("ollama", "x", null, null, 5), OWNER, false))
+        assertThatThrownBy(() -> startAnalysisWithDefaultsUseCase.start(
+                        requested("ollama", "x", null, null, 5), OWNER, false, false))
                 .isInstanceOfSatisfying(
                         AnalysisException.class, e -> assertThat(e.params()).containsEntry("field", "llmProvider"));
         assertThatThrownBy(() -> startAnalysisWithDefaultsUseCase.start(
-                        requested(null, null, "gpt-fast", null, 5), OWNER, false))
+                        requested(null, null, "gpt-fast", null, 5), OWNER, false, false))
                 .isInstanceOfSatisfying(
                         AnalysisException.class, e -> assertThat(e.params()).containsEntry("field", "quickThinkLlm"));
     }
 
     @Test
     void mergesOverridesWithThePlatformValuesForTheRest() {
-        startAnalysisWithDefaultsUseCase.start(requested(null, "gpt-big", null, 5, null), OWNER, true);
+        startAnalysisWithDefaultsUseCase.start(requested(null, "gpt-big", null, 5, null), OWNER, true, false);
 
         assertThat(started).singleElement().satisfies(spec -> {
             assertThat(spec.llmProvider()).isEqualTo("openai");
@@ -139,7 +168,8 @@ class StartAnalysisWithDefaultsUseCaseTest {
 
     @Test
     void acceptsAnyModelIdForAProviderWithCustomModels() {
-        startAnalysisWithDefaultsUseCase.start(requested("ollama", "my-deep", "my-quick", null, null), OWNER, true);
+        startAnalysisWithDefaultsUseCase.start(
+                requested("ollama", "my-deep", "my-quick", null, null), OWNER, true, false);
 
         assertThat(started).singleElement().satisfies(spec -> {
             assertThat(spec.llmProvider()).isEqualTo("ollama");
@@ -149,13 +179,13 @@ class StartAnalysisWithDefaultsUseCaseTest {
 
     @Test
     void doesNotAskTheCatalogForRoundsOnly() {
-        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, 4, null), OWNER, true);
+        startAnalysisWithDefaultsUseCase.start(requested(null, null, null, 4, null), OWNER, true, false);
 
         assertThat(catalogCalls).isZero();
     }
 
     private void assertInvalid(RequestedAnalysis requested, String field) {
-        assertThatThrownBy(() -> startAnalysisWithDefaultsUseCase.start(requested, OWNER, true))
+        assertThatThrownBy(() -> startAnalysisWithDefaultsUseCase.start(requested, OWNER, true, false))
                 .isInstanceOfSatisfying(AnalysisException.class, e -> {
                     assertThat(e.error()).isEqualTo(AnalysisError.INVALID_SPEC);
                     assertThat(e.params()).isEqualTo(Map.of("field", field));
