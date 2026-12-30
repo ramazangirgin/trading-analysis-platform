@@ -1,4 +1,4 @@
-package tr.girgin.backend.trading.analysis.platform.bff.delegate.impl.mapper;
+package tr.girgin.backend.trading.analysis.platform.library.mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -11,6 +11,7 @@ its tests ([package structure](../../../../docs/coding-convention/backend-java-p
 |---|---|---|
 | `DurationToMillisMapper` | `Duration` to its milliseconds (`long`) | the BFF's and the domain adapters' MapStruct mappers |
 | `OptionalIntToIntegerMapper` | An empty `OptionalInt` to null, a present one to its value | the identity adapter's and the BFF's MapStruct mappers |
+| `IntegerToOptionalIntMapper` | A null `Integer` to an empty `OptionalInt`, a value to a present one | the identity adapter's and the BFF's MapStruct mappers |
 | `OptionalInstantToInstantMapper` | An empty `Optional<Instant>` to null, a present one to its value | the identity adapter's and the BFF's MapStruct mappers |
 | `SharedMapperConfig` | The `@MapperConfig` of every mapper: Spring component, constructor injection, deep copy, an unmapped target property fails the compile | every mapper of the backend |
 | `DeepCloneWithConversions` | The mapping control of `SharedMapperConfig`: mapping methods and built-in conversions only | `SharedMapperConfig` |
