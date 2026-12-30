@@ -43,11 +43,11 @@ A possible `None` dereference, or any other type error, in `artifact/ta-runner` 
 
 ### WP1: Add basedpyright
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/ta-runner/pyproject.toml`, `artifact/ta-runner/uv.lock`
 - **Steps**:
-  - [ ] Add it to the `dev` group and configure it as decided above
+  - [x] Add it to the `dev` group and configure it as decided above
 - **Tests**: `uv run basedpyright` runs and reports the 15 known errors; deptry still passes
 
 ### WP2: Fix the findings
