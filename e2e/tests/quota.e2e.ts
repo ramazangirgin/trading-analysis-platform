@@ -16,6 +16,15 @@ async function createAnalyst(admin: APIRequestContext, username: string) {
   return ((await created.json()) as { oneTimePassword: string }).oneTimePassword
 }
 
+async function waitPastMidnightUtcWhenNear() {
+  const now = Date.now()
+  const dayMillis = 24 * 60 * 60 * 1000
+  const untilMidnight = dayMillis - (now % dayMillis)
+  if (untilMidnight < 2 * 60 * 1000) {
+    await new Promise((resolve) => setTimeout(resolve, untilMidnight + 1000))
+  }
+}
+
 async function waitCompleted(request: APIRequestContext, id: string) {
   await expect
     .poll(
@@ -31,6 +40,8 @@ test('an analyst sees what is left, is stopped by the limit and starts again aft
   request,
   browser,
 }) => {
+  test.setTimeout(240_000)
+  await waitPastMidnightUtcWhenNear()
   const username = `e2e-quota-${Date.now()}`
   const oneTimePassword = await createAnalyst(request, username)
   const { page: analyst, context } = await loginAsNewUser(browser, username, oneTimePassword)
