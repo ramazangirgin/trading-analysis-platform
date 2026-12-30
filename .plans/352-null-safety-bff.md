@@ -6,7 +6,8 @@
 
 ## Goal
 
-A possible `null` dereference is a compile error in every backend module, new ones included. With
+A possible `null` dereference is a compile error in every backend module, new ones included, in main
+code, tests and test fixtures. With
 plans 1 and 2, the issue's "done when" then holds for all three parts.
 
 ## Affected parts and their conventions
@@ -18,7 +19,7 @@ plans 1 and 2, the issue's "done when" then holds for all three parts.
 
 ## Design
 
-The rules and the build setup are those of plan 3. New decisions:
+The rules, for tests too, and the build setup are those of plan 3. New decisions:
 
 - **`ApiErrorDto.message` is `@Nullable`**, because `Throwable.getMessage()` is. That settles the
   findings in the four exception mappers and `ApiExceptionHandler`; the UI already falls back to the
@@ -30,6 +31,10 @@ The rules and the build setup are those of plan 3. New decisions:
   (`Role.description`, which is never null), it is corrected.
 - **The JSON does not change**: no endpoint gets another status, type or field. springdoc may read
   `@Nullable` and describe the fields differently, which would show in the generated API types.
+
+- **`:backend`'s integration tests** have 201 findings, nearly all from `TestSession.send(..., null)`
+  for a request without a body. Its `body` parameter becomes `@Nullable`, which settles them without
+  touching the calls.
 
 ## Work packages
 
@@ -70,7 +75,7 @@ The rules and the build setup are those of plan 3. New decisions:
 - **Files**: in `bff/api`: `AnalysesApiController`, `SettingsApiController` and their delegate
   interfaces, `ApiErrorDto`, `ApiExceptionHandler`, `SpaWebConfig`; the convention plugin
 - **Steps**:
-  - [ ] Annotate, fix the findings, and take the module out of the set
+  - [ ] Annotate, fix the findings, and take the module out of both sets (it has no tests)
 - **Tests**: the integration tests of `:backend`
 
 ### WP5: BFF implementation
@@ -81,15 +86,69 @@ The rules and the build setup are those of plan 3. New decisions:
   `PasswordChangeRequiredFilter`, `RoleAuthoritiesRefreshFilter`, `UserSessions`,
   `PresetToPresetDtoMapper`; the convention plugin
 - **Steps**:
-  - [ ] Annotate and fix the findings
-  - [ ] Delete the set, which is empty now, so every module, new ones included, is checked
+  - [ ] Annotate, fix the findings, and delete the set for main code, which is empty now
 - **Tests**: the module's existing tests; a deliberate dereference of a `@Nullable` value fails
   `mise run check` in this module; it is not committed
 
-### WP6: API types
+### WP6: BFF implementation, mapper tests
 
 - **Status**: open
 - **Depends on**: WP5
+- **Files**: in `bff/impl`: `AnalysisExceptionToResponseEntityMapperTest`,
+  `CatalogUnavailableExceptionToResponseEntityMapperTest`, `IdentityExceptionToResponseEntityMapperTest`,
+  `SettingsExceptionToResponseEntityMapperTest`, `AnalysisViewToAnalysisDtoMapperTest`,
+  `AnalysisPreviewToAnalysisPreviewDtoMapperTest`, `PresetToPresetDtoMapperTest`, `ReportToAnalysisReportDtoMapperTest`
+- **Steps**:
+  - [ ] Fix the findings in these files
+- **Tests**: the module's tests
+
+### WP7: BFF implementation, security tests
+
+- **Status**: open
+- **Depends on**: WP6
+- **Files**: in `bff/impl`: `ExpiredSessionStrategyTest`, `PublicRateLimitFilterTest`,
+  `RequiresPermissionAuthorizationManagerTest`, `RoleAuthoritiesRefreshFilterTest`, `UserSessionsTest`; the convention plugin
+- **Steps**:
+  - [ ] Fix the findings, and take the module out of the set for tests
+- **Tests**: the module's tests
+
+### WP8: `:backend`, test support
+
+- **Status**: open
+- **Depends on**: WP5
+- **Files**: in the tests of `:backend`: `TestSession`, `TestUsers`, `UsersApiTestBase`, `TestPlatformHome`,
+  `MapperConditions`, `SampleEntity`, `JpaSampleRepositoryAdapter`
+- **Steps**:
+  - [ ] Annotate the helpers, and fix the findings in these files
+- **Tests**: the module's tests, and the ArchUnit rules still fail on their sample classes
+
+### WP9: `:backend`, analysis and preset tests
+
+- **Status**: open
+- **Depends on**: WP8
+- **Files**: in the tests of `:backend`: `AnalysesApiIntegrationTest`, `AnalysisDefaultsApiIntegrationTest`,
+  `AnalysisSharingIntegrationTest`, `AnalysisStartDefaultsIntegrationTest`, `PartialPreviewIntegrationTest`,
+  `PresetOwnershipIntegrationTest`, `PresetsApiIntegrationTest`
+- **Steps**:
+  - [ ] Fix the findings that WP8 leaves in these files
+- **Tests**: the module's tests
+
+### WP10: `:backend`, login and user tests, no module exempt
+
+- **Status**: open
+- **Depends on**: WP7, WP9
+- **Files**: in the tests of `:backend`: `AuthApiIntegrationTest`, `EndpointPermissionsIntegrationTest`,
+  `PasswordChangeIntegrationTest`, `UserLifecycleIntegrationTest`; the convention plugin
+- **Steps**:
+  - [ ] Fix the findings that WP8 leaves in these files
+  - [ ] Delete the set for tests, which is empty now, so every source set of every module is checked
+- **Tests**: the module's tests; a deliberate dereference of a `@Nullable` value in a test of `:backend` fails
+  `mise run check`; it is not committed
+
+### WP11: API types
+
+- **Status**: open
+- **Depends on**: WP10
 - **Files**: `artifact/frontend/openapi.json`, `artifact/frontend/src/shared/api/schema.d.ts`,
   `artifact/frontend/src/shared/api/types.ts`
 - **Steps**:
@@ -105,7 +164,7 @@ Each work package's tests, then `mise run build` and `mise run e2e`.
 
 | What | Where | Change |
 |---|---|---|
-| Text | `docs/coding-convention/repository-null-safety.md` | Remove the list of modules still to come; add the rules for DTOs and request parameters |
+| Text | `docs/coding-convention/repository-null-safety.md` | Remove the list of modules still to come: main code, tests and test fixtures of every module are checked; add the rules for DTOs and request parameters |
 | Text | `docs/coding-convention/backend-java-rest-api.md` | Optional request fields, parameters and response fields are `@Nullable`, with the link |
 
 No screenshots: nothing in the UI changes.
