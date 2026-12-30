@@ -135,11 +135,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP6: GET /api/me/analysis-quota
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP5
 - **Files**: `bff/api/.../MeApiController.java`, `bff/api/.../MeApiDelegate.java`, `bff/api/.../model/AnalysisQuotaDto.java`, `bff/api/.../model/QuotaWindowUsageDto.java`, `bff/api/.../model/QuotaWindowEnumDto.java`, `bff/impl/.../MeApiDelegateImpl.java`, `bff/impl/.../mapper/AnalysisQuotaToAnalysisQuotaDtoMapper.java`, `artifact/backend/src/test/.../AnalysisQuotaIntegrationTest.java`
 - **Steps**:
-  - [ ] Add the endpoint
+  - [x] Add the endpoint
 - **Tests**: `AnalysisQuotaIntegrationTest`, with the production defaults 1 / 3 / 10: a new ANALYST
   starts one run, the 2nd start and a rerun answer 429 with `window` and `resetsAt`, and the endpoint
   shows it; after an admin sets 5 / 20 / 50 the same session starts a 2nd run; back on the default it
