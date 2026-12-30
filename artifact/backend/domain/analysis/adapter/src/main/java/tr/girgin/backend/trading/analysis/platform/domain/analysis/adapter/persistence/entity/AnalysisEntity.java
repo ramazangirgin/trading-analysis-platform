@@ -17,6 +17,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.springframework.data.domain.Persistable;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.AnalysisPersistenceConfiguration;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
@@ -63,8 +64,10 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
     @Column(name = "ENDED_AT")
     private Instant endedAt;
 
-    @Column(name = "ERROR_CODE")
-    private String errorCode;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "ERROR_CODE", columnDefinition = "\"ANALYSIS\".\"ANALYSIS_ERROR_CODE\"")
+    private AnalysisErrorCode errorCode;
 
     @Column(name = "ERROR_MESSAGE")
     private String errorMessage;
@@ -190,11 +193,11 @@ public class AnalysisEntity implements Persistable<AnalysisIdEmbeddable> {
         this.endedAt = endedAt;
     }
 
-    public String getErrorCode() {
+    public AnalysisErrorCode getErrorCode() {
         return errorCode;
     }
 
-    public void setErrorCode(String errorCode) {
+    public void setErrorCode(AnalysisErrorCode errorCode) {
         this.errorCode = errorCode;
     }
 

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.entity.AnalysisEntity;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.entity.AnalysisIdEmbeddable;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
@@ -31,6 +32,6 @@ interface AnalysisJpaRepository
     List<Instant> findCreationTimes(
             @Param("owner") OwnerId owner,
             @Param("source") AnalysisSource source,
-            @Param("excludedErrorCodes") Collection<String> excludedErrorCodes,
+            @Param("excludedErrorCodes") Collection<AnalysisErrorCode> excludedErrorCodes,
             @Param("from") Instant from);
 }

@@ -18,6 +18,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persi
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.mapper.AnalysisIdToAnalysisIdEmbeddableMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.mapper.AnalysisToAnalysisEntityMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
@@ -139,7 +140,7 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
     @Override
     @Transactional(readOnly = true)
     public List<Instant> findCreationTimes(
-            OwnerId owner, AnalysisSource source, Set<String> excludedErrorCodes, Instant from) {
+            OwnerId owner, AnalysisSource source, Set<AnalysisErrorCode> excludedErrorCodes, Instant from) {
         return analysisJpaRepository.findCreationTimes(owner, source, excludedErrorCodes, from);
     }
 

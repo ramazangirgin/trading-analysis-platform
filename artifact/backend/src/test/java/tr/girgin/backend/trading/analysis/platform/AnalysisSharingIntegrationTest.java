@@ -24,6 +24,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
@@ -148,7 +149,7 @@ class AnalysisSharingIntegrationTest {
                 analysisRepositoryPort.findById(failed).orElseThrow(),
                 AnalysisStatus.FAILED,
                 Instant.now(),
-                "boom",
+                AnalysisErrorCode.RUNNER_ERROR,
                 "failed"));
 
         for (AnalysisId id : List.of(running, failed)) {

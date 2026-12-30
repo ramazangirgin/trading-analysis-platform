@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
@@ -59,12 +60,12 @@ class AnalysisTransitionServiceTest {
 
     @Test
     void finishedRecordsTheEnd() {
-        Analysis analysis =
-                analysisTransitionService.finished(queued(), AnalysisStatus.FAILED, LATER, "code", "message");
+        Analysis analysis = analysisTransitionService.finished(
+                queued(), AnalysisStatus.FAILED, LATER, AnalysisErrorCode.RUNNER_ERROR, "message");
 
         assertThat(analysis.status()).isEqualTo(AnalysisStatus.FAILED);
         assertThat(analysis.endedAt()).isEqualTo(LATER);
-        assertThat(analysis.errorCode()).isEqualTo("code");
+        assertThat(analysis.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_ERROR);
         assertThat(analysis.errorMessage()).isEqualTo("message");
     }
 
@@ -185,7 +186,7 @@ class AnalysisTransitionServiceTest {
         Analysis analysis = analysisTransitionService.imported(new AnalysisId("e_1"), 3L, OWNER, external, "ref");
 
         assertThat(analysis.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(analysis.errorCode()).isEqualTo("incomplete_report");
+        assertThat(analysis.errorCode()).isEqualTo(AnalysisErrorCode.INCOMPLETE_REPORT);
         assertThat(analysis.version()).isEqualTo(3L);
     }
 

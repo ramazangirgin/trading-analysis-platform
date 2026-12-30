@@ -16,6 +16,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exceptio
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisScope;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
@@ -240,7 +241,7 @@ class AnalysisServiceTest {
 
         Analysis failed = get(id);
         assertThat(failed.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(failed.errorCode()).isEqualTo(AnalysisService.RUNNER_ERROR);
+        assertThat(failed.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_ERROR);
         assertThat(failed.errorMessage()).isEqualTo("RuntimeError: provider exploded");
     }
 
@@ -253,11 +254,11 @@ class AnalysisServiceTest {
 
         Analysis died = get(id);
         assertThat(died.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(died.errorCode()).isEqualTo(AnalysisService.RUNNER_DIED);
+        assertThat(died.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_DIED);
         assertThat(eventStore.read(id, 0)).singleElement().satisfies(e -> {
             assertThat(e.type()).isEqualTo(RunEventType.RUN_FINISHED);
             assertThat(e.seq()).isEqualTo(1);
-            assertThat(e.payload()).containsEntry("error_code", AnalysisService.RUNNER_DIED);
+            assertThat(e.payload()).containsEntry("error_code", "runner_died");
         });
     }
 
@@ -268,7 +269,7 @@ class AnalysisServiceTest {
         Analysis analysis = start(Fakes.spec("NVDA"));
 
         assertThat(analysis.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(analysis.errorCode()).isEqualTo(AnalysisService.RUNNER_START_FAILED);
+        assertThat(analysis.errorCode()).isEqualTo(AnalysisErrorCode.RUNNER_START_FAILED);
         assertThat(analysis.errorMessage()).isEqualTo("python not found");
     }
 
@@ -336,7 +337,7 @@ class AnalysisServiceTest {
 
         Analysis failed = get(orphan.id());
         assertThat(failed.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(failed.errorCode()).isEqualTo(AnalysisService.PLATFORM_RESTARTED);
+        assertThat(failed.errorCode()).isEqualTo(AnalysisErrorCode.PLATFORM_RESTARTED);
         assertThat(eventStore.read(orphan.id(), 0))
                 .last()
                 .satisfies(e -> assertThat(e.type()).isEqualTo(RunEventType.RUN_FINISHED));

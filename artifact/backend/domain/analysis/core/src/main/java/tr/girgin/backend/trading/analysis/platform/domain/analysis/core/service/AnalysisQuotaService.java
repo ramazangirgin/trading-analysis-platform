@@ -18,6 +18,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.config.Q
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.GetAnalysisQuotaPort;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.QuotaWindow;
@@ -30,8 +31,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound
 @EnableConfigurationProperties(QuotaZoneProperties.class)
 class AnalysisQuotaService implements GetAnalysisQuotaPort {
 
-    private static final Set<String> FREE_ERROR_CODES = Set.of(
-            AnalysisService.RUNNER_DIED, AnalysisService.RUNNER_START_FAILED, AnalysisService.PLATFORM_RESTARTED);
+    private static final Set<AnalysisErrorCode> FREE_ERROR_CODES = Set.of(
+            AnalysisErrorCode.RUNNER_DIED, AnalysisErrorCode.RUNNER_START_FAILED, AnalysisErrorCode.PLATFORM_RESTARTED);
 
     private final AnalysisRepositoryPort analysisRepositoryPort;
     private final Clock clock;

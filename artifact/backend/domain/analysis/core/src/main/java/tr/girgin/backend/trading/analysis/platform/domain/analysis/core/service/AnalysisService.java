@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -27,6 +28,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.StopAnalysisPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
@@ -53,12 +55,6 @@ class AnalysisService
                 GetAnalysisPort,
                 AssignUnownedAnalysesPort,
                 SmartInitializingSingleton {
-
-    // Error codes stored on failed runs; the frontend translates them.
-    static final String RUNNER_ERROR = "runner_error";
-    static final String RUNNER_DIED = "runner_died";
-    static final String RUNNER_START_FAILED = "runner_start_failed";
-    static final String PLATFORM_RESTARTED = "platform_restarted";
 
     private static final Logger log = LoggerFactory.getLogger(AnalysisService.class);
 
@@ -159,7 +155,7 @@ class AnalysisService
         end(
                 get(id),
                 RunOutcome.FAILED,
-                PLATFORM_RESTARTED,
+                AnalysisErrorCode.PLATFORM_RESTARTED,
                 "The platform restarted while this run was running, and the runner did not survive");
     }
 
@@ -290,14 +286,14 @@ class AnalysisService
             } catch (RuntimeException e) {
                 log.error("Could not start {}", id.value(), e);
                 active.remove(id);
-                end(analysis, RunOutcome.FAILED, RUNNER_START_FAILED, e.getMessage());
+                end(analysis, RunOutcome.FAILED, AnalysisErrorCode.RUNNER_START_FAILED, e.getMessage());
             }
         }
     }
 
     // For a run the runner did not report on (stopped while queued, failed to start, died): the
     // RUN_FINISHED event is appended too, so replaying clients see the end.
-    private void end(Analysis analysis, RunOutcome outcome, String errorCode, String message) {
+    private void end(Analysis analysis, RunOutcome outcome, AnalysisErrorCode errorCode, String message) {
         update(analysisTransitionService.finished(
                 analysis, analysisTransitionService.toStatus(outcome), clock.instant(), errorCode, message));
         long seq = eventStorePort.read(analysis.id(), 0).stream()
@@ -314,7 +310,7 @@ class AnalysisService
                     case FAILED -> "error";
                 });
         if (errorCode != null) {
-            payload.put("error_code", errorCode);
+            payload.put("error_code", errorCode.name().toLowerCase(Locale.ROOT));
             payload.put("error", message);
         }
         RunEvent event =
@@ -357,7 +353,11 @@ class AnalysisService
                         Object type = event.payload().get("error_type");
                         String message = type == null ? event.error() : type + ": " + event.error();
                         yield analysisTransitionService.finished(
-                                analysis, AnalysisStatus.FAILED, event.timestamp(), RUNNER_ERROR, message);
+                                analysis,
+                                AnalysisStatus.FAILED,
+                                event.timestamp(),
+                                AnalysisErrorCode.RUNNER_ERROR,
+                                message);
                     }
                     default -> analysis;
                 };
@@ -379,7 +379,11 @@ class AnalysisService
                     end(get(id), RunOutcome.STOPPED, null, null);
                 } else if (!finishedReported) {
                     log.warn("{} exited with code {} without reporting an end", id.value(), exitCode);
-                    end(get(id), RunOutcome.FAILED, RUNNER_DIED, "Runner exited with code " + exitCode);
+                    end(
+                            get(id),
+                            RunOutcome.FAILED,
+                            AnalysisErrorCode.RUNNER_DIED,
+                            "Runner exited with code " + exitCode);
                 } else {
                     log.info("{} exited with code {}", id.value(), exitCode);
                 }

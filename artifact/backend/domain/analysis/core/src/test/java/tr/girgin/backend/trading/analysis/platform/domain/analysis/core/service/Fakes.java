@@ -19,6 +19,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.config.Q
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.RunEventListener;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
@@ -245,7 +246,7 @@ final class Fakes {
 
         @Override
         public List<Instant> findCreationTimes(
-                OwnerId owner, AnalysisSource source, Set<String> excludedErrorCodes, Instant from) {
+                OwnerId owner, AnalysisSource source, Set<AnalysisErrorCode> excludedErrorCodes, Instant from) {
             return rows.values().stream()
                     .filter(a -> owner.equals(a.owner()))
                     .filter(a -> a.source() == source)

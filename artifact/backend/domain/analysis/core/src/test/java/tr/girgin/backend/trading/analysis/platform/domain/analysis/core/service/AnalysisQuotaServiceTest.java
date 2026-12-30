@@ -12,11 +12,12 @@ import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.config.QuotaZoneProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
@@ -45,7 +46,7 @@ class AnalysisQuotaServiceTest {
         run(Fakes.OWNER, createdAt, null, null);
     }
 
-    private void run(OwnerId owner, String createdAt, AnalysisStatus status, String errorCode) {
+    private void run(OwnerId owner, String createdAt, AnalysisStatus status, AnalysisErrorCode errorCode) {
         Instant at = Instant.parse(createdAt);
         Analysis queued = Fakes.queued(Fakes.spec("NVDA"), owner, at);
         repository.insert(
@@ -156,8 +157,10 @@ class AnalysisQuotaServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"runner_error", "incomplete_report", "unknown"})
-    void failedRunsThatTheUserMayHaveCausedCount(String errorCode) {
+    @EnumSource(
+            value = AnalysisErrorCode.class,
+            names = {"RUNNER_ERROR", "INCOMPLETE_REPORT"})
+    void failedRunsThatTheUserMayHaveCausedCount(AnalysisErrorCode errorCode) {
         run(Fakes.OWNER, "2026-12-30T01:00:00Z", AnalysisStatus.FAILED, errorCode);
 
         assertThat(service().usage(Fakes.OWNER, DEFAULTS).get(0).used()).isEqualTo(1);
@@ -171,8 +174,10 @@ class AnalysisQuotaServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"runner_died", "runner_start_failed", "platform_restarted"})
-    void platformFailuresAreFree(String errorCode) {
+    @EnumSource(
+            value = AnalysisErrorCode.class,
+            names = {"RUNNER_DIED", "RUNNER_START_FAILED", "PLATFORM_RESTARTED"})
+    void platformFailuresAreFree(AnalysisErrorCode errorCode) {
         run(Fakes.OWNER, "2026-12-30T01:00:00Z", AnalysisStatus.FAILED, errorCode);
 
         assertThatCode(() -> service().check(Fakes.OWNER, DEFAULTS, WEDNESDAY)).doesNotThrowAnyException();

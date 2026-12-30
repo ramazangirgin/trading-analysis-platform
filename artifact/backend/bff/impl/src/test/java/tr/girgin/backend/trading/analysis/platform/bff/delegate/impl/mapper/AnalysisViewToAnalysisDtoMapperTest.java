@@ -16,6 +16,7 @@ import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.Asse
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.RatingEnumDto;
 import tr.girgin.backend.trading.analysis.platform.bff.controller.api.model.VisibilityEnumDto;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisRights;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
@@ -29,6 +30,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Visibility;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
 import tr.girgin.backend.trading.analysis.platform.library.mapper.DurationToMillisMapperImpl;
+import tr.girgin.backend.trading.analysis.platform.library.mapper.EnumToLowerCaseNameMapperImpl;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.model.AnalysisOwner;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.model.AnalysisView;
 
@@ -43,7 +45,8 @@ class AnalysisViewToAnalysisDtoMapperTest {
             new AnalysisViewToAnalysisDtoMapperImpl(
                     new AnalysisIdToStringMapperImpl(),
                     new RunStatsToRunStatsDtoMapperImpl(new DurationToMillisMapperImpl()),
-                    new VisibilityToVisibilityEnumDtoMapperImpl());
+                    new VisibilityToVisibilityEnumDtoMapperImpl(),
+                    new EnumToLowerCaseNameMapperImpl());
 
     @Test
     void mapsEveryAnalysisFieldAndTheRights() {
@@ -79,7 +82,7 @@ class AnalysisViewToAnalysisDtoMapperTest {
         assertThat(dto.createdAt()).isEqualTo(CREATED);
         assertThat(dto.startedAt()).isEqualTo(STARTED);
         assertThat(dto.endedAt()).isEqualTo(ENDED);
-        assertThat(dto.errorCode()).isEqualTo("code");
+        assertThat(dto.errorCode()).isEqualTo("runner_died");
         assertThat(dto.errorMessage()).isEqualTo("message");
         assertThat(dto.visibility()).isEqualTo(VisibilityEnumDto.PUBLIC);
         assertThat(dto.visibilityChangedAt()).isEqualTo(VISIBILITY_CHANGED);
@@ -149,7 +152,7 @@ class AnalysisViewToAnalysisDtoMapperTest {
                 CREATED,
                 STARTED,
                 ENDED,
-                "code",
+                AnalysisErrorCode.RUNNER_DIED,
                 "message",
                 null,
                 null,

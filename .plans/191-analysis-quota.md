@@ -36,10 +36,16 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   new 429 on start and rerun. Decided by the developer; the upgrade note tells operators what to do.
 - **Query**: the issue's `countCharged` would put the counting rule into the adapter. Instead
   `AnalysisRepositoryPort` gets `findCreationTimes(OwnerId owner, AnalysisSource source,
-  Set<String> excludedErrorCodes, Instant from)`, a JPQL query, and the service passes the rule in
+  Set<AnalysisErrorCode> excludedErrorCodes, Instant from)`, a JPQL query, and the service passes the rule in
   and counts per window. `from` is the earlier of the week's and the month's start, because a week
   can begin in the previous month. A run without an error code must match too (`NOT IN` alone drops
-  `NULL`). The existing index on `OWNER_ID` is enough; no migration.
+  `NULL`). The existing index on `OWNER_ID` is enough; the query needs no migration.
+- **Error codes are an enum**: `AnalysisErrorCode` (`core.model`: `RUNNER_ERROR`, `RUNNER_DIED`,
+  `RUNNER_START_FAILED`, `PLATFORM_RESTARTED` and `INCOMPLETE_REPORT`, which an import of report files
+  without a decision writes) replaces the strings. `ERROR_CODE` becomes the PostgreSQL enum
+  `"ANALYSIS"."ANALYSIS_ERROR_CODE"` (migration `V7`, which converts the stored lower-case values).
+  The API's `errorCode` stays a lower-case string and the events' `error_code` stays lower-case, so
+  neither contract changes. Asked for by the developer.
 - **Check**: `StartAnalysisPort.start` and `RerunAnalysisPort.rerun` take an `Optional<RunQuota>`.
   `AnalysisService` checks it inside its `lock`, after `ensureNotActive` and before the insert, with
   the new analysis's `createdAt` as "now".
@@ -188,6 +194,16 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
   - [x] Bind the zone and read it from `PLATFORM_ANALYSIS_QUOTA_ZONE`, next to the three default limits
 - **Tests**: none of its own (WP3 tests the windows in a zone); `docker compose config` resolves the
   default to `UTC`
+
+### WP11: Error codes as an enum
+
+- **Status**: done
+- **Depends on**: WP3
+- **Files**: `domain/analysis/core/.../model/AnalysisErrorCode.java`, `.../core/model/Analysis.java`, `.../core/service/AnalysisService.java`, `.../core/service/AnalysisTransitionService.java`, `.../core/service/AnalysisQuotaService.java`, `.../core/outbound/persistence/AnalysisRepositoryPort.java`, `domain/analysis/adapter/.../persistence/entity/AnalysisEntity.java`, `.../persistence/AnalysisJpaRepository.java`, `.../persistence/JpaAnalysisRepositoryAdapter.java`, `.../persistence/migration/V7__store_error_code_as_enum.sql`, `bff/impl/.../mapper/AnalysisViewToAnalysisDtoMapper.java`
+- **Steps**:
+  - [x] The enum, the migration and the lower-case form at the API and in the events
+- **Tests**: `V7AnalysisErrorCodeMigrationTest`: every value written at V6 reads as its constant, no
+  code stays none; `JpaAnalysisRepositoryAdapterTest`: every constant can be stored
 
 ## Tests
 
