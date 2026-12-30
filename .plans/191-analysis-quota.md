@@ -87,11 +87,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP2: Error for a used-up quota
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `domain/analysis/core/.../exception/AnalysisError.java`, `bff/impl/.../mapper/error/AnalysisExceptionToResponseEntityMapper.java`, `bff/impl/src/test/.../mapper/error/AnalysisExceptionToResponseEntityMapperTest.java`
 - **Steps**:
-  - [ ] Add `QUOTA_EXCEEDED` and its mapping
+  - [x] Add `QUOTA_EXCEEDED` and its mapping
 - **Tests**: the mapper test: 429, the code and the params
 
 ### WP3: Windows and usage

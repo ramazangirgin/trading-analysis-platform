@@ -43,4 +43,17 @@ class AnalysisExceptionToResponseEntityMapperTest {
         assertThat(mapped.getBody().errorCode()).isEqualTo("analysis_not_shareable");
         assertThat(mapped.getBody().params()).containsEntry("status", "RUNNING");
     }
+
+    @Test
+    void mapsAUsedUpQuotaToTooManyRequestsWithItsWindowAndResetTime() {
+        Map<String, Object> params =
+                Map.of("window", "DAY", "limit", 1, "used", 1L, "resetsAt", "2026-12-31T00:00:00Z");
+
+        ResponseEntity<ApiErrorDto> mapped = analysisExceptionToResponseEntityMapper.map(
+                new AnalysisException(AnalysisError.QUOTA_EXCEEDED, "used up", params));
+
+        assertThat(mapped.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(mapped.getBody().errorCode()).isEqualTo("analysis_quota_exceeded");
+        assertThat(mapped.getBody().params()).containsAllEntriesOf(params);
+    }
 }

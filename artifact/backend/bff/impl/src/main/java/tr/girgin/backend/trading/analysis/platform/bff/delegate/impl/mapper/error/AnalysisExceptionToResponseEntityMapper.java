@@ -18,11 +18,13 @@ public interface AnalysisExceptionToResponseEntityMapper {
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case ALREADY_RUNNING, NOT_RUNNING, CONCURRENT_UPDATE, NOT_SHAREABLE -> HttpStatus.CONFLICT;
             case OVERRIDE_FORBIDDEN, SHARE_FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case QUOTA_EXCEEDED -> HttpStatus.TOO_MANY_REQUESTS;
         };
         String code = source.error().name().toLowerCase(Locale.ROOT);
         if (source.error() == AnalysisError.OVERRIDE_FORBIDDEN
                 || source.error() == AnalysisError.SHARE_FORBIDDEN
-                || source.error() == AnalysisError.NOT_SHAREABLE) {
+                || source.error() == AnalysisError.NOT_SHAREABLE
+                || source.error() == AnalysisError.QUOTA_EXCEEDED) {
             // "forbidden" alone is the code of a missing endpoint permission; not_shareable is
             // prefixed to sit with the other sharing codes
             code = "analysis_" + code;
