@@ -159,11 +159,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP8: Remaining analyses on New analysis
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP7
 - **Files**: `artifact/frontend/src/features/analysis/components/QuotaNotice.vue`, `artifact/frontend/src/features/analysis/index.ts`, `artifact/frontend/src/pages/NewAnalysisPage.vue`, `artifact/frontend/src/shared/composables/useLabels.ts`, `artifact/frontend/src/shared/composables/useLabels.spec.ts`, `artifact/frontend/src/shared/i18n/locales/en.json`, `artifact/frontend/src/shared/i18n/locales/tr.json`
 - **Steps**:
-  - [ ] Notice, disabled Start and the error text
+  - [x] Notice, disabled Start and the error text
 - **Tests**: `useLabels.spec.ts`: the 429's text has the translated window and a formatted time, and
   the text for limit `0`
 

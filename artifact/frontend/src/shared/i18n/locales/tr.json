@@ -238,6 +238,16 @@
     "defaultsHint": "Yönetici tarafından belirlenir",
     "resetToDefaults": "Varsayılanlara dön"
   },
+  "quota": {
+    "windows": {
+      "DAY": "bugün",
+      "WEEK": "bu hafta",
+      "MONTH": "bu ay"
+    },
+    "left": "Kalan analizler: {windows}",
+    "resets": "{window} için analiz hakkınız kalmadı. {resetsAt} tarihinde yeniden başlatabilirsiniz.",
+    "forbidden": "Analiz başlatma izniniz yok. Yöneticiye başvurun."
+  },
   "languages": {
     "Turkish": "Türkçe",
     "English": "İngilizce",
@@ -316,6 +326,8 @@
     "password_unchanged": "Yeni parola mevcut paroladan farklı olmalı.",
     "weak_password": "Parola, parola politikasına uymuyor.",
     "password_change_required": "Devam etmeden önce parolanızı değiştirin.",
+    "analysis_quota_exceeded": "{window} için izin verilen tüm analizleri kullandınız ({limit} içinden {used}). {resetsAt} tarihinde yeniden başlatabilirsiniz.",
+    "analysis_quota_forbidden": "{window} için analiz başlatma izniniz yok. Yöneticiye başvurun.",
     "too_many_login_attempts": "Bu adresten çok fazla başarısız giriş denemesi yapıldı. Birkaç dakika sonra tekrar deneyin.",
     "user_not_found": "Kullanıcı bulunamadı.",
     "invalid_username": "Bu kullanıcı adı geçerli değil. Başka bir ad seçin.",
