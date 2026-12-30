@@ -181,11 +181,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP10: Zone setting
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `domain/analysis/core/.../config/QuotaZoneProperties.java`, `artifact/backend/domain/analysis/core/build.gradle.kts`, `artifact/backend/src/main/resources/application.properties`, `deploy/docker-compose.yml`, `deploy/.env.example`
 - **Steps**:
-  - [ ] Bind the zone and read it from `PLATFORM_ANALYSIS_QUOTA_ZONE`, next to the three default limits
+  - [x] Bind the zone and read it from `PLATFORM_ANALYSIS_QUOTA_ZONE`, next to the three default limits
 - **Tests**: none of its own (WP3 tests the windows in a zone); `docker compose config` resolves the
   default to `UTC`
 
