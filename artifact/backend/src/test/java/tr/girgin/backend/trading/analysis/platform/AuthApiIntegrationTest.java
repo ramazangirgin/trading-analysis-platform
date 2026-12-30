@@ -210,6 +210,7 @@ class AuthApiIntegrationTest {
                 stored.createdAt(),
                 stored.updatedAt(),
                 stored.roleIds(),
+                stored.analysisLimits(),
                 stored.version()));
 
         HttpResponse<String> me = client.send("GET", "/api/auth/me", null);

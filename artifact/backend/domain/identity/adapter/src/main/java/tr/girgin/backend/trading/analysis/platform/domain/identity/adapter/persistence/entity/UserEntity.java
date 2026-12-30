@@ -4,6 +4,7 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -59,6 +60,9 @@ public class UserEntity {
     @LastModifiedDate
     @Column(name = "UPDATED_AT")
     private Instant updatedAt;
+
+    @Embedded
+    private AnalysisLimitsEmbeddable analysisLimits;
 
     @Version
     @Column(name = "VERSION")
@@ -153,6 +157,14 @@ public class UserEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public AnalysisLimitsEmbeddable getAnalysisLimits() {
+        return analysisLimits;
+    }
+
+    public void setAnalysisLimits(AnalysisLimitsEmbeddable analysisLimits) {
+        this.analysisLimits = analysisLimits;
     }
 
     public Long getVersion() {

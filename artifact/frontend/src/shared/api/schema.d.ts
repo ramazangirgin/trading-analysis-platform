@@ -559,8 +559,18 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            analysisLimits?: components["schemas"]["AnalysisLimitsDto"];
+            effectiveAnalysisLimits?: components["schemas"]["AnalysisLimitsDto"];
             /** Format: int64 */
             version?: number;
+        };
+        AnalysisLimitsDto: {
+            /** Format: int32 */
+            day?: number;
+            /** Format: int32 */
+            week?: number;
+            /** Format: int32 */
+            month?: number;
         };
         UserRoleDto: {
             id?: string;
@@ -575,14 +585,14 @@ export interface components {
         CreateRoleRequest: {
             name: string;
             description?: string;
-            permissions: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share")[];
+            permissions: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share" | "analysis:unlimited")[];
         };
         RoleDto: {
             id?: string;
             name?: string;
             builtIn?: boolean;
             description?: string;
-            permissions?: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share")[];
+            permissions?: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share" | "analysis:unlimited")[];
             /** Format: int64 */
             userCount?: number;
             /** Format: int64 */
@@ -606,7 +616,7 @@ export interface components {
             id?: string;
             username?: string;
             roles?: string[];
-            permissions?: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share")[];
+            permissions?: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share" | "analysis:unlimited")[];
             mustChangePassword?: boolean;
         };
         LoginRequest: {
@@ -703,13 +713,14 @@ export interface components {
         UpdateUserRequest: {
             roleIds?: string[];
             enabled?: boolean;
+            analysisLimits?: components["schemas"]["AnalysisLimitsDto"];
             /** Format: int64 */
             version?: number;
         };
         UpdateRoleRequest: {
             name?: string;
             description?: string;
-            permissions?: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share")[];
+            permissions?: ("analysis:run" | "analysis:read" | "analysis:read:all" | "analysis:delete" | "preset:read" | "preset:manage" | "preset:read:all" | "settings:read" | "settings:keys:write" | "user:read" | "user:manage" | "role:manage" | "audit:read" | "analysis:defaults:manage" | "analysis:override-models" | "analysis:share" | "analysis:unlimited")[];
             /** Format: int64 */
             version?: number;
         };

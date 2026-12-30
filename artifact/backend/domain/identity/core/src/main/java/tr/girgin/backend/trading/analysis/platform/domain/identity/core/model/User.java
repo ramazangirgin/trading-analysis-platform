@@ -17,4 +17,5 @@ public record User(
         Instant createdAt,
         Instant updatedAt,
         Set<RoleId> roleIds,
+        AnalysisLimits analysisLimits,
         Long version) {}

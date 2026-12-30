@@ -19,5 +19,6 @@ public enum IdentityError {
     INVALID_ROLE_DESCRIPTION,
     ROLE_NAME_TAKEN,
     BUILT_IN_ROLE,
-    ROLE_IN_USE
+    ROLE_IN_USE,
+    INVALID_LIMITS
 }

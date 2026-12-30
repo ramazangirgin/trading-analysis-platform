@@ -91,7 +91,8 @@ The backend:
   admin disables the account instead. A `UserDto` has the `id`, `username`, `roles` (`id` and `name`,
   sorted by name), `enabled`, `mustChangePassword`, `locked` (an expired lock reads as not locked),
   `lockedUntil`, `lastLoginAt` (null until the first successful login), `createdAt`, `updatedAt` and
-  `version`.
+  `version`, and the analysis limits: `analysisLimits` (`day`, `week`, `month`; `null` is the
+  platform default) and `effectiveAnalysisLimits` (the same with the defaults filled in).
   - `GET /api/users` lists the users sorted by username, ignoring case; `GET /api/users/{id}`
     gives one (404 `user_not_found`).
   - `POST /api/users` with `{"username", "roleIds", "password"}` creates an enabled user and answers
@@ -101,11 +102,25 @@ The backend:
     (`mustChangePassword`, 403 `password_change_required` on other routes). Errors: 400
     `invalid_username`, `weak_password` (with `params.reasons`), `unknown_role` (`params.roleId`) or
     `invalid_request`; 409 `username_taken` (also in another case).
-  - `PATCH /api/users/{id}` with `{"roleIds", "enabled", "version"}` changes the roles, the status
-    or both; a field that is left out stays as it is, and one of `roleIds` and `enabled` is
-    required (400 `invalid_request`). `version` is optional: without it the write applies to what is
-    stored, with a stale one the answer is 409 `concurrent_update`. It answers 200 with the `UserDto`,
-    400 `unknown_role`, 404, or one of the guard rails below.
+  - `PATCH /api/users/{id}` with `{"roleIds", "enabled", "analysisLimits", "version"}` changes the
+    roles, the status, the limits or any of them; a field that is left out stays as it is, and one
+    of `roleIds`, `enabled` and `analysisLimits` is required (400 `invalid_request`).
+    `analysisLimits` is `{"day", "week", "month"}` and replaces all three values: a missing or
+    `null` one means the platform default. The effective limits must satisfy 0 ≤ day ≤ week ≤
+    month, or the answer is 400 `invalid_limits` (`params.day`, `week`, `month` hold the effective
+    values). A change of limits ends no session. `version` is optional: without it the write
+    applies to what is stored, with a stale one the answer is 409 `concurrent_update`. It answers
+    200 with the `UserDto`, 400 `unknown_role`, 404, or one of the guard rails below.
+  - The permission `analysis:unlimited` is held by ADMIN only. The platform defaults, 1 / 3 / 10
+    analyses per day, week and month, are set with the variables below, checked at startup:
+
+    | Variable | Default | Range |
+    |---|---|---|
+    | `PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY` | `1` | 0 or more, at most the week |
+    | `PLATFORM_ANALYSIS_QUOTA_DEFAULT_WEEK` | `3` | at least the day, at most the month |
+    | `PLATFORM_ANALYSIS_QUOTA_DEFAULT_MONTH` | `10` | at least the week |
+
+    The limits are not enforced yet.
   - `POST /api/users/{id}/password-reset` with `{"password"}` (blank or missing: generate one) gives
     the user a new one-time password and answers 200 `{"oneTimePassword"}` (null when the admin
     entered it); 400 `weak_password`; 404. The user must change it at the next login, and a reset

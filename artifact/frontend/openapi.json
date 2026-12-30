@@ -1441,9 +1441,32 @@
                         "type": "string",
                         "format": "date-time"
                     },
+                    "analysisLimits": {
+                        "$ref": "#/components/schemas/AnalysisLimitsDto"
+                    },
+                    "effectiveAnalysisLimits": {
+                        "$ref": "#/components/schemas/AnalysisLimitsDto"
+                    },
                     "version": {
                         "type": "integer",
                         "format": "int64"
+                    }
+                }
+            },
+            "AnalysisLimitsDto": {
+                "type": "object",
+                "properties": {
+                    "day": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "week": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "month": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },
@@ -1504,7 +1527,8 @@
                                 "audit:read",
                                 "analysis:defaults:manage",
                                 "analysis:override-models",
-                                "analysis:share"
+                                "analysis:share",
+                                "analysis:unlimited"
                             ]
                         }
                     }
@@ -1549,7 +1573,8 @@
                                 "audit:read",
                                 "analysis:defaults:manage",
                                 "analysis:override-models",
-                                "analysis:share"
+                                "analysis:share",
+                                "analysis:unlimited"
                             ]
                         }
                     },
@@ -1636,7 +1661,8 @@
                                 "audit:read",
                                 "analysis:defaults:manage",
                                 "analysis:override-models",
-                                "analysis:share"
+                                "analysis:share",
+                                "analysis:unlimited"
                             ]
                         }
                     },
@@ -1942,12 +1968,14 @@
                     "roleIds": {
                         "type": "array",
                         "items": {
-                            "type": "string",
-                            "minLength": 1
+                            "type": "string"
                         }
                     },
                     "enabled": {
                         "type": "boolean"
+                    },
+                    "analysisLimits": {
+                        "$ref": "#/components/schemas/AnalysisLimitsDto"
                     },
                     "version": {
                         "type": "integer",
@@ -1984,7 +2012,8 @@
                                 "audit:read",
                                 "analysis:defaults:manage",
                                 "analysis:override-models",
-                                "analysis:share"
+                                "analysis:share",
+                                "analysis:unlimited"
                             ]
                         }
                     },

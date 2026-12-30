@@ -76,6 +76,57 @@ test('an admin creates a user who logs in with the one-time password, then disab
   }
 })
 
+test("an admin sets a user's analysis limits, resets them to the default and sees an invalid set refused", async ({
+  page,
+}) => {
+  const username = `e2e-limits-${Date.now()}`
+
+  await page.goto('/admin/users')
+  await page.getByRole('button', { name: 'New user' }).click()
+  const create = page.getByRole('dialog', { name: 'New user' })
+  await create.getByRole('textbox').first().fill(username)
+  await create.locator('.n-base-selection').click()
+  await page.locator('.n-base-select-option', { hasText: 'VIEWER' }).click()
+  await create.getByText('New user', { exact: true }).click()
+  await create.getByRole('button', { name: 'Create' }).click()
+  await page.getByRole('button', { name: 'Done' }).click()
+
+  const row = page.getByRole('row', { name: new RegExp(username) })
+  await expect(row).toContainText('1 / 3 / 10')
+  await expect(row).toContainText('Default')
+
+  await row.getByRole('button', { name: 'Limits' }).click()
+  const dialog = page.locator('.n-card').filter({ hasText: `Analysis limits of ${username}` })
+  for (const period of ['day', 'week', 'month']) {
+    await dialog.getByRole('switch', { name: `Use the default limit per ${period}` }).click()
+  }
+  const inputs = dialog.getByRole('textbox')
+  await inputs.nth(0).fill('5')
+  await inputs.nth(1).fill('20')
+  await inputs.nth(2).fill('50')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(row).toContainText('5 / 20 / 50')
+  await expect(row).not.toContainText('Default')
+
+  await row.getByRole('button', { name: 'Limits' }).click()
+  for (const period of ['day', 'week', 'month']) {
+    await dialog.getByRole('switch', { name: `Use the default limit per ${period}` }).click()
+  }
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(row).toContainText('1 / 3 / 10')
+  await expect(row).toContainText('Default')
+
+  await row.getByRole('button', { name: 'Limits' }).click()
+  await dialog.getByRole('switch', { name: 'Use the default limit per day' }).click()
+  await dialog.getByRole('textbox').first().fill('9')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog.getByText('The limits must not fall from day to week to month')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(row).toContainText('1 / 3 / 10')
+})
+
 test('an admin cannot disable themselves: the button is disabled and says why', async ({
   page,
 }) => {

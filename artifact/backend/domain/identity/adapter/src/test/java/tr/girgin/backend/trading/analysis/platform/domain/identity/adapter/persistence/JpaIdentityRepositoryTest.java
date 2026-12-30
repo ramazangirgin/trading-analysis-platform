@@ -22,6 +22,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.adapter.persistence.entity.UserIdEmbeddable;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.PasswordHash;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Role;
@@ -74,6 +75,7 @@ class JpaIdentityRepositoryTest {
                 null,
                 null,
                 Set.of(admin.id(), viewer.id()),
+                IdentityCopies.limits(5, 20, 50),
                 null);
 
         User saved = userRepositoryPort.save(user);
@@ -127,6 +129,19 @@ class JpaIdentityRepositoryTest {
     }
 
     @Test
+    void analysisLimitsRoundTripAsSetPartlyNullAndAllNull() {
+        User saved = userRepositoryPort.save(user("limits-roundtrip", Set.of()));
+        assertThat(userRepositoryPort.findById(saved.id()).orElseThrow().analysisLimits())
+                .isEqualTo(IdentityCopies.NO_LIMITS);
+
+        for (AnalysisLimits limits : IdentityCopies.STORABLE_LIMITS) {
+            saved = userRepositoryPort.save(IdentityCopies.withAnalysisLimits(saved, limits));
+            assertThat(userRepositoryPort.findById(saved.id()).orElseThrow().analysisLimits())
+                    .isEqualTo(limits);
+        }
+    }
+
+    @Test
     void countEnabledWithRoleCountsOnlyEnabledUsersWithThatRole() {
         Role role = saveRole("count-role", Set.of());
         Role other = saveRole("count-other-role", Set.of());
@@ -170,6 +185,7 @@ class JpaIdentityRepositoryTest {
                 null,
                 null,
                 Set.of(second.id()),
+                IdentityCopies.limits(2, 4, 8),
                 user.version());
 
         User saved = userRepositoryPort.save(changed);
@@ -237,19 +253,7 @@ class JpaIdentityRepositoryTest {
         userRepositoryPort.save(user("Held.Name", Set.of()));
         User other = userRepositoryPort.save(user("other.name", Set.of()));
 
-        assertThatThrownBy(() -> userRepositoryPort.save(new User(
-                        other.id(),
-                        new Username("held.name"),
-                        other.passwordHash(),
-                        other.enabled(),
-                        other.mustChangePassword(),
-                        other.failedLoginCount(),
-                        other.lockedUntil(),
-                        other.lastLoginAt(),
-                        null,
-                        null,
-                        other.roleIds(),
-                        other.version())))
+        assertThatThrownBy(() -> userRepositoryPort.save(IdentityCopies.withUsername(other, new Username("held.name"))))
                 .isInstanceOf(DuplicateKeyException.class);
     }
 
@@ -520,6 +524,18 @@ class JpaIdentityRepositoryTest {
     }
 
     @Test
+    void ofTheBuiltInRolesOnlyAdminHoldsAnalysisUnlimited() {
+        assertThat(roleRepositoryPort.findById(RoleId.ADMIN).orElseThrow().permissions())
+                .contains(Permission.ANALYSIS_UNLIMITED);
+        assertThat(roleRepositoryPort.findById(RoleId.ANALYST).orElseThrow().permissions())
+                .doesNotContain(Permission.ANALYSIS_UNLIMITED);
+        assertThat(roleRepositoryPort.findById(RoleId.VIEWER).orElseThrow().permissions())
+                .doesNotContain(Permission.ANALYSIS_UNLIMITED);
+        assertThat(roleRepositoryPort.findById(RoleId.PUBLISHER).orElseThrow().permissions())
+                .doesNotContain(Permission.ANALYSIS_UNLIMITED);
+    }
+
+    @Test
     void aUserWithTheAnalystOrViewerRoleRoundTrips() {
         User saved = userRepositoryPort.save(user("seeded-analyst-viewer-user", Set.of(RoleId.ANALYST, RoleId.VIEWER)));
 
@@ -544,6 +560,7 @@ class JpaIdentityRepositoryTest {
                 null,
                 null,
                 roleIds,
+                IdentityCopies.NO_LIMITS,
                 null);
     }
 
@@ -564,6 +581,7 @@ class JpaIdentityRepositoryTest {
                 createdAt,
                 updatedAt,
                 user.roleIds(),
+                user.analysisLimits(),
                 version);
     }
 

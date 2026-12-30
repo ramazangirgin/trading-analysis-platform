@@ -29,6 +29,7 @@ class IdentityExceptionToResponseEntityMapperTest {
         "CANNOT_REMOVE_OWN_ADMIN, 409, cannot_remove_own_admin",
         "LAST_ADMIN, 409, last_admin",
         "CONCURRENT_UPDATE, 409, concurrent_update",
+        "INVALID_LIMITS, 400, invalid_limits",
         "UNKNOWN_PERMISSION, 500, unknown_permission"
     })
     void mapsEveryErrorCodeToItsStatusAndErrorCode(IdentityError error, int status, String errorCode) {

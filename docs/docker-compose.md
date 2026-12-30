@@ -27,7 +27,9 @@ Open **http://127.0.0.1:8080** (or the `PLATFORM_PORT` you set), log in and add 
 **Settings**, as in the [user guide](user-guide.md#4-add-an-api-key). `.env` may set `PLATFORM_ADMIN_USERNAME` and
 `PLATFORM_ADMIN_PASSWORD` for the first admin; without them the generated password is in
 `docker compose -f deploy/docker-compose.yml logs platform`. It may also set
-`PLATFORM_PASSWORD_MIN_LENGTH` (8 to 64, default 12). `docker compose -f
+`PLATFORM_PASSWORD_MIN_LENGTH` (8 to 64, default 12), and the default analysis limits of a user
+`PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY`, `_WEEK` and `_MONTH` (default 1, 3 and 10; 0 ≤ day ≤ week ≤
+month), see [login and backend](login-and-backend.md). `docker compose -f
 deploy/docker-compose.yml down` stops everything; `up -d` brings it back with all data.
 
 **Data** stays on the machine, in the folder named by `PLATFORM_DATA` (an absolute path):
