@@ -9,7 +9,7 @@ from uuid import UUID
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage
-from langchain_core.outputs import LLMResult
+from langchain_core.outputs import ChatGeneration, LLMResult
 
 from ta_runner.pricing.pricing import CostMeter, Usage
 from ta_runner.protocol.events import EventWriter, truncate
@@ -43,11 +43,14 @@ class EventCallbackHandler(BaseCallbackHandler):
 
     def on_llm_end(self, response: LLMResult, **kwargs: Any) -> None:
         with self._lock:
-            requested = self._models.pop(kwargs.get("run_id"), None)
+            requested = self._models.pop(kwargs["run_id"], None) if "run_id" in kwargs else None
         try:
-            message = response.generations[0][0].message  # type: ignore[attr-defined]
-        except (AttributeError, IndexError, TypeError):
+            generation = response.generations[0][0]
+        except (IndexError, TypeError):
             return
+        if not isinstance(generation, ChatGeneration):
+            return
+        message = generation.message
         usage = getattr(message, "usage_metadata", None) if isinstance(message, AIMessage) else None
         if usage:
             tokens_in = usage.get("input_tokens", 0)
@@ -62,7 +65,8 @@ class EventCallbackHandler(BaseCallbackHandler):
 
     def on_llm_error(self, error: BaseException, **kwargs: Any) -> None:
         with self._lock:
-            self._models.pop(kwargs.get("run_id"), None)
+            if "run_id" in kwargs:
+                self._models.pop(kwargs["run_id"], None)
 
     def on_tool_start(
         self, serialized: dict[str, Any], input_str: str, *, run_id: UUID, **kwargs: Any

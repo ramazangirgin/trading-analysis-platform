@@ -52,13 +52,13 @@ A possible `None` dereference, or any other type error, in `artifact/ta-runner` 
 
 ### WP2: Fix the findings
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in ta_runner: `__main__.py`, `engine/runner.py`,
   `engine/callbacks.py`, `engine/compat.py`, `protocol/events.py`; in tests:
   `engine/test_runner.py`, `protocol/test_events.py`, `test_stop_signal.py`
 - **Steps**:
-  - [ ] Bring `uv run basedpyright` to zero errors without changing an event or an exit code
+  - [x] Bring `uv run basedpyright` to zero errors without changing an event or an exit code
 - **Tests**: the existing tests pass, with the three test files only corrected in their types
 
 ### WP3: Make it a check
