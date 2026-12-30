@@ -104,6 +104,8 @@ cat "$work/inventory.ini"
 # Git refuses without safe.directory (only on this throwaway machine).
 step "The repository the server deploys from"
 git init -q --bare "$work/repo.git"
+# A push starts background maintenance there, whose lock files vanish under the chmod below.
+git -C "$work/repo.git" config receive.autogc false
 git -C "$ROOT" push -q "$work/repo.git" "HEAD:refs/heads/server-test"
 second=$(GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test \
   GIT_COMMITTER_EMAIL=test@example.com git -C "$ROOT" commit-tree "HEAD^{tree}" -p HEAD -m "server test: another commit")
