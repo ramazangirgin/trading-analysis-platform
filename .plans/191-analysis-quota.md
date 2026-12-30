@@ -96,11 +96,11 @@ analysis** when a window is full; a refused start or rerun answers 429 with the 
 
 ### WP3: Windows and usage
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1, WP2, WP10
 - **Files**: `domain/analysis/core/.../model/RunQuota.java`, `.../core/model/QuotaWindow.java`, `.../core/model/QuotaWindowUsage.java`, `.../core/inbound/GetAnalysisQuotaPort.java`, `.../core/service/AnalysisQuotaService.java`, `.../core/service/AnalysisQuotaServiceTest.java`
 - **Steps**:
-  - [ ] Enable `QuotaZoneProperties` on the service, as `AnalysisLimitsService` does with its own
+  - [x] Enable `QuotaZoneProperties` on the service, as `AnalysisLimitsService` does with its own
 - **Tests**: `AnalysisQuotaServiceTest` with a test clock: with 1 / 3 / 10 the 2nd run of a day, the
   4th of a week and the 11th of a month are refused, and allowed again after midnight, Monday and the
   1st in the configured zone (one not UTC, one day with a clock change); a week that began in the
