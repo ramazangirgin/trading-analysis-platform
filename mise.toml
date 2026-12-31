@@ -75,12 +75,13 @@ description = "Test everything and build the single jar (backend + UI); the back
 run = "./gradlew build"
 
 [tasks.runner-test]
-description = "ta-runner lint, import contracts, dependency check (deptry) and tests"
+description = "ta-runner lint, import contracts, dependency check (deptry), type check (basedpyright) and tests"
 # scripts/quiet.sh: one line per command when AGENT_QUIET=1 (set for the agents), unchanged otherwise.
 run = [
   "scripts/quiet.sh runner-test-ruff sh -c 'cd artifact/ta-runner && uv run ruff check .'",
   "scripts/quiet.sh runner-test-imports sh -c 'cd artifact/ta-runner && uv run lint-imports'",
   "scripts/quiet.sh runner-test-deptry sh -c 'cd artifact/ta-runner && uv run deptry .'",
+  "scripts/quiet.sh runner-test-types sh -c 'cd artifact/ta-runner && uv run basedpyright'",
   "scripts/quiet.sh runner-test-pytest sh -c 'cd artifact/ta-runner && uv run pytest -q'",
 ]
 
@@ -121,7 +122,7 @@ run = [
   "scripts/quiet.sh check-gradle ./gradlew --console=plain spotlessCheck checkstyleRulesCheck checkstyleMain checkstyleTest :backend:test --tests '*ArchitectureTest' :backend:domainPersistenceTestsCheck :frontend:pnpmLint :frontend:pnpmDepsCheck analyzeDependencies",
   "scripts/quiet.sh check-frontend-types artifact/frontend/with-node.sh pnpm run type-check",
   "scripts/quiet.sh check-e2e-types e2e/with-node.sh pnpm run type-check",
-  "scripts/quiet.sh check-runner sh -c 'cd artifact/ta-runner && uv run ruff check . && uv run lint-imports && uv run deptry .'",
+  "scripts/quiet.sh check-runner sh -c 'cd artifact/ta-runner && uv run ruff check . && uv run lint-imports && uv run deptry . && uv run basedpyright'",
   { task = "agent:test" },
   { task = "skill:test" },
 ]

@@ -63,11 +63,11 @@ A possible `None` dereference, or any other type error, in `artifact/ta-runner` 
 
 ### WP3: Make it a check
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP2
 - **Files**: `mise.toml`
 - **Steps**:
-  - [ ] Run basedpyright in `runner-test` (through `scripts/quiet.sh`, like its neighbours) and in the ta-runner step of `check`
+  - [x] Run basedpyright in `runner-test` (through `scripts/quiet.sh`, like its neighbours) and in the ta-runner step of `check`
 - **Tests**: a deliberate `None` dereference in `ta_runner/` fails both tasks; it is not committed
 
 ## Tests
