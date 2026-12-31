@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -45,7 +46,7 @@ class AnalysisLogServiceTest {
                 2);
         AnalysisLogService analysisLogService = new AnalysisLogService(
                 analysisService, (_, _) -> List.of("key=sk-1234567890abcdef"), new AnalysisAccessService());
-        Analysis analysis = analysisService.start(Fakes.spec("NVDA"), Fakes.OWNER);
+        Analysis analysis = analysisService.start(Fakes.spec("NVDA"), Fakes.OWNER, Optional.empty());
         AnalysisId id = analysis.id();
 
         assertThatThrownBy(() -> analysisLogService.tailLogs(id, Fakes.OTHERS, 10))
@@ -71,7 +72,9 @@ class AnalysisLogServiceTest {
                 2);
         AnalysisLogService analysisLogService =
                 new AnalysisLogService(analysisService, (_, _) -> List.of("line"), new AnalysisAccessService());
-        AnalysisId id = analysisService.start(Fakes.spec("NVDA"), Fakes.OWNER).id();
+        AnalysisId id = analysisService
+                .start(Fakes.spec("NVDA"), Fakes.OWNER, Optional.empty())
+                .id();
         repository.rows.put(id, Fakes.withVisibility(repository.rows.get(id), visibility, Instant.now()));
 
         assertThatThrownBy(() -> analysisLogService.tailLogs(id, Fakes.OTHERS, 10))

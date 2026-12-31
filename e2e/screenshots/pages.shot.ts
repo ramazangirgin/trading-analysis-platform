@@ -66,6 +66,7 @@ test('new analysis form without override permission', async ({ browser, request 
   await page.getByPlaceholder('e.g. NVDA, THYAO.IS, BTC-USD').fill('NVDA')
   await expect(page.getByText(/This provider needs its key/)).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText('Set by the administrator').first()).toBeVisible()
+  await expect(page.getByText(/Analyses left: today 1\/1/)).toBeVisible()
   await shot(page, 'new-analysis-readonly')
   await context.close()
 })

@@ -48,8 +48,8 @@ disabling or demoting the last enabled ADMIN.
 The **Limits** column shows how many analyses a user may start per day, week and month, e.g.
 `1 / 3 / 10`, with a "Default" tag when the user has none of their own and "Unlimited" for a role
 with the permission `analysis:unlimited` (ADMIN). The **Limits** row action sets the three numbers,
-each with a switch to use the platform default. The limits are stored and shown but not enforced
-yet: starting an analysis is not refused.
+each with a switch to use the platform default. A user without that permission can start only as
+many analyses as the limits allow (see [Start an analysis](#5-start-an-analysis)).
 
 The page needs the permission `user:read`, its changes `user:manage`.
 
@@ -99,6 +99,16 @@ Without `analysis:override-models`, applying a preset leaves the provider, model
 platform values and saving one stores the other fields only.
 Renaming a preset that someone else changed meanwhile fails with a message and the list reloads.
 **Run again** keeps the values of the original analysis.
+
+**Remaining analyses:** a user without `analysis:unlimited` sees under the form how many analyses
+are left today, this week and this month, e.g. "Analyses left: today 1/1, this week 2/3, this month
+7/10". Every analysis started on the platform counts, a **Run again** too, and so does one that was
+stopped or that failed with an error of the run itself, such as a missing or rejected API key.
+Analyses that failed because the platform could not start the runner, lost it or restarted, imported
+runs and other users' analyses do not count. When a window is full, **Start analysis** is disabled
+and the notice says when you can start again; **Run again** shows the same message. A day runs from
+midnight, a week from Monday and a month from the 1st, in the time zone `PLATFORM_ANALYSIS_QUOTA_ZONE`
+(UTC by default). An admin changes the limits on **Admin → Users**.
 
 ![New analysis form](screenshots/new-analysis.png)
 

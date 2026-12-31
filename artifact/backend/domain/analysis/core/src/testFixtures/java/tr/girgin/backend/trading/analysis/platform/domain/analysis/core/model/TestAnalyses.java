@@ -66,7 +66,7 @@ public final class TestAnalyses {
     }
 
     public static Analysis finished(
-            Analysis analysis, AnalysisStatus status, Instant now, String errorCode, String errorMessage) {
+            Analysis analysis, AnalysisStatus status, Instant now, AnalysisErrorCode errorCode, String errorMessage) {
         return new Analysis(
                 analysis.id(),
                 analysis.spec(),
@@ -140,7 +140,7 @@ public final class TestAnalyses {
                 startedAt,
                 startedAt,
                 endedAt,
-                decision != null ? null : "incomplete_report",
+                decision != null ? null : AnalysisErrorCode.INCOMPLETE_REPORT,
                 null,
                 "report:" + ticker + "/" + tradeDate,
                 null,

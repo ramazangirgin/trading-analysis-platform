@@ -13,7 +13,7 @@ public record Analysis(
         Instant createdAt,
         Instant startedAt,
         Instant endedAt,
-        String errorCode,
+        AnalysisErrorCode errorCode,
         String errorMessage,
         String externalRef,
         // Kept so a restarted platform can find the run again.

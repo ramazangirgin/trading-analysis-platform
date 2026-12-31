@@ -42,7 +42,6 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.GetAnalysisPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.ListAnalysesPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.ReadAnalysisLogsPort;
-import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.RerunAnalysisPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.RunEventListener;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.StopAnalysisPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.SubscribeAnalysisEventsPort;
@@ -53,6 +52,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.An
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunEvent;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
+import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.RerunAnalysisUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.StartAnalysisWithDefaultsUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisview.ViewAnalysesUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.report.GetAnalysisPricesUseCase;
@@ -71,7 +71,7 @@ class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
     private final GetAnalysisPort getAnalysisPort;
     private final ChangeAnalysisVisibilityPort changeAnalysisVisibilityPort;
     private final StopAnalysisPort stopAnalysisPort;
-    private final RerunAnalysisPort rerunAnalysisPort;
+    private final RerunAnalysisUseCase rerunAnalysisUseCase;
     private final SubscribeAnalysisEventsPort subscribeAnalysisEventsPort;
     private final GetAnalysisReportUseCase getAnalysisReportUseCase;
     private final GetAnalysisPricesUseCase getAnalysisPricesUseCase;
@@ -95,7 +95,7 @@ class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
             GetAnalysisPort getAnalysisPort,
             ChangeAnalysisVisibilityPort changeAnalysisVisibilityPort,
             StopAnalysisPort stopAnalysisPort,
-            RerunAnalysisPort rerunAnalysisPort,
+            RerunAnalysisUseCase rerunAnalysisUseCase,
             SubscribeAnalysisEventsPort subscribeAnalysisEventsPort,
             GetAnalysisReportUseCase getAnalysisReportUseCase,
             GetAnalysisPricesUseCase getAnalysisPricesUseCase,
@@ -116,7 +116,7 @@ class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
         this.getAnalysisPort = getAnalysisPort;
         this.changeAnalysisVisibilityPort = changeAnalysisVisibilityPort;
         this.stopAnalysisPort = stopAnalysisPort;
-        this.rerunAnalysisPort = rerunAnalysisPort;
+        this.rerunAnalysisUseCase = rerunAnalysisUseCase;
         this.subscribeAnalysisEventsPort = subscribeAnalysisEventsPort;
         this.getAnalysisReportUseCase = getAnalysisReportUseCase;
         this.getAnalysisPricesUseCase = getAnalysisPricesUseCase;
@@ -140,7 +140,8 @@ class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
         return created(startAnalysisWithDefaultsUseCase.start(
                 startAnalysisRequestToRequestedAnalysisMapper.map(request),
                 owner(),
-                currentUser.has(Permission.ANALYSIS_OVERRIDE_MODELS)));
+                currentUser.has(Permission.ANALYSIS_OVERRIDE_MODELS),
+                currentUser.has(Permission.ANALYSIS_UNLIMITED)));
     }
 
     @Override
@@ -185,7 +186,8 @@ class AnalysesApiDelegateImpl implements AnalysesApiDelegate {
     @Override
     @RequiresPermission(Permission.ANALYSIS_RUN)
     public ResponseEntity<AnalysisDto> rerunAnalysis(String id) {
-        return created(rerunAnalysisPort.rerun(new AnalysisId(id), access()));
+        return created(rerunAnalysisUseCase.rerun(
+                new AnalysisId(id), access(), currentUser.has(Permission.ANALYSIS_UNLIMITED)));
     }
 
     @Override

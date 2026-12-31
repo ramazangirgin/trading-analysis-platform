@@ -1182,6 +1182,26 @@
                     }
                 }
             }
+        },
+        "/api/me/analysis-quota": {
+            "get": {
+                "tags": [
+                    "me-api-controller"
+                ],
+                "operationId": "getAnalysisQuota",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalysisQuotaDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -1826,7 +1846,14 @@
                         "format": "date-time"
                     },
                     "errorCode": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "runner_error",
+                            "runner_died",
+                            "runner_start_failed",
+                            "platform_restarted",
+                            "incomplete_report"
+                        ]
                     },
                     "errorMessage": {
                         "type": "string"
@@ -2329,6 +2356,45 @@
                         "items": {
                             "type": "string"
                         }
+                    }
+                }
+            },
+            "AnalysisQuotaDto": {
+                "type": "object",
+                "properties": {
+                    "unlimited": {
+                        "type": "boolean"
+                    },
+                    "windows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuotaWindowUsageDto"
+                        }
+                    }
+                }
+            },
+            "QuotaWindowUsageDto": {
+                "type": "object",
+                "properties": {
+                    "window": {
+                        "type": "string",
+                        "enum": [
+                            "DAY",
+                            "WEEK",
+                            "MONTH"
+                        ]
+                    },
+                    "used": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "resetsAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             }

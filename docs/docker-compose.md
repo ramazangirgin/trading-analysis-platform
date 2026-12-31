@@ -29,7 +29,7 @@ Open **http://127.0.0.1:8080** (or the `PLATFORM_PORT` you set), log in and add 
 `docker compose -f deploy/docker-compose.yml logs platform`. It may also set
 `PLATFORM_PASSWORD_MIN_LENGTH` (8 to 64, default 12), and the default analysis limits of a user
 `PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY`, `_WEEK` and `_MONTH` (default 1, 3 and 10; 0 ≤ day ≤ week ≤
-month), see [login and backend](login-and-backend.md). `docker compose -f
+month) and the time zone of their windows `PLATFORM_ANALYSIS_QUOTA_ZONE` (default `UTC`), see [login and backend](login-and-backend.md). `docker compose -f
 deploy/docker-compose.yml down` stops everything; `up -d` brings it back with all data.
 
 **Data** stays on the machine, in the folder named by `PLATFORM_DATA` (an absolute path):
@@ -68,6 +68,16 @@ platform picks it up again.
   -f docker-compose.public.yml up -d`. The [server setup](../deploy/server/README.md) does this with
   `-e public_domain=…`, or you open the platform through an SSH tunnel instead.
 - The first start takes about a minute (longer under Podman's VM on macOS).
+
+## Upgrading to 6.0.0
+
+Users without the permission `analysis:unlimited` (every role but ADMIN) are limited to 1 / 3 / 10
+analyses per day, week and month from now on, and the analyses they have already started in the
+current day, week and month count. `POST /api/analyses` and `…/{id}/rerun` answer 429
+`analysis_quota_exceeded` when a window is full. To change this, set
+`PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY`, `_WEEK` and `_MONTH` in `deploy/.env` for everyone, set a
+user's own limits under **Admin → Users → Limits**, or grant the role of a user the permission
+`analysis:unlimited`. The windows follow `PLATFORM_ANALYSIS_QUOTA_ZONE` (default `UTC`).
 
 ## Upgrading to 5.0.0
 
