@@ -41,9 +41,9 @@ class EventCallbackHandler(BaseCallbackHandler):
             if kwargs.get("run_id") is not None:
                 self._models[kwargs["run_id"]] = _requested_model(kwargs)
 
-    def on_llm_end(self, response: LLMResult, **kwargs: Any) -> None:
+    def on_llm_end(self, response: LLMResult, *, run_id: UUID, **kwargs: Any) -> None:
         with self._lock:
-            requested = self._models.pop(kwargs["run_id"], None) if "run_id" in kwargs else None
+            requested = self._models.pop(run_id, None)
         try:
             generation = response.generations[0][0]
         except (IndexError, TypeError):
@@ -63,10 +63,9 @@ class EventCallbackHandler(BaseCallbackHandler):
                 if self._cost:
                     self._cost.add(model, Usage(tokens_in, tokens_out, cached))
 
-    def on_llm_error(self, error: BaseException, **kwargs: Any) -> None:
+    def on_llm_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
         with self._lock:
-            if "run_id" in kwargs:
-                self._models.pop(kwargs["run_id"], None)
+            self._models.pop(run_id, None)
 
     def on_tool_start(
         self, serialized: dict[str, Any], input_str: str, *, run_id: UUID, **kwargs: Any
