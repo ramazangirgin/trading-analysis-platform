@@ -90,5 +90,5 @@ No screenshots: nothing in the UI changes.
 ## Out of scope
 
 - The Git hook: it runs no type-check for the frontend either.
-- The Python scripts under `scripts/agent/` and `.claude/skills/`: the issue covers ta-runner.
+- The Python scripts under `scripts/agent/` and `.claude/skills/`: the issue covers ta-runner. One exception: `scripts/agent/test_lib.py` pins `AGENT_LOCAL_TESTS=1`, so the `lib.sh` tests no longer depend on the caller's environment.
 - `strict` mode: worth another look once TradingAgents ships type information.
