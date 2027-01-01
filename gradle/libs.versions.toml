@@ -27,6 +27,11 @@ node = "24.21.0"
 pnpm = "12.9.1"
 # Fails the build on used-but-undeclared and declared-but-unused dependencies of the backend modules.
 dependencyAnalyze = "2.0.0"
+# Null safety at compile time (docs/coding-convention/repository-null-safety.md). Error Prone 2.54.0 is
+# not tried yet.
+errorpronePlugin = "5.2.0"
+errorProne = "2.53.0"
+nullAway = "0.14.4"
 
 # Security pins (Dependabot): transitive dependencies held at a patched, mature (14+ days old) release
 # because their parent still brings a vulnerable one. The pins sit in the convention plugin (runtime
@@ -163,6 +168,11 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 # Gradle plugin used by the build-logic convention plugins.
 spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 dependency-analyze-gradle-plugin = { module = "ca.cutterslade.analyze:ca.cutterslade.analyze.gradle.plugin", version.ref = "dependencyAnalyze" }
+errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorpronePlugin" }
+# Annotation processor path of every compilation; JSpecify's version comes from Spring Boot's BOM.
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorProne" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullAway" }
+jspecify = { module = "org.jspecify:jspecify" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }

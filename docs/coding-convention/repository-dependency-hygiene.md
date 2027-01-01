@@ -62,7 +62,8 @@ the framework), so an exception is for those cases; for everything else, fix the
 At the time of writing there are none in the module build files. The exceptions that exist: in the
 convention plugin, the test starter as the aggregator for test classes
 (`permitTestAggregatorUse`) and permitted as unused in modules without tests
-(`permitTestUnusedDeclared`); in `knip.jsonc`, `@types/markdown-it`, which TypeScript picks up
+(`permitTestUnusedDeclared`); JSpecify, which the plugin adds to every source set and permits as unused in
+main and test (a module may use none of its annotations); in `knip.jsonc`, `@types/markdown-it`, which TypeScript picks up
 without an import.
 
 ## Decisions

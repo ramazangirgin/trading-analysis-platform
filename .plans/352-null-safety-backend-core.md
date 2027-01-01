@@ -67,13 +67,13 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP1: Error Prone and NullAway in the build
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `gradle/libs.versions.toml`, `build-logic/build.gradle.kts`,
   `build-logic/src/main/kotlin/tradinganalysisplatform.java-library.gradle.kts`,
   `AnalysisEventService` in `domain/analysis/core`
 - **Steps**:
-  - [ ] Configure both as decided above, with the two sets of modules not converted yet
+  - [x] Configure both as decided above, with the two sets of modules not converted yet
 - **Tests**: `mise run build` passes; a deliberate dereference of a `@Nullable` value in
   `library:persistence` fails `mise run check`; it is not committed
 

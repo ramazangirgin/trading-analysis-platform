@@ -90,6 +90,9 @@ before Gradle tests, or Testcontainers finds no Docker.
   Never edit a merged migration (Flyway checksums); add a new one.
 - REST: [backend-java-rest-api.md](docs/coding-convention/backend-java-rest-api.md).
 - Every module declares exactly the dependencies it uses (Gradle analysis, Knip, deptry).
+- Null safety: NullAway in the backend (`@Nullable` from JSpecify, everything else non-null),
+  basedpyright in ta-runner, strict TypeScript and two eslint rules in the frontend
+  ([repository-null-safety.md](docs/coding-convention/repository-null-safety.md)).
 
 ## Rules that the build does not check
 

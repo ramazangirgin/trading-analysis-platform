@@ -1,8 +1,12 @@
+import net.ltgt.gradle.errorprone.CheckSeverity
+import net.ltgt.gradle.errorprone.errorprone
+
 plugins {
     `java-library`
     checkstyle
     id("com.diffplug.spotless")
     id("ca.cutterslade.analyze")
+    id("net.ltgt.errorprone")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
@@ -120,6 +124,78 @@ configurations.matching { it.name.startsWith("apiHelper") || it.name.startsWith(
 // plugin sets this only on the application project, not on the modules.
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
+}
+
+// Error Prone and NullAway in every compilation (main, test, test fixtures). Everything under
+// tr.girgin.backend is non-null unless marked @Nullable (org.jspecify.annotations.Nullable), so no
+// package-info.java is needed. See docs/coding-convention/repository-null-safety.md.
+// Modules whose NullAway findings are not fixed yet: one set of module paths for main code, one for
+// tests and test fixtures. Each leaves its set once converted; the sets are deleted when empty.
+val nullAwayExemptMain = setOf(
+    ":backend:library:mapper",
+    ":backend:domain:analysis:core",
+    ":backend:domain:identity:core",
+    ":backend:domain:settings:core",
+    ":backend:domain:report:core",
+    ":backend:domain:catalog:core",
+    ":backend:bff:api",
+    ":backend:bff:impl",
+    ":backend:orchestration",
+    ":backend:domain:analysis:adapter",
+    ":backend:domain:identity:adapter",
+    ":backend:domain:settings:adapter",
+    ":backend:domain:report:adapter",
+    ":backend:domain:catalog:adapter",
+)
+val nullAwayExemptTests = setOf(
+    ":backend",
+    ":backend:bff:api",
+    ":backend:bff:impl",
+    ":backend:orchestration",
+    ":backend:library:mapper",
+    ":backend:library:persistence",
+    ":backend:domain:analysis:core",
+    ":backend:domain:analysis:adapter",
+    ":backend:domain:identity:core",
+    ":backend:domain:identity:adapter",
+    ":backend:domain:settings:core",
+    ":backend:domain:settings:adapter",
+    ":backend:domain:report:core",
+    ":backend:domain:report:adapter",
+    ":backend:domain:catalog:core",
+    ":backend:domain:catalog:adapter",
+)
+
+dependencies {
+    // A platform on each source set too: test fixtures do not see the module's `implementation`.
+    sourceSets.configureEach {
+        add(implementationConfigurationName, platform(libs.findLibrary("spring-boot-bom").get()))
+        add(implementationConfigurationName, libs.findLibrary("jspecify").get())
+    }
+    add("permitUnusedDeclared", libs.findLibrary("jspecify").get())
+    add("permitTestUnusedDeclared", libs.findLibrary("jspecify").get())
+}
+
+configurations.configureEach {
+    if (name == "errorprone" || name.endsWith("Errorprone")) {
+        dependencies.add(project.dependencies.create(libs.findLibrary("errorprone-core").get().get()))
+        dependencies.add(project.dependencies.create(libs.findLibrary("nullaway").get().get()))
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    val isMain = name == "compileJava"
+    val exempt = if (isMain) nullAwayExemptMain else nullAwayExemptTests
+    options.errorprone {
+        disableAllWarnings.set(true)
+        excludedPaths.set(".*/build/generated/.*")
+        check("NullAway", if (project.path in exempt) CheckSeverity.OFF else CheckSeverity.ERROR)
+        option("NullAway:AnnotatedPackages", "tr.girgin.backend")
+        option("NullAway:JSpecifyMode", "true")
+        if (!isMain) {
+            option("NullAway:HandleTestAssertionLibraries", "true")
+        }
+    }
 }
 
 // Testcontainers on a Podman machine (macOS, Windows): Ryuk, its cleanup container, mounts the

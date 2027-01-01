@@ -16,4 +16,5 @@ plugins {
 dependencies {
     implementation(libs.spotless.gradle.plugin)
     implementation(libs.dependency.analyze.gradle.plugin)
+    implementation(libs.errorprone.gradle.plugin)
 }
