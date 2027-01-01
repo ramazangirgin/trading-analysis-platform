@@ -12,9 +12,11 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.Nullable;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.config.QuotaZoneProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.RunEventListener;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
@@ -35,6 +37,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Ru
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunHandle;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunOutcome;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.RunStats;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.TestAnalyses;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Visibility;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.credentials.CredentialsPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.eventstore.EventStorePort;
@@ -59,7 +62,7 @@ final class Fakes {
 
     private Fakes() {}
 
-    static AnalysisFilter filter(AnalysisStatus status, String ticker, OwnerId owner) {
+    static AnalysisFilter filter(@Nullable AnalysisStatus status, @Nullable String ticker, @Nullable OwnerId owner) {
         return new AnalysisFilter(status, ticker, owner, Set.of(), null);
     }
 
@@ -67,8 +70,8 @@ final class Fakes {
         return new AnalysisIdService().newId();
     }
 
-    static Analysis queued(AnalysisSpec spec, OwnerId owner, Instant now) {
-        return TRANSITIONS.queued(newId(), spec, owner, now);
+    static Analysis queued(AnalysisSpec spec, @Nullable OwnerId owner, Instant now) {
+        return TestAnalyses.queued(newId(), spec, owner, now);
     }
 
     static Analysis unownedPublicStopped(AnalysisSpec spec, Instant now) {
@@ -176,7 +179,7 @@ final class Fakes {
                 Map.of("rating", rating.name(), "raw", "Rating: " + rating));
     }
 
-    static RunEvent finished(long seq, RunOutcome outcome, String error) {
+    static RunEvent finished(long seq, RunOutcome outcome, @Nullable String error) {
         Map<String, Object> payload = new LinkedHashMap<>();
         if (error != null) {
             payload.put("error_type", "RuntimeError");
@@ -189,8 +192,14 @@ final class Fakes {
 
         final Map<AnalysisId, Analysis> rows = new ConcurrentHashMap<>();
         // Thrown by every write except insert when set, as a stale write would.
+        @Nullable
         RuntimeException failOnWrite;
+
         int updates;
+
+        Analysis row(AnalysisId id) {
+            return Objects.requireNonNull(rows.get(id));
+        }
 
         @Override
         public void insert(Analysis analysis) {
@@ -272,7 +281,11 @@ final class Fakes {
         // Runner refs whose runs are still going; reattach() finds only these.
         final Set<String> alive = new HashSet<>();
         final Map<AnalysisId, Long> reattachedAfter = new LinkedHashMap<>();
+
+        @Nullable
         Map<String, String> lastEnvironment;
+
+        @Nullable
         RuntimeException failOnStart;
 
         @Override
@@ -301,7 +314,7 @@ final class Fakes {
         }
 
         RunEventSink sink(AnalysisId id) {
-            return sinks.get(id);
+            return Objects.requireNonNull(sinks.get(id));
         }
     }
 

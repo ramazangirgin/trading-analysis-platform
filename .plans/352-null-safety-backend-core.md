@@ -160,12 +160,12 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP10: Analysis core, fixtures and shared fakes
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP4
 - **Files**: in `domain/analysis/core`: `TestAnalyses` (fixture), `Fakes`, `AnalysisServiceTest`,
   `AnalysisLogServiceTest`
 - **Steps**:
-  - [ ] Annotate the helpers, and fix the findings in these files
+  - [x] Annotate the helpers, and fix the findings in these files
 - **Tests**: the module's tests
 
 ### WP11: Analysis core, other tests

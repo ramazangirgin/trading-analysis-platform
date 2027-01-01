@@ -526,7 +526,7 @@ class AnalysisServiceTest {
         Analysis run = analysisService.start(Fakes.spec(ticker), owner, Optional.empty());
         runner.sink(run.id()).onEvent(Fakes.finished(1, RunOutcome.COMPLETED, null));
         runner.sink(run.id()).onExit(0);
-        Analysis shared = Fakes.withVisibility(repository.rows.get(run.id()), visibility, NOW);
+        Analysis shared = Fakes.withVisibility(repository.row(run.id()), visibility, NOW);
         repository.rows.put(shared.id(), shared);
         return shared;
     }

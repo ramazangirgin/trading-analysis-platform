@@ -14,9 +14,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.GetAnalysisPort;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Visibility;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runlog.RunLogPort;
 
 class AnalysisLogServiceTest {
 
@@ -30,7 +32,9 @@ class AnalysisLogServiceTest {
                 "nothing secret here, sk- alone|nothing secret here, sk- alone"
             })
     void masksApiKeys(String line, String expected) {
-        assertThat(new AnalysisLogService(null, null, null).mask(line)).isEqualTo(expected);
+        AnalysisLogService analysisLogService = new AnalysisLogService(
+                Fakes.untouched(GetAnalysisPort.class), Fakes.untouched(RunLogPort.class), new AnalysisAccessService());
+        assertThat(analysisLogService.mask(line)).isEqualTo(expected);
     }
 
     @Test
@@ -75,7 +79,7 @@ class AnalysisLogServiceTest {
         AnalysisId id = analysisService
                 .start(Fakes.spec("NVDA"), Fakes.OWNER, Optional.empty())
                 .id();
-        repository.rows.put(id, Fakes.withVisibility(repository.rows.get(id), visibility, Instant.now()));
+        repository.rows.put(id, Fakes.withVisibility(repository.row(id), visibility, Instant.now()));
 
         assertThatThrownBy(() -> analysisLogService.tailLogs(id, Fakes.OTHERS, 10))
                 .isInstanceOfSatisfying(

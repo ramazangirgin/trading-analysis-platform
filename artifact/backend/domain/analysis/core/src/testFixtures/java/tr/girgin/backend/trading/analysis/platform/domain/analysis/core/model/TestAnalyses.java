@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 public final class TestAnalyses {
 
@@ -21,7 +22,7 @@ public final class TestAnalyses {
         return new AnalysisId("r_" + HexFormat.of().formatHex(bytes));
     }
 
-    public static Analysis queued(AnalysisId id, AnalysisSpec spec, OwnerId owner, Instant now) {
+    public static Analysis queued(AnalysisId id, AnalysisSpec spec, @Nullable OwnerId owner, Instant now) {
         return new Analysis(
                 id,
                 spec,
