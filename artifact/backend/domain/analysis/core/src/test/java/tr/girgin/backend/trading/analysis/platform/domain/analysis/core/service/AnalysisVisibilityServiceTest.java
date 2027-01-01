@@ -165,7 +165,7 @@ class AnalysisVisibilityServiceTest {
         AnalysisId shared = store(AnalysisStatus.COMPLETED, Visibility.PUBLIC);
 
         assertNotFound(shared, Visibility.PRIVATE, Fakes.EVERYONE);
-        assertThat(repository.rows.get(shared).visibility()).isEqualTo(Visibility.PUBLIC);
+        assertThat(repository.row(shared).visibility()).isEqualTo(Visibility.PUBLIC);
     }
 
     @Test
@@ -180,7 +180,7 @@ class AnalysisVisibilityServiceTest {
 
     @Test
     void aStaleVersionFailsAndWritesNothing() {
-        Analysis stored = repository.rows.get(id);
+        Analysis stored = repository.row(id);
         repository.rows.put(
                 id,
                 new Analysis(
@@ -217,7 +217,7 @@ class AnalysisVisibilityServiceTest {
     void theVisibilityItAlreadyHasIsReturnedWithoutAWrite() {
         Analysis unchanged = change(id, Visibility.PRIVATE, Fakes.OWN_SHARER);
 
-        assertThat(unchanged).isEqualTo(repository.rows.get(id));
+        assertThat(unchanged).isEqualTo(repository.row(id));
         assertThat(unchanged.visibilityChangedAt()).isEqualTo(Instant.EPOCH);
         assertThat(repository.updates).isZero();
     }

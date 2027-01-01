@@ -170,13 +170,13 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP11: Analysis core, other tests
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP10
 - **Files**: in `domain/analysis/core`: `AnalysisAccessServiceTest`, `AnalysisAssignUnownedTest`,
   `AnalysisTransitionServiceTest`, `AnalysisVisibilityServiceTest`, `AnalysisEventServiceTest`,
   `ExternalAnalysisServiceTest`, `ExternalAnalysisValidationServiceTest`; the convention plugin
 - **Steps**:
-  - [ ] Fix the findings, and take the module out of the set for tests
+  - [x] Fix the findings, and take the module out of the set for tests
 - **Tests**: the module's tests
 
 ### WP12: Identity core, fakes and user tests

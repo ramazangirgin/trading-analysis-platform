@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -46,7 +47,8 @@ class AnalysisQuotaServiceTest {
         run(Fakes.OWNER, createdAt, null, null);
     }
 
-    private void run(OwnerId owner, String createdAt, AnalysisStatus status, AnalysisErrorCode errorCode) {
+    private void run(
+            OwnerId owner, String createdAt, @Nullable AnalysisStatus status, @Nullable AnalysisErrorCode errorCode) {
         Instant at = Instant.parse(createdAt);
         Analysis queued = Fakes.queued(Fakes.spec("NVDA"), owner, at);
         repository.insert(

@@ -37,13 +37,13 @@ class AnalysisAssignUnownedTest {
         assertThat(analysisService.assignUnowned(admin)).isEqualTo(2);
 
         assertThat(repository.updates - updatesBefore).isEqualTo(2);
-        assertThat(repository.rows.get(owned.id()).owner()).isEqualTo(Fakes.OWNER);
-        assertThat(repository.rows.get(first.id()).owner()).isEqualTo(admin);
-        assertThat(repository.rows.get(first.id()))
+        assertThat(repository.row(owned.id()).owner()).isEqualTo(Fakes.OWNER);
+        assertThat(repository.row(first.id()).owner()).isEqualTo(admin);
+        assertThat(repository.row(first.id()))
                 .usingRecursiveComparison()
                 .ignoringFields("owner")
                 .isEqualTo(first);
-        assertThat(repository.rows.get(second.id()).owner()).isEqualTo(admin);
+        assertThat(repository.row(second.id()).owner()).isEqualTo(admin);
         assertThat(analysisService.assignUnowned(admin)).isZero();
     }
 }

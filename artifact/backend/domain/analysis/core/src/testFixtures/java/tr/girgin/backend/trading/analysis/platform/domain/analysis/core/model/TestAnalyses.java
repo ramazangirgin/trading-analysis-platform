@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 public final class TestAnalyses {
@@ -119,12 +120,12 @@ public final class TestAnalyses {
                         tradeDate,
                         AssetType.STOCK,
                         analysts,
-                        run.llmProvider(),
-                        run.deepThinkLlm(),
-                        run.quickThinkLlm(),
+                        Objects.requireNonNullElse(run.llmProvider(), "unknown"),
+                        Objects.requireNonNullElse(run.deepThinkLlm(), "unknown"),
+                        Objects.requireNonNullElse(run.quickThinkLlm(), "unknown"),
                         run.debateRounds(),
                         run.debateRounds(),
-                        run.outputLanguage(),
+                        Objects.requireNonNullElse(run.outputLanguage(), "English"),
                         false);
         Instant endedAt = ended.truncatedTo(ChronoUnit.MILLIS);
         Instant startedAt = run == null || run.startedAt() == null

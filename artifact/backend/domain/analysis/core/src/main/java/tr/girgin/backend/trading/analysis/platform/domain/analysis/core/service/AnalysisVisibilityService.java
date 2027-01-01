@@ -3,6 +3,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.service
 import java.time.Clock;
 import java.util.Map;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
@@ -38,7 +39,7 @@ class AnalysisVisibilityService implements ChangeAnalysisVisibilityPort {
     }
 
     @Override
-    public Analysis change(AnalysisId id, Visibility visibility, AnalysisAccess access, Long version) {
+    public Analysis change(AnalysisId id, Visibility visibility, AnalysisAccess access, @Nullable Long version) {
         analysisIdService.requireValid(id);
         Analysis analysis = analysisRepositoryPort
                 .findById(id)
