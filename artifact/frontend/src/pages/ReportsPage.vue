@@ -92,8 +92,12 @@ const toc = computed(() => {
         : part.debate === 'risk'
           ? t('detail.riskDebate')
           : null
-    if (!groups.length || groups.at(-1)!.title !== group) groups.push({ title: group, items: [] })
-    groups.at(-1)!.items.push({
+    let current = groups.at(-1)
+    if (current?.title !== group) {
+      current = { title: group, items: [] }
+      groups.push(current)
+    }
+    current.items.push({
       part,
       title: partTitle(part),
       // Debate turns are long transcripts; their inner headings would crowd the contents.
@@ -111,8 +115,9 @@ async function loadIndex() {
   try {
     analyses.value = await analysisApi.listAnalyses({ status: 'COMPLETED' })
     failure.value = null
-    if (!selectedId.value && index.value.length) {
-      await router.replace({ name: 'report', params: { id: index.value[0]!.id } })
+    const first = index.value[0]
+    if (!selectedId.value && first) {
+      await router.replace({ name: 'report', params: { id: first.id } })
     }
   } catch (e) {
     failure.value = e

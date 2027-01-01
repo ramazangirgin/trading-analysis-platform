@@ -77,9 +77,10 @@ const sectionText = (key: string): string | undefined =>
 const reportDebates = computed(() => {
   const debates = report.value?.debates ?? {}
   const turns = (speakers: readonly string[]) =>
-    speakers
-      .filter((speaker) => debates[speaker])
-      .map((speaker) => ({ speaker, content: debates[speaker]! }))
+    speakers.flatMap((speaker) => {
+      const content = debates[speaker]
+      return content ? [{ speaker, content }] : []
+    })
   return { investment: turns(DEBATE_ORDER.investment), risk: turns(DEBATE_ORDER.risk) }
 })
 

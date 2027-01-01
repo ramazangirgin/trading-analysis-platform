@@ -45,6 +45,7 @@ Every rule is checked in three places, by the same tool:
 | Backend | [gradle-dependency-analyze](repository-dependency-hygiene.md) (used-undeclared, declared-unused libraries) | `build-logic/.../tradinganalysisplatform.java-library.gradle.kts` | `./gradlew analyzeDependencies`, part of `mise run build` and `mise run check` | none (too slow) |
 | Frontend | [Knip](repository-dependency-hygiene.md) (unused and unlisted packages) | `artifact/frontend/knip.jsonc` | `pnpm run deps:check` (`:frontend:pnpmDepsCheck`), part of `mise run build` and `mise run check` | none |
 | ta-runner | [deptry](repository-dependency-hygiene.md) (DEP001–DEP004) | `[tool.deptry]` in `artifact/ta-runner/pyproject.toml` | `uv run deptry .`, part of `mise run runner-test` and `mise run check` | none |
+| Frontend, e2e | [TypeScript and typescript-eslint](repository-null-safety.md#frontend-and-e2e) (`noUncheckedIndexedAccess`, `no-non-null-assertion` and `no-unnecessary-condition`, the rules off in `*.spec.ts`) | `tsconfig.json`, `tsconfig.node.json` and `eslint.config.js` in `artifact/frontend`, `e2e/tsconfig.json` | `pnpm run type-check` and `pnpm lint`, part of `mise run build` and `mise run check` | pre-commit (lint) |
 | ta-runner | [basedpyright](repository-null-safety.md) (type check, `standard` mode, possible `None` included) | `[tool.basedpyright]` in `artifact/ta-runner/pyproject.toml` | `uv run basedpyright`, part of `mise run runner-test` and `mise run check` | none |
 
 - **CI** runs all of them: the *Backend and frontend* job (one Gradle run,

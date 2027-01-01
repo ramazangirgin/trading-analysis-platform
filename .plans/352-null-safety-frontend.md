@@ -87,12 +87,12 @@ Each option was measured on the current code:
 
 ### WP5: Pages without `!`, and the rules on
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP3, WP4
 - **Files**: `artifact/frontend/eslint.config.js`; in `artifact/frontend/src/pages`:
   `NewAnalysisPage.vue`, `ReportsPage.vue`, `RunDetailPage.vue`, `SettingsPage.vue`
 - **Steps**:
-  - [ ] Replace the assertions, then add the config block
+  - [x] Replace the assertions, then add the config block
 - **Tests**: `pnpm lint` passes; a deliberate `!` and an unchecked `list[0].x` in a `.ts` and in a
   `.vue` file each fail `mise run check`; they are not committed
 

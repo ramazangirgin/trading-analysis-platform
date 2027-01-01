@@ -71,9 +71,28 @@ export default defineConfigWithVueTs(
     },
   },
   {
+    name: 'app/null-safety',
+    files: ['src/**/*.{ts,vue}'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+    },
+  },
+  {
     name: 'app/api-modules',
     files: ['src/features/*/api.ts', 'src/shared/api/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
   skipFormatting,
+  {
+    // tsconfig.json does not include it, so the project service cannot type it; no typed rule applies to it.
+    name: 'app/build-configuration',
+    files: ['vite.config.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+      },
+    },
+  },
 )
