@@ -108,12 +108,12 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP5: Identity core
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `domain/identity/core`: `User`, `Role`, `ManageUsersPort`, `ManageRolesPort`,
   `AuthenticationService`, `RoleManagementService`, `UserManagementService`; the convention plugin
 - **Steps**:
-  - [ ] Annotate, fix the findings, and take the module out of the set for main code
+  - [x] Annotate, fix the findings, and take the module out of the set for main code
 - **Tests**: the module's existing tests
 
 ### WP6: Settings core

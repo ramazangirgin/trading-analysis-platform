@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -95,7 +96,7 @@ class AuthenticationService implements AuthenticatePort {
     }
 
     private void countFailure(User user) {
-        AtomicReference<Instant> lockSet = new AtomicReference<>();
+        AtomicReference<@Nullable Instant> lockSet = new AtomicReference<>();
         Optional<User> saved = saveWithRetry(user, current -> withFailure(current, lockSet));
         if (saved.isEmpty()) {
             log.warn(
@@ -114,7 +115,7 @@ class AuthenticationService implements AuthenticatePort {
     }
 
     // lockSet holds the lock this step set, or null when it set none.
-    private User withFailure(User user, AtomicReference<Instant> lockSet) {
+    private User withFailure(User user, AtomicReference<@Nullable Instant> lockSet) {
         lockSet.set(null);
         Instant now = clock.instant();
         if (loginLockoutService.isLocked(user, now)) {
