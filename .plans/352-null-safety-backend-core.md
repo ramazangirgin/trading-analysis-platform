@@ -138,12 +138,12 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP8: Catalog core
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `domain/catalog/core`: `Provider`, `CatalogUnavailableException` (its cause is
   optional), `CatalogService`; the convention plugin
 - **Steps**:
-  - [ ] Annotate, fix the findings, and take the module out of both sets
+  - [x] Annotate, fix the findings, and take the module out of both sets
 - **Tests**: the module's existing tests
 
 ### WP9: Tests and fixtures of the libraries

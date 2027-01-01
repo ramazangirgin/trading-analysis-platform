@@ -132,7 +132,6 @@ tasks.withType<JavaCompile>().configureEach {
 // Modules whose NullAway findings are not fixed yet: one set of module paths for main code, one for
 // tests and test fixtures. Each leaves its set once converted; the sets are deleted when empty.
 val nullAwayExemptMain = setOf(
-    ":backend:domain:catalog:core",
     ":backend:bff:api",
     ":backend:bff:impl",
     ":backend:orchestration",
@@ -155,7 +154,6 @@ val nullAwayExemptTests = setOf(
     ":backend:domain:identity:adapter",
     ":backend:domain:settings:adapter",
     ":backend:domain:report:adapter",
-    ":backend:domain:catalog:core",
     ":backend:domain:catalog:adapter",
 )
 
