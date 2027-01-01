@@ -140,7 +140,7 @@ const option = computed<ChartOption>(() => {
         yAxisIndex: 1,
         data: points.value.map((p, i) => {
           const previous = all[all.length - points.value.length + i - 1]?.close
-          const down = p.close != null && previous != null && p.close < previous
+          const down = previous !== undefined && p.close < previous
           return { value: p.volume, itemStyle: { color: down ? c.down : c.up } }
         }),
         itemStyle: { opacity: 0.55, borderRadius: [2, 2, 0, 0] },

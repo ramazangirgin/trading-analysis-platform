@@ -66,12 +66,12 @@ Each option was measured on the current code:
 
 ### WP3: Reports feature without `!`
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `artifact/frontend/src/features/reports`: `model/tableChart.ts`,
   `model/tableChart.spec.ts`, `model/reportDocument.ts`, `model/reportLanguage.ts`, `components/PriceChart.vue`
 - **Steps**:
-  - [ ] Replace the assertions (most are in `tableChart.ts`) and the unnecessary condition
+  - [x] Replace the assertions (most are in `tableChart.ts`) and the unnecessary condition
 - **Tests**: the existing specs pass; `tableChart.spec.ts` gets a table with a row shorter than its header
 
 ### WP4: Other features without `!`
