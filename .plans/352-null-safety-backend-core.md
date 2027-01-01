@@ -98,12 +98,12 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP4: Analysis core, services
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP3
 - **Files**: in `domain/analysis/core`: `AnalysisService`, `AnalysisTransitionService`,
   `ExternalAnalysisService`, `ExternalAnalysisValidationService`; the convention plugin
 - **Steps**:
-  - [ ] Fix the findings, and take the module out of the set for main code
+  - [x] Fix the findings, and take the module out of the set for main code
 - **Tests**: the module's existing tests; a new one for each finding that turns out to be a real bug
 
 ### WP5: Identity core

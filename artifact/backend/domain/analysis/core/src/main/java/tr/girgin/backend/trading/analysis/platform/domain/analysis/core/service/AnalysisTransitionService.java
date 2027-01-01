@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
@@ -59,7 +60,12 @@ class AnalysisTransitionService {
 
     // Times are cut to milliseconds, as stored, so that importing the same files again yields an equal record.
     // version is null for a new import, and the stored record's version for a refresh.
-    Analysis imported(AnalysisId id, Long version, OwnerId owner, ExternalAnalysis external, String externalRef) {
+    Analysis imported(
+            AnalysisId id,
+            @Nullable Long version,
+            @Nullable OwnerId owner,
+            ExternalAnalysis external,
+            String externalRef) {
         ExternalRun run = external.run();
         AnalysisSpec spec = analysisSpecService.normalized(
                 run == null
@@ -91,8 +97,9 @@ class AnalysisTransitionService {
         AnalysisErrorCode errorCode = null;
         String errorMessage = null;
         if (external.origin() == ExternalAnalysis.Origin.RUN_HISTORY) {
-            status = run.status();
-            errorMessage = run.errorMessage();
+            ExternalRun historyRun = Objects.requireNonNull(run, "A run history record has a run");
+            status = historyRun.status();
+            errorMessage = historyRun.errorMessage();
         } else if (external.decision() != null) {
             status = AnalysisStatus.COMPLETED;
         } else {
@@ -166,7 +173,7 @@ class AnalysisTransitionService {
                 analysis.version());
     }
 
-    Analysis withDecision(Analysis analysis, Rating rating, String decision) {
+    Analysis withDecision(Analysis analysis, @Nullable Rating rating, @Nullable String decision) {
         return new Analysis(
                 analysis.id(),
                 analysis.spec(),
@@ -219,7 +226,12 @@ class AnalysisTransitionService {
         return withVisibilityAt(analysis, other.visibility(), other.visibilityChangedAt());
     }
 
-    Analysis finished(Analysis analysis, AnalysisStatus status, Instant now, AnalysisErrorCode code, String message) {
+    Analysis finished(
+            Analysis analysis,
+            AnalysisStatus status,
+            Instant now,
+            @Nullable AnalysisErrorCode code,
+            @Nullable String message) {
         if (!isTerminal(status)) {
             throw new IllegalArgumentException("Not a terminal status: " + status);
         }
@@ -258,7 +270,7 @@ class AnalysisTransitionService {
         };
     }
 
-    private Analysis withVisibilityAt(Analysis analysis, Visibility visibility, Instant changedAt) {
+    private Analysis withVisibilityAt(Analysis analysis, Visibility visibility, @Nullable Instant changedAt) {
         return new Analysis(
                 analysis.id(),
                 analysis.spec(),
