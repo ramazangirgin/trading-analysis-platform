@@ -146,8 +146,6 @@ val nullAwayExemptTests = setOf(
     ":backend:bff:api",
     ":backend:bff:impl",
     ":backend:orchestration",
-    ":backend:library:mapper",
-    ":backend:library:persistence",
     ":backend:domain:analysis:core",
     ":backend:domain:analysis:adapter",
     ":backend:domain:identity:core",

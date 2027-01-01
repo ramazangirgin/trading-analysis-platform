@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
+import org.jspecify.annotations.Nullable;
 
 final class DatabaseNamingCheck {
 
@@ -105,17 +106,17 @@ final class DatabaseNamingCheck {
         return "table \"%s\".\"%s\"".formatted(schema, name);
     }
 
-    private static void report(Set<String> violations, String object, String problem) {
+    private static void report(Set<String> violations, String object, @Nullable String problem) {
         if (problem != null) {
             violations.add(object + ": " + problem);
         }
     }
 
-    private static String upperCase(String name) {
+    private static @Nullable String upperCase(String name) {
         return NAME.matcher(name).matches() ? null : NOT_UPPERCASE;
     }
 
-    private static String constraintProblem(String table, String name, String type, String columns) {
+    private static @Nullable String constraintProblem(String table, String name, String type, String columns) {
         if (upperCase(name) != null) {
             return NOT_UPPERCASE;
         }
@@ -127,18 +128,18 @@ final class DatabaseNamingCheck {
         };
     }
 
-    private static String indexProblem(String table, String name, boolean unique) {
+    private static @Nullable String indexProblem(String table, String name, boolean unique) {
         if (upperCase(name) != null) {
             return NOT_UPPERCASE;
         }
         return shaped(table, name, unique ? "_UK" : "_IDX");
     }
 
-    private static String exactly(String name, String expected) {
+    private static @Nullable String exactly(String name, String expected) {
         return name.equals(expected) ? null : "expected " + expected;
     }
 
-    private static String shaped(String table, String name, String suffix) {
+    private static @Nullable String shaped(String table, String name, String suffix) {
         boolean matches = name.startsWith(table + "_")
                 && name.endsWith(suffix)
                 && name.length() > table.length() + 1 + suffix.length();

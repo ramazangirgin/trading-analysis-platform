@@ -148,13 +148,13 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP9: Tests and fixtures of the libraries
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP2
 - **Files**: in `library/persistence`, the fixtures `ColumnTypeCheck`, `DatabaseNamingCheck`,
   `DomainMigrationIsolationCheck`, `MutableTestClock`,
   `TestcontainersLifecycleContextCustomizerFactory`; in `library/mapper`: `SharedMapperConfigTest`; the convention plugin
 - **Steps**:
-  - [ ] Fix the findings, and take both modules out of the set for tests
+  - [x] Fix the findings, and take both modules out of the set for tests
 - **Tests**: both modules' tests; a deliberate dereference of a `@Nullable` value in a fixture and in a test each
   fail the build; they are not committed
 

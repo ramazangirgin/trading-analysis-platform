@@ -58,8 +58,8 @@ final class DomainMigrationIsolationCheck {
         try {
             isolated.migrate();
         } catch (FlywayException e) {
-            return List.of(
-                    "migration failed: " + String.join(" ", e.getMessage().split("\\s+")));
+            return List.of("migration failed: "
+                    + String.join(" ", String.valueOf(e.getMessage()).split("\\s+")));
         }
         return catalogViolations(dataSource, schema);
     }

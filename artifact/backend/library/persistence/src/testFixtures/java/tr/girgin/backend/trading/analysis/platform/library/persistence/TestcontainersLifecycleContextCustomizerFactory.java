@@ -1,6 +1,7 @@
 package tr.girgin.backend.trading.analysis.platform.library.persistence;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.testcontainers.lifecycle.TestcontainersLifecycleApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -12,7 +13,7 @@ import org.springframework.test.context.MergedContextConfiguration;
 public class TestcontainersLifecycleContextCustomizerFactory implements ContextCustomizerFactory {
 
     @Override
-    public ContextCustomizer createContextCustomizer(
+    public @Nullable ContextCustomizer createContextCustomizer(
             Class<?> testClass, List<ContextConfigurationAttributes> configAttributes) {
         if (!AnnotatedElementUtils.hasAnnotation(testClass, JpaAdapterTest.class)) {
             return null;
