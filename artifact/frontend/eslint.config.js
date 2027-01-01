@@ -80,6 +80,12 @@ export default defineConfigWithVueTs(
     },
   },
   {
+    // defineConfigWithVueTs moves type-aware rules into a block without `ignores`, so the block above still reaches specs.
+    name: 'app/null-safety-specs',
+    files: ['src/**/*.spec.ts'],
+    rules: { '@typescript-eslint/no-unnecessary-condition': 'off' },
+  },
+  {
     name: 'app/api-modules',
     files: ['src/features/*/api.ts', 'src/shared/api/**'],
     rules: { 'no-restricted-imports': 'off' },
