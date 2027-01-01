@@ -79,11 +79,11 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP2: library:mapper
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: `OptionalInstantToInstantMapper`, `OptionalIntToIntegerMapper`, the convention plugin
 - **Steps**:
-  - [ ] Annotate, and take the module out of the set for main code
+  - [x] Annotate, and take the module out of the set for main code
 - **Tests**: the module's existing tests
 
 ### WP3: Analysis core, models and ports
