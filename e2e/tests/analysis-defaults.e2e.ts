@@ -119,7 +119,7 @@ test('the admin saves the analysis defaults on the card and finds them after a r
     const option = page
       .locator('.n-base-select-option:not(.n-base-select-option--selected)')
       .first()
-    const chosen = ((await option.innerText()) as string).split(' — ')[0]
+    const [chosen = ''] = (await option.innerText()).split(' — ')
     await option.click()
     const rounds = card.locator('.n-input-number input')
     await rounds.nth(0).fill('4')
@@ -146,8 +146,8 @@ test('the platform values are what an analyst sees, starts with and finds on the
   const { deep, quick } = modelIds(openai)
   const values = {
     llmProvider: 'openai',
-    deepThinkLlm: deep[deep.length - 1],
-    quickThinkLlm: quick[quick.length - 1],
+    deepThinkLlm: deep[deep.length - 1]!,
+    quickThinkLlm: quick[quick.length - 1]!,
     maxDebateRounds: 2,
     maxRiskDiscussRounds: 3,
   }
@@ -171,7 +171,7 @@ test('the platform values are what an analyst sees, starts with and finds on the
     await analyst.getByPlaceholder('e.g. NVDA, THYAO.IS, BTC-USD').fill('TSLA')
     await analyst.getByRole('button', { name: 'Start analysis' }).click()
     await expect(analyst).toHaveURL(/\/analyses\/(?!new$)[^/]+$/)
-    const id = analyst.url().split('/').pop()!
+    const id = analyst.url().split('/').pop() ?? ''
     const spec = await specOf(analyst.request, id)
     expect(spec).toMatchObject(values)
     await analyst.locator('.n-tabs-tab', { hasText: 'Stats' }).click()
@@ -194,8 +194,8 @@ test('a request with other values is refused, one without them gets the platform
   try {
     const refused = await startAs(analyst.request, 'META', {
       llmProvider: other.id,
-      deepThinkLlm: other.deepModels[0].id,
-      quickThinkLlm: other.quickModels[0].id,
+      deepThinkLlm: other.deepModels[0]!.id,
+      quickThinkLlm: other.quickModels[0]!.id,
     })
     expect(refused.status()).toBe(403)
     const body = (await refused.json()) as { errorCode: string; params: { field: string } }

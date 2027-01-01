@@ -51,7 +51,7 @@ export function parseCell(text: string): Cell | null {
   const parens = /^\((.*)\)$/.exec(s)
   if (parens) {
     negative = true
-    s = parens[1]!.trim()
+    s = (parens[1] ?? '').trim()
   }
   // Suffix: %, ×, pp, bps, B/M/K/T, bn, mlr $ … — one short unit word, never free text ("96% Yes").
   const match =
@@ -78,9 +78,9 @@ export function parsePeriod(label: string): { kind: PeriodKind; key: number } | 
   const s = plainText(label)
   const year = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y))
   let m = /^Q([1-4])\s*(?:FY)?\s*'?(\d{4}|\d{2})\b/i.exec(s)
-  if (m) return { kind: 'quarter', key: year(m[2]!) * 10 + Number(m[1]) }
+  if (m?.[1] && m[2]) return { kind: 'quarter', key: year(m[2]) * 10 + Number(m[1]) }
   m = /^FY\s*'?(\d{4}|\d{2})\b/i.exec(s)
-  if (m) return { kind: 'fiscal', key: year(m[1]!) }
+  if (m?.[1]) return { kind: 'fiscal', key: year(m[1]) }
   m = /^(\d{4})-(\d{2})(?:-(\d{2}))?\b/.exec(s)
   if (m) return { kind: 'date', key: Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3] ?? 1)) }
   m = /^((?:19|20)\d{2})$/.exec(s)
@@ -104,7 +104,9 @@ function periodIndexes(labels: string[]): number[] {
  * (insider trades: date, name, position, shares) is not.
  */
 function mostlyNumeric(header: string[], rows: string[][], dated: number[]): boolean {
-  const columns = header.slice(1).map((_, j) => dated.some((i) => parseCell(rows[i]![j + 1] ?? '')))
+  const columns = header
+    .slice(1)
+    .map((_, j) => dated.some((i) => parseCell(rows[i]?.[j + 1] ?? '')))
   return columns.filter(Boolean).length * 2 > columns.length
 }
 
@@ -115,16 +117,16 @@ export function tableChart(header: string[], rows: string[][]): TableChart | nul
   let labels: string[]
   let candidates: { name: string; cells: (Cell | null)[] }[]
   if (across.length) {
-    labels = across.map((i) => header[i]!)
+    labels = across.map((i) => header[i] ?? '')
     candidates = rows.map((row) => ({
       name: row[0] ?? '',
       cells: across.map((i) => parseCell(row[i] ?? '')),
     }))
   } else if (down.length && mostlyNumeric(header, rows, down)) {
-    labels = down.map((i) => rows[i]![0]!)
+    labels = down.map((i) => rows[i]?.[0] ?? '')
     candidates = header.slice(1).map((name, j) => ({
       name,
-      cells: down.map((i) => parseCell(rows[i]![j + 1] ?? '')),
+      cells: down.map((i) => parseCell(rows[i]?.[j + 1] ?? '')),
     }))
   } else {
     return null
@@ -135,34 +137,37 @@ export function tableChart(header: string[], rows: string[][]): TableChart | nul
   const metrics = candidates.flatMap(({ name, cells }) => {
     const present = cells.filter((cell): cell is Cell => cell !== null)
     const units = new Set(present.map(unitOf))
-    if (present.length < MIN_POINTS || units.size !== 1) return []
-    return [{ name: plainText(name), cells, unit: unitOf(present[0]!), sample: present[0]! }]
+    const sample = present[0]
+    if (!sample || present.length < MIN_POINTS || units.size !== 1) return []
+    return [{ name: plainText(name), cells, unit: unitOf(sample), sample }]
   })
   if (!metrics.length) return null
 
   // Chart the unit most metrics share (the first one wins a tie); the rest stay in the table.
   const counts = new Map<string, number>()
   for (const metric of metrics) counts.set(metric.unit, (counts.get(metric.unit) ?? 0) + 1)
-  const unit = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]![0]
+  const unit = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
   const shared = metrics.filter((metric) => metric.unit === unit)
   const charted = shared.slice(0, MAX_SERIES)
+  const sample = charted[0]?.sample
+  if (!sample) return null
 
   // Oldest first, whichever way the table was written.
   const order = labels
-    .map((label, index) => ({ index, key: parsePeriod(label)!.key }))
+    .map((label, index) => ({ index, key: parsePeriod(label)?.key ?? 0 }))
     .sort((a, b) => a.key - b.key)
     .map(({ index }) => index)
 
   return {
     // "Q3 FY26 (05/31/26)" → "Q3 FY26": the period end date only crowds the axis.
-    periods: order.map((i) => plainText(labels[i]!).replace(/\s*\([^)]*\)$/, '')),
+    periods: order.map((i) => plainText(labels[i] ?? '').replace(/\s*\([^)]*\)$/, '')),
     visible: Math.min(charted.length, VISIBLE_SERIES),
     label: across.length ? plainText(header[0] ?? '') : '',
     series: charted.map((metric) => ({
       name: metric.name,
       values: order.map((i) => metric.cells[i]?.value ?? null),
     })),
-    unit: { prefix: charted[0]!.sample.prefix, suffix: charted[0]!.sample.suffix },
+    unit: { prefix: sample.prefix, suffix: sample.suffix },
     omitted: metrics.length - charted.length,
   }
 }

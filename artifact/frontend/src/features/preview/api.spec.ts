@@ -4,7 +4,7 @@ import { previewApi } from './api'
 const fetchMock = vi.fn()
 
 function requestedUrl(): string {
-  return String(fetchMock.mock.calls[0][0])
+  return String(fetchMock.mock.calls[0]![0])
 }
 
 beforeEach(() => {

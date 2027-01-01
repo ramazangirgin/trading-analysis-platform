@@ -69,7 +69,10 @@ export function stageStatus(
   agents: Record<string, AgentStatus>,
   names: string[],
 ): AgentStatus | null {
-  const statuses = names.filter((name) => name in agents).map((name) => agents[name]!)
+  const statuses = names.flatMap((name) => {
+    const status = agents[name]
+    return status === undefined ? [] : [status]
+  })
   if (!statuses.length) return null
   if (statuses.includes('error')) return 'error'
   if (statuses.includes('in_progress')) return 'in_progress'

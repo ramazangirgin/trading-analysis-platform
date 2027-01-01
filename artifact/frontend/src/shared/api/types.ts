@@ -28,6 +28,7 @@ export type Analysis = Omit<
     | 'errorCode'
     | 'errorMessage'
     | 'visibilityChangedAt'
+    | 'owner'
   >,
   'spec' | 'stats'
 > & {
@@ -109,7 +110,7 @@ export type OneTimePassword = { oneTimePassword: string | null }
 export type AnalysisDefaults = Present<Schemas['AnalysisDefaultsDto'], 'version'>
 export type SaveAnalysisDefaultsRequest = Schemas['SaveAnalysisDefaultsRequest']
 export type PresetValues = Schemas['PresetValuesDto']
-export type Preset = Present<Schemas['PresetDto']>
+export type Preset = Present<Schemas['PresetDto'], 'owner'>
 
 /** One runner event from the SSE stream (docs/event-protocol.md, section 4). */
 export interface RunEvent {

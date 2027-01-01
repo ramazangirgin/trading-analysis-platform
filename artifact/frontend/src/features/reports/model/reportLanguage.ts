@@ -56,7 +56,7 @@ export function localizeReport(markdown: string, language?: string | null): stri
       new RegExp(`(\\*\\*(?:Karar|Öneri|İşlem)\\*\\*\\s*:\\s*\\**)(${ratings})\\b`, 'g'),
       (_, prefix: string, rating: string) => `${prefix}${TR_RATINGS[rating]}`,
     )
-    .replace(/\b(Overweight|Underweight)\b/g, (rating) => TR_RATINGS[rating]!)
+    .replace(/\b(Overweight|Underweight)\b/g, (rating) => TR_RATINGS[rating] ?? rating)
     .replace(/:\s*not provided\b/gi, ': belirtilmedi')
     .replace(/^\s*(Bull|Bear|Aggressive|Conservative|Neutral) Analyst:\s*/gm, '')
 }

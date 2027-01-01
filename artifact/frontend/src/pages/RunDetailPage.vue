@@ -77,9 +77,10 @@ const sectionText = (key: string): string | undefined =>
 const reportDebates = computed(() => {
   const debates = report.value?.debates ?? {}
   const turns = (speakers: readonly string[]) =>
-    speakers
-      .filter((speaker) => debates[speaker])
-      .map((speaker) => ({ speaker, content: debates[speaker]! }))
+    speakers.flatMap((speaker) => {
+      const content = debates[speaker]
+      return content ? [{ speaker, content }] : []
+    })
   return { investment: turns(DEBATE_ORDER.investment), risk: turns(DEBATE_ORDER.risk) }
 })
 
@@ -359,7 +360,7 @@ async function rerun() {
 
         <NTabPane name="reports" :tab="t('detail.reports')">
           <NEmpty v-if="!sections.length" :description="t('detail.noReports')" />
-          <NCollapse v-else :default-expanded-names="[sections[0]]">
+          <NCollapse v-else :default-expanded-names="sections.slice(0, 1)">
             <NCollapseItem
               v-for="key in sections"
               :key="key"

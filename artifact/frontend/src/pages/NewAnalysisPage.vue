@@ -221,12 +221,13 @@ async function submit() {
   } catch {
     return
   }
+  if (form.tradeDate === null) return
   submitting.value = true
   failure.value = null
   try {
     const analysis = await analysisApi.startAnalysis({
       ticker: form.ticker.trim().toUpperCase(),
-      tradeDate: isoDate(form.tradeDate!),
+      tradeDate: isoDate(form.tradeDate),
       assetType: form.assetType,
       analysts: form.analysts,
       ...(platformDefaults.value
