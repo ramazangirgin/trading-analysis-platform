@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -443,7 +444,7 @@ class RoleManagementServiceTest {
     private static final class FakeUserRepository implements UserRepositoryPort {
 
         private final Map<RoleId, Long> counts = new HashMap<>();
-        private Long countsAfterDeleteFailure;
+        private @Nullable Long countsAfterDeleteFailure;
         private int countCalls;
 
         @Override

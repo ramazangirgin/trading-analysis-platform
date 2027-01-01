@@ -3,6 +3,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.core.service
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +46,7 @@ class FirstAdminService implements CreateFirstAdminPort {
             UserChangeService userChangeService,
             UsernameService usernameService,
             @Value("${platform.admin.username:admin}") String username,
-            @Value("${platform.admin.password:}") String password) {
+            @Value("${platform.admin.password:}") @Nullable String password) {
         this.userRepositoryPort = userRepositoryPort;
         this.passwordHasherPort = passwordHasherPort;
         this.oneTimePasswordService = oneTimePasswordService;
@@ -53,7 +54,7 @@ class FirstAdminService implements CreateFirstAdminPort {
         this.userChangeService = userChangeService;
         this.usernameService = usernameService;
         this.username = username;
-        this.password = password;
+        this.password = password == null ? "" : password;
     }
 
     @EventListener(ContextRefreshedEvent.class)
@@ -63,7 +64,7 @@ class FirstAdminService implements CreateFirstAdminPort {
 
     @Override
     public void createFirstAdminIfNoUser() {
-        boolean configured = password != null && !password.isBlank();
+        boolean configured = !password.isBlank();
         if (userRepositoryPort.count() > 0) {
             if (configured) {
                 log.info("Users exist: PLATFORM_ADMIN_USERNAME and PLATFORM_ADMIN_PASSWORD are ignored");

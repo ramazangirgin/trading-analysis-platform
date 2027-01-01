@@ -192,13 +192,13 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP13: Identity core, other tests
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP12
 - **Files**: in `domain/identity/core`: `AuthenticationServiceTest`, `FirstAdminServiceTest`,
   `LoginLockoutServiceTest`, `PasswordChangeServiceTest`, `PasswordPolicyServiceTest`,
   `RoleManagementServiceTest`; the convention plugin
 - **Steps**:
-  - [ ] Fix the findings, and take the module out of the set for tests
+  - [x] Fix the findings, and take the module out of the set for tests
 - **Tests**: the module's tests
 
 ## Tests

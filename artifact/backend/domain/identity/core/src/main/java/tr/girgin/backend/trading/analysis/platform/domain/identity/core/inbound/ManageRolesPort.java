@@ -3,6 +3,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Permission;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleSummary;
@@ -15,7 +16,7 @@ public interface ManageRolesPort {
 
     RoleSummary get(RoleId id);
 
-    RoleSummary create(String name, String description, Set<Permission> permissions);
+    RoleSummary create(String name, @Nullable String description, Set<Permission> permissions);
 
     // An empty argument leaves its part unchanged; sending the current value is not a change. A null
     // expectedVersion applies the change to what is stored.
@@ -24,7 +25,7 @@ public interface ManageRolesPort {
             Optional<String> name,
             Optional<String> description,
             Optional<Set<Permission>> permissions,
-            Long expectedVersion);
+            @Nullable Long expectedVersion);
 
     // A role held by a disabled user is still in use.
     void delete(RoleId id);

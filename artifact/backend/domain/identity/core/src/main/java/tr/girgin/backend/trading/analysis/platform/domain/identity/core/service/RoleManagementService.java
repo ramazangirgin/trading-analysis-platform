@@ -57,7 +57,7 @@ class RoleManagementService implements ManageRolesPort {
     }
 
     @Override
-    public RoleSummary create(String name, String description, Set<Permission> permissions) {
+    public RoleSummary create(String name, @Nullable String description, Set<Permission> permissions) {
         String validName = validName(name);
         String validDescription = validDescription(description);
         requireNameFree(validName, null);
@@ -78,7 +78,7 @@ class RoleManagementService implements ManageRolesPort {
             Optional<String> name,
             Optional<String> description,
             Optional<Set<Permission>> permissions,
-            Long expectedVersion) {
+            @Nullable Long expectedVersion) {
         Role role = find(id);
         if (expectedVersion != null && !expectedVersion.equals(role.version())) {
             throw concurrentUpdate(id, null);
@@ -202,7 +202,7 @@ class RoleManagementService implements ManageRolesPort {
         return trimmed;
     }
 
-    private String validDescription(String description) {
+    private String validDescription(@Nullable String description) {
         String trimmed = description == null ? "" : description.trim();
         if (trimmed.length() > MAX_DESCRIPTION_LENGTH) {
             throw new IdentityException(

@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -34,11 +35,11 @@ class FirstAdminServiceTest {
     private final FakeHasher hasher = new FakeHasher();
     private final CountingGenerator generator = new CountingGenerator();
 
-    private FirstAdminService service(String username, String password) {
+    private FirstAdminService service(String username, @Nullable String password) {
         return service(12, username, password);
     }
 
-    private FirstAdminService service(int minLength, String username, String password) {
+    private FirstAdminService service(int minLength, String username, @Nullable String password) {
         return new FirstAdminService(
                 fakeUserRepository,
                 hasher,
@@ -132,6 +133,7 @@ class FirstAdminServiceTest {
         assertThat(fakeUserRepository.users).singleElement().satisfies(user -> {
             assertThat(user.mustChangePassword()).isTrue();
             assertThat(user.roleIds()).containsExactly(RoleId.ADMIN);
+            assertThat(generator.last).isNotNull();
             assertThat(hasher.matches(generator.last, user.passwordHash())).isTrue();
             assertThat(user.passwordHash().value()).isNotEqualTo(generator.last);
         });
@@ -227,7 +229,7 @@ class FirstAdminServiceTest {
     private static final class CountingGenerator extends OneTimePasswordService {
 
         private int calls;
-        private String last;
+        private @Nullable String last;
         private int lastLength;
 
         @Override
