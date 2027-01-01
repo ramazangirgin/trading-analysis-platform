@@ -88,12 +88,12 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP3: Analysis core, models and ports
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `domain/analysis/core`: `Analysis`, `AnalysisFilter`, `ExternalAnalysis`, `RunEvent`,
   `RunStats`, `RegisterExternalAnalysisPort`
 - **Steps**:
-  - [ ] Annotate
+  - [x] Annotate
 - **Tests**: none of its own; WP4 compiles against it
 
 ### WP4: Analysis core, services
