@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.OptimisticLockingFailureException;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
@@ -102,7 +103,7 @@ class UserLockServiceTest {
 
     private static final class FakeUserRepository implements UserRepositoryPort {
 
-        private User user;
+        private @Nullable User user;
         private final List<User> saved = new ArrayList<>();
         private int failSaves;
 

@@ -140,7 +140,7 @@ class UserManagementService implements ManageUsersPort {
             Optional<Set<RoleId>> roleIds,
             Optional<Boolean> enabled,
             Optional<AnalysisLimits> analysisLimits,
-            Long expectedVersion) {
+            @Nullable Long expectedVersion) {
         Map<RoleId, Role> byId = rolesById();
         roleIds.ifPresent(ids -> requireKnown(ids, byId));
         analysisLimits.ifPresent(analysisLimitsService::validate);

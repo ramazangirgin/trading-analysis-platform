@@ -8,10 +8,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.config.AnalysisQuotaProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
@@ -69,7 +71,7 @@ class UserManagementServiceTest {
             UserId target,
             Optional<Set<RoleId>> roleIds,
             Optional<Boolean> enabled,
-            Long expectedVersion) {
+            @Nullable Long expectedVersion) {
         return userManagementService.update(actor, target, roleIds, enabled, Optional.empty(), expectedVersion);
     }
 
@@ -231,8 +233,9 @@ class UserManagementServiceTest {
     void aStaleVersionIsAConcurrentUpdate() {
         User target = inMemoryUserRepository.add(user("bob", true, RoleId.VIEWER));
 
-        assertThatThrownBy(
-                        () -> update(newId(), target.id(), Optional.empty(), Optional.of(false), target.version() + 1))
+        long version = Objects.requireNonNull(target.version());
+
+        assertThatThrownBy(() -> update(newId(), target.id(), Optional.empty(), Optional.of(false), version + 1))
                 .isInstanceOfSatisfying(IdentityException.class, e -> {
                     assertThat(e.error()).isEqualTo(IdentityError.CONCURRENT_UPDATE);
                     assertThat(e.params()).containsEntry("id", target.id().value());

@@ -7,10 +7,12 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.config.AnalysisQuotaProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
@@ -25,6 +27,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Us
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserAccount;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.UserId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Username;
+import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.password.PasswordHasherPort;
 
 class UserManagementLimitsTest {
 
@@ -35,7 +38,7 @@ class UserManagementLimitsTest {
     private final UserManagementService userManagementService = new UserManagementService(
             inMemoryUserRepository,
             inMemoryRoleRepository,
-            null,
+            new UnusedHasher(),
             new PasswordPolicyService(12, "password1234567\n"),
             new OneTimePasswordService(),
             Clock.fixed(NOW, ZoneOffset.UTC),
@@ -114,7 +117,7 @@ class UserManagementLimitsTest {
         assertThatThrownBy(() -> updateLimits(
                         target,
                         new AnalysisLimits(OptionalInt.of(2), OptionalInt.of(3), OptionalInt.of(4)),
-                        target.version() + 1))
+                        Objects.requireNonNull(target.version()) + 1))
                 .isInstanceOfSatisfying(
                         IdentityException.class, e -> assertThat(e.error()).isEqualTo(IdentityError.CONCURRENT_UPDATE));
         assertThat(inMemoryUserRepository.saved()).isEmpty();
@@ -132,12 +135,12 @@ class UserManagementLimitsTest {
                 .isEqualTo(new AnalysisLimits(OptionalInt.of(5), OptionalInt.empty(), OptionalInt.empty()));
     }
 
-    private UserAccount updateLimits(User target, AnalysisLimits limits, Long expectedVersion) {
+    private UserAccount updateLimits(User target, AnalysisLimits limits, @Nullable Long expectedVersion) {
         return userManagementService.update(
                 newId(), target.id(), Optional.empty(), Optional.empty(), Optional.of(limits), expectedVersion);
     }
 
-    private UserAccount updateRoles(User target, Long expectedVersion) {
+    private UserAccount updateRoles(User target, @Nullable Long expectedVersion) {
         return userManagementService.update(
                 newId(),
                 target.id(),
@@ -170,5 +173,23 @@ class UserManagementLimitsTest {
                 Set.of(RoleId.VIEWER),
                 limits,
                 1L);
+    }
+
+    private static final class UnusedHasher implements PasswordHasherPort {
+
+        @Override
+        public PasswordHash hash(CharSequence rawPassword) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean matches(CharSequence rawPassword, PasswordHash hash) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean needsRehash(PasswordHash hash) {
+            throw new UnsupportedOperationException();
+        }
     }
 }

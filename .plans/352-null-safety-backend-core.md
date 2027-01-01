@@ -181,13 +181,13 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP12: Identity core, fakes and user tests
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP5
 - **Files**: in `domain/identity/core`: `InMemoryUserRepository`, `InMemoryRoleRepository`,
   `UserManagementServiceTest`, `UserManagementLimitsTest`, `UserChangeServiceTest`,
   `UserDirectoryServiceTest`, `UserLockServiceTest`
 - **Steps**:
-  - [ ] Annotate the fakes and helpers, and fix the findings in these files
+  - [x] Annotate the fakes and helpers, and fix the findings in these files
 - **Tests**: the module's tests
 
 ### WP13: Identity core, other tests
