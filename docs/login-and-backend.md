@@ -119,8 +119,17 @@ The backend:
     | `PLATFORM_ANALYSIS_QUOTA_DEFAULT_DAY` | `1` | 0 or more, at most the week |
     | `PLATFORM_ANALYSIS_QUOTA_DEFAULT_WEEK` | `3` | at least the day, at most the month |
     | `PLATFORM_ANALYSIS_QUOTA_DEFAULT_MONTH` | `10` | at least the week |
+    | `PLATFORM_ANALYSIS_QUOTA_ZONE` | `UTC` | a time zone id such as `Europe/Istanbul`; an unknown one fails startup |
 
-    The limits are not enforced yet.
+    A user without `analysis:unlimited` is held to the limits, read on every start. A day runs from
+    midnight, a week from Monday and a month from the 1st, in the zone. Platform analyses count,
+    reruns, stopped runs and runs that ended in `runner_error` included; `runner_died`,
+    `runner_start_failed`, `platform_restarted`, imported runs and other users' runs do not.
+  - `GET /api/me/analysis-quota` (`analysis:run`) answers 200 with `{"unlimited", "windows"}`; each
+    window is `{"window" (DAY, WEEK or MONTH), "used", "limit", "resetsAt"}`, and the list is empty
+    when `unlimited`.
+  - `POST /api/analyses` and `POST /api/analyses/{id}/rerun` answer 429 `analysis_quota_exceeded`
+    when a window is full, with `params.window`, `limit`, `used` and `resetsAt` (ISO-8601).
   - `POST /api/users/{id}/password-reset` with `{"password"}` (blank or missing: generate one) gives
     the user a new one-time password and answers 200 `{"oneTimePassword"}` (null when the admin
     entered it); 400 `weak_password`; 404. The user must change it at the next login, and a reset
@@ -207,6 +216,7 @@ The backend:
   | `POST /api/analyses`, `…/{id}/stop`, `…/{id}/rerun`, `POST /api/reports/rescan` | `analysis:run` |
   | `GET /api/analyses`, `…/{id}`, `…/report`, `…/prices`, `…/logs`, `…/events` | `analysis:read`; another user's analysis answers 404 without `analysis:read:all`, unless it is public or partial (not its `…/logs`) |
   | `PUT /api/analyses/{id}/visibility` | `analysis:read`; making it public or partial needs `analysis:share` too, checked by the analysis domain |
+  | `GET /api/me/analysis-quota` | `analysis:run` |
   | `GET /api/catalog`, `GET /api/health` | `analysis:run` or `settings:read` |
   | `GET /api/secrets` | `settings:read` |
   | `PUT` and `DELETE /api/secrets/{name}` | `settings:keys:write` |

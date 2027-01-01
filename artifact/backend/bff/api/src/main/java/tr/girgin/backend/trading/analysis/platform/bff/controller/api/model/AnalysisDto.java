@@ -14,7 +14,7 @@ public record AnalysisDto(
         Instant createdAt,
         Instant startedAt,
         Instant endedAt,
-        String errorCode,
+        AnalysisErrorCodeEnumDto errorCode,
         String errorMessage,
         AnalysisOwnerDto owner,
         VisibilityEnumDto visibility,

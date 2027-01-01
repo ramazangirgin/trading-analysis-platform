@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
@@ -25,7 +26,7 @@ class AnalysisAssignUnownedTest {
 
     @Test
     void assignUnownedTouchesOnlyAnalysesWithoutAnOwner() {
-        Analysis owned = analysisService.start(Fakes.spec("NVDA"), Fakes.OWNER);
+        Analysis owned = analysisService.start(Fakes.spec("NVDA"), Fakes.OWNER, Optional.empty());
         Analysis first = Fakes.unownedPublicStopped(Fakes.spec("MU"), NOW);
         Analysis second = Fakes.queued(Fakes.spec("GOOG"), null, NOW);
         repository.insert(first);

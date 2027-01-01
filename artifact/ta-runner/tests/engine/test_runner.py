@@ -120,6 +120,7 @@ def test_completed_run_emits_the_full_event_story(captured, spec_dict):
     assert finished["type"] == "run_finished"
     assert finished["status"] == "completed"
     assert finished["report_dir"] == "/data/logs/NVDA/2026-09-25/reports"
+    assert upstream.saved is not None
     assert upstream.saved["final_trade_decision"] == "Rating: Overweight"
 
 

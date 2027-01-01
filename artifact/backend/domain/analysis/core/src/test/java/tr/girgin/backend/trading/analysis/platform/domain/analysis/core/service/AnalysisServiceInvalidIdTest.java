@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
@@ -31,7 +32,7 @@ class AnalysisServiceInvalidIdTest {
 
         assertNotFound(() -> analysisService.get(id, Fakes.OWN));
         assertNotFound(() -> analysisService.stop(id, Fakes.OWN));
-        assertNotFound(() -> analysisService.rerun(id, Fakes.OWN));
+        assertNotFound(() -> analysisService.rerun(id, Fakes.OWN, Optional.empty()));
     }
 
     private void assertNotFound(Runnable call) {

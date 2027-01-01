@@ -1,5 +1,6 @@
 package tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -17,8 +18,10 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persi
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.mapper.AnalysisIdToAnalysisIdEmbeddableMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.persistence.mapper.AnalysisToAnalysisEntityMapper;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.PartialAnalysisPage;
@@ -132,6 +135,13 @@ class JpaAnalysisRepositoryAdapter implements AnalysisRepositoryPort {
         return analysisJpaRepository.findByOwnerIsNull().stream()
                 .map(analysisEntityToAnalysisMapper::map)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Instant> findCreationTimes(
+            OwnerId owner, AnalysisSource source, Set<AnalysisErrorCode> excludedErrorCodes, Instant from) {
+        return analysisJpaRepository.findCreationTimes(owner, source, excludedErrorCodes, from);
     }
 
     private Specification<AnalysisEntity> matching(AnalysisFilter filter) {

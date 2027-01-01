@@ -16,6 +16,7 @@ import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Mod
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.model.Provider;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.AnalysisDefaults;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisdefaults.ManageAnalysisDefaultsUseCase;
+import tr.girgin.backend.trading.analysis.platform.orchestration.analysisquota.GetAnalysisQuotaUseCase;
 import tr.girgin.backend.trading.analysis.platform.orchestration.analysisstart.model.RequestedAnalysis;
 
 @Service
@@ -24,17 +25,20 @@ public class StartAnalysisWithDefaultsUseCase {
     private final ManageAnalysisDefaultsUseCase manageAnalysisDefaultsUseCase;
     private final GetCatalogPort getCatalogPort;
     private final StartAnalysisPort startAnalysisPort;
+    private final GetAnalysisQuotaUseCase getAnalysisQuotaUseCase;
 
     StartAnalysisWithDefaultsUseCase(
             ManageAnalysisDefaultsUseCase manageAnalysisDefaultsUseCase,
             GetCatalogPort getCatalogPort,
-            StartAnalysisPort startAnalysisPort) {
+            StartAnalysisPort startAnalysisPort,
+            GetAnalysisQuotaUseCase getAnalysisQuotaUseCase) {
         this.manageAnalysisDefaultsUseCase = manageAnalysisDefaultsUseCase;
         this.getCatalogPort = getCatalogPort;
         this.startAnalysisPort = startAnalysisPort;
+        this.getAnalysisQuotaUseCase = getAnalysisQuotaUseCase;
     }
 
-    public Analysis start(RequestedAnalysis requested, OwnerId owner, boolean mayOverrideModels) {
+    public Analysis start(RequestedAnalysis requested, OwnerId owner, boolean mayOverrideModels, boolean unlimited) {
         AnalysisDefaults platform = manageAnalysisDefaultsUseCase.get();
         Optional<String> provider = override(requested.llmProvider(), platform.llmProvider());
         Optional<String> deep = override(requested.deepThinkLlm(), platform.deepThinkLlm());
@@ -72,7 +76,8 @@ public class StartAnalysisWithDefaultsUseCase {
                         riskRounds.orElse(platform.maxRiskDiscussRounds()),
                         requested.outputLanguage() == null ? "English" : requested.outputLanguage(),
                         Boolean.TRUE.equals(requested.checkpointEnabled())),
-                owner);
+                owner,
+                getAnalysisQuotaUseCase.quota(owner, unlimited));
     }
 
     private <T> Optional<T> override(T sent, T platform) {

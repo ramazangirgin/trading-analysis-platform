@@ -468,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/analysis-quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAnalysisQuota"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -663,7 +679,8 @@ export interface components {
             startedAt?: string;
             /** Format: date-time */
             endedAt?: string;
-            errorCode?: string;
+            /** @enum {string} */
+            errorCode?: "runner_error" | "runner_died" | "runner_start_failed" | "platform_restarted" | "incomplete_report";
             errorMessage?: string;
             owner?: components["schemas"]["AnalysisOwnerDto"];
             /** @enum {string} */
@@ -827,6 +844,20 @@ export interface components {
                 [key: string]: string;
             };
             lockedSections?: string[];
+        };
+        AnalysisQuotaDto: {
+            unlimited?: boolean;
+            windows?: components["schemas"]["QuotaWindowUsageDto"][];
+        };
+        QuotaWindowUsageDto: {
+            /** @enum {string} */
+            window?: "DAY" | "WEEK" | "MONTH";
+            /** Format: int64 */
+            used?: number;
+            /** Format: int32 */
+            limit?: number;
+            /** Format: date-time */
+            resetsAt?: string;
         };
     };
     responses: never;
@@ -1710,6 +1741,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalysisPreviewDto"];
+                };
+            };
+        };
+    };
+    getAnalysisQuota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisQuotaDto"];
                 };
             };
         };

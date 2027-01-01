@@ -1,6 +1,7 @@
 import { request } from '@/shared/api/client'
 import type {
   Analysis,
+  AnalysisQuota,
   AnalysisScope,
   AnalysisStatus,
   ChangeVisibilityRequest,
@@ -38,6 +39,9 @@ export const analysisApi = {
   },
   getLogs(id: string, tail = 1000): Promise<{ lines: string[] }> {
     return request(`/api/analyses/${encodeURIComponent(id)}/logs?tail=${tail}`)
+  },
+  getQuota(): Promise<AnalysisQuota> {
+    return request('/api/me/analysis-quota')
   },
   eventsUrl(id: string): string {
     return `/api/analyses/${encodeURIComponent(id)}/events`

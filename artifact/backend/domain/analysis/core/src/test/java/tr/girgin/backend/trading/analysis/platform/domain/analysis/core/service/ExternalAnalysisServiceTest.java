@@ -13,6 +13,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analyst;
@@ -94,7 +95,7 @@ class ExternalAnalysisServiceTest {
         Analysis analysis = register(external("NVDA", null, null, FINISHED)).analysis();
 
         assertThat(analysis.status()).isEqualTo(AnalysisStatus.FAILED);
-        assertThat(analysis.errorCode()).isEqualTo(AnalysisTransitionService.INCOMPLETE_REPORT);
+        assertThat(analysis.errorCode()).isEqualTo(AnalysisErrorCode.INCOMPLETE_REPORT);
     }
 
     @Test

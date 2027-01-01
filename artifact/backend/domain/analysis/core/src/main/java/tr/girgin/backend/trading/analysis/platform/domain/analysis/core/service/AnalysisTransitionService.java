@@ -6,6 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
@@ -24,7 +25,6 @@ class AnalysisTransitionService {
 
     // Upstream's model choices are not in its report files, so a run without run history says "unknown".
     static final String UNKNOWN = "unknown";
-    static final String INCOMPLETE_REPORT = "incomplete_report";
     private static final String DEFAULT_LANGUAGE = "English";
 
     private static final RunStats NO_STATS = new RunStats(0, 0, 0, 0, null, Duration.ZERO);
@@ -88,7 +88,7 @@ class AnalysisTransitionService {
                                 Objects.requireNonNullElse(run.outputLanguage(), DEFAULT_LANGUAGE),
                                 false));
         AnalysisStatus status;
-        String errorCode = null;
+        AnalysisErrorCode errorCode = null;
         String errorMessage = null;
         if (external.origin() == ExternalAnalysis.Origin.RUN_HISTORY) {
             status = run.status();
@@ -97,7 +97,7 @@ class AnalysisTransitionService {
             status = AnalysisStatus.COMPLETED;
         } else {
             status = AnalysisStatus.FAILED;
-            errorCode = INCOMPLETE_REPORT;
+            errorCode = AnalysisErrorCode.INCOMPLETE_REPORT;
         }
         Instant endedAt = millis(external.finishedAt());
         Instant startedAt = run == null || run.startedAt() == null ? endedAt : millis(run.startedAt());
@@ -219,7 +219,7 @@ class AnalysisTransitionService {
         return withVisibilityAt(analysis, other.visibility(), other.visibilityChangedAt());
     }
 
-    Analysis finished(Analysis analysis, AnalysisStatus status, Instant now, String code, String message) {
+    Analysis finished(Analysis analysis, AnalysisStatus status, Instant now, AnalysisErrorCode code, String message) {
         if (!isTerminal(status)) {
             throw new IllegalArgumentException("Not a terminal status: " + status);
         }

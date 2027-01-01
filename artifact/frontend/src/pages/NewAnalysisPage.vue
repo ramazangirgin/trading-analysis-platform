@@ -23,13 +23,15 @@ import {
   type FormInst,
   type FormRules,
 } from 'naive-ui'
-import type { Analyst, ModelOption, Preset } from '@/shared/api/types'
+import type { AnalysisQuota, Analyst, ModelOption, Preset } from '@/shared/api/types'
 import { outputLanguageFor } from '@/shared/i18n'
 import { useCatalogStore } from '@/features/catalog'
 import { useLabels } from '@/shared/composables/useLabels'
 import { HealthAlerts } from '@/features/health'
 import {
   analysisApi,
+  blockingWindow,
+  QuotaNotice,
   overriddenFields,
   presetFieldsToApply,
   presetFieldsToSave,
@@ -137,7 +139,15 @@ function resetToDefaults() {
   if (platformDefaults.value) Object.assign(form, platformDefaults.value)
 }
 
+const quota = ref<AnalysisQuota | null>(null)
+const quotaFull = computed(() => !!quota.value && blockingWindow(quota.value) !== null)
+
+async function loadQuota() {
+  quota.value = await analysisApi.getQuota().catch(() => null)
+}
+
 onMounted(async () => {
+  void loadQuota()
   if (session.can(PERMISSIONS.presetRead)) void loadPresets()
   const [defaults] = await Promise.all([
     settingsApi.getAnalysisDefaults().catch((e) => {
@@ -228,6 +238,7 @@ async function submit() {
     await router.push({ name: 'analysis', params: { id: analysis.id } })
   } catch (e) {
     failure.value = e
+    void loadQuota()
   } finally {
     submitting.value = false
   }
@@ -382,7 +393,14 @@ const futureDate = (millis: number) => {
       </NForm>
 
       <NAlert v-if="failure" type="error" :title="errorLabel(failure)" />
-      <NButton type="primary" size="large" :loading="submitting" @click="submit">
+      <QuotaNotice v-if="quota" :quota="quota" />
+      <NButton
+        type="primary"
+        size="large"
+        :loading="submitting"
+        :disabled="quotaFull"
+        @click="submit"
+      >
         {{ t('form.submit') }}
       </NButton>
     </NSpace>

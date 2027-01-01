@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -14,11 +15,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.config.QuotaZoneProperties;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.inbound.RunEventListener;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisAccess;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analyst;
@@ -38,6 +42,8 @@ import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunEventSink;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.outbound.runner.RunnerPort;
 
+// ClassFanOutComplexity: the doubles and builders of every service's tests live here.
+@SuppressWarnings("checkstyle:ClassFanOutComplexity")
 final class Fakes {
 
     static final OwnerId OWNER = new OwnerId("user-a");
@@ -118,6 +124,7 @@ final class Fakes {
                 new AnalysisTransitionService(analysisSpecService),
                 new AnalysisIdService(),
                 new AnalysisAccessService(),
+                new AnalysisQuotaService(analysisRepositoryPort, clock, new QuotaZoneProperties(ZoneOffset.UTC)),
                 clock,
                 maxConcurrentRuns);
     }
@@ -235,6 +242,18 @@ final class Fakes {
         @Override
         public List<Analysis> findWithoutOwner() {
             return rows.values().stream().filter(a -> a.owner() == null).toList();
+        }
+
+        @Override
+        public List<Instant> findCreationTimes(
+                OwnerId owner, AnalysisSource source, Set<AnalysisErrorCode> excludedErrorCodes, Instant from) {
+            return rows.values().stream()
+                    .filter(a -> owner.equals(a.owner()))
+                    .filter(a -> a.source() == source)
+                    .filter(a -> a.errorCode() == null || !excludedErrorCodes.contains(a.errorCode()))
+                    .map(Analysis::createdAt)
+                    .filter(createdAt -> !createdAt.isBefore(from))
+                    .toList();
         }
 
         @Override

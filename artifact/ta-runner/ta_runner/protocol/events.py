@@ -52,9 +52,12 @@ class EventWriter:
                 self._write_stream(line)
 
     def _write_stream(self, line: str) -> None:
+        stream = self._stream
+        if stream is None:
+            return
         try:
-            self._stream.write(line)
-            self._stream.flush()
+            stream.write(line)
+            stream.flush()
         except (BrokenPipeError, ValueError, OSError) as exc:
             if not self._file:
                 raise

@@ -17,6 +17,41 @@ async function errorTextOf(error: ApiError): Promise<string> {
   return renderToString(app)
 }
 
+describe('useLabels error for analysis_quota_exceeded', () => {
+  afterEach(() => setLocale('en'))
+
+  const resetsAt = '2030-06-15T00:00:00Z'
+  const exceeded = (limit: number) =>
+    new ApiError(
+      429,
+      'analysis_quota_exceeded',
+      { window: 'WEEK', limit, used: limit, resetsAt },
+      'Quota',
+    )
+  const formatted = new Date(resetsAt).toLocaleString('en', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  })
+
+  it('names the translated window and the formatted reset time', async () => {
+    const text = await errorTextOf(exceeded(3))
+    expect(text).toContain('this week (3 of 3)')
+    expect(text).toContain(formatted)
+    expect(text).not.toContain('WEEK')
+  })
+
+  it('says that analyses are not allowed for a limit of 0', async () => {
+    const text = await errorTextOf(exceeded(0))
+    expect(text).toContain('You may not start analyses this week.')
+    expect(text).not.toContain(formatted)
+  })
+
+  it('is translated', async () => {
+    setLocale('tr')
+    expect(await errorTextOf(exceeded(3))).toContain('bu hafta')
+  })
+})
+
 describe('useLabels error for too_many_login_attempts', () => {
   afterEach(() => setLocale('en'))
 

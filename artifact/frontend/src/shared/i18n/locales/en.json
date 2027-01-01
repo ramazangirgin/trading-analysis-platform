@@ -238,6 +238,16 @@
     "defaultsHint": "Set by the administrator",
     "resetToDefaults": "Reset to defaults"
   },
+  "quota": {
+    "windows": {
+      "DAY": "today",
+      "WEEK": "this week",
+      "MONTH": "this month"
+    },
+    "left": "Analyses left: {windows}",
+    "resets": "No analyses left {window}. You can start again on {resetsAt}.",
+    "forbidden": "You may not start analyses. Ask an administrator."
+  },
   "languages": {
     "Turkish": "Turkish",
     "English": "English",
@@ -309,6 +319,8 @@
     "already_running": "An analysis for {ticker} on {tradeDate} is already running.",
     "not_found": "Analysis not found.",
     "not_running": "The analysis is not running.",
+    "analysis_quota_exceeded": "You have used all analyses allowed {window} ({used} of {limit}). You can start again on {resetsAt}.",
+    "analysis_quota_forbidden": "You may not start analyses {window}. Ask an administrator.",
     "concurrent_update": "Someone else changed this in the meantime. Reload and try again.",
     "catalog_unavailable": "Could not load the model list.",
     "bad_credentials": "Wrong username or password.",

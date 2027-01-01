@@ -60,7 +60,7 @@ Everything runs through mise (`mise tasks` lists them), which pins Java and uv.
 mise run check          # quick check before pushing: structure, lint, formatting, type-check, dependency declarations
 mise run format         # fix Java (Spotless) and frontend/e2e (Prettier) formatting
 mise run build          # every Gradle test and the jar; needs a container engine (Testcontainers)
-mise run runner-test    # ta-runner: ruff, import-linter, deptry, pytest
+mise run runner-test    # ta-runner: ruff, import-linter, deptry, basedpyright, pytest
 mise run test           # build + runner-test
 mise run e2e            # Playwright against the jar
 mise run dev            # backend :8080 + Vite :5173

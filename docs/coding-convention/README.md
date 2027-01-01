@@ -19,6 +19,7 @@ enforces each rule.
 | [repository-shared-types.md](repository-shared-types.md) | Whole repository: values shared by the backend domain, the BFF and the frontend (permissions as the example): one domain enum, a DTO mirror with a MapStruct mapping, OpenAPI to the generated frontend type |
 | [repository-code-comments.md](repository-code-comments.md) | Whole repository: a comment only when it says what the code cannot; no Javadoc in backend Java; no file headers; checked by Checkstyle, ruff and review |
 | [repository-dependency-hygiene.md](repository-dependency-hygiene.md) | Whole repository: declare what you use, use what you declare (Gradle analysis, Knip, deptry), exceptions |
+| [repository-null-safety.md](repository-null-safety.md) | Whole repository: what null safety means here and how each part checks it at build time (ta-runner: basedpyright) |
 
 The structure documents cover package / folder placement and the dependencies between packages.
 The Checkstyle document covers the backend's naming, imports, size and coding rules, and the project
@@ -44,6 +45,7 @@ Every rule is checked in three places, by the same tool:
 | Backend | [gradle-dependency-analyze](repository-dependency-hygiene.md) (used-undeclared, declared-unused libraries) | `build-logic/.../tradinganalysisplatform.java-library.gradle.kts` | `./gradlew analyzeDependencies`, part of `mise run build` and `mise run check` | none (too slow) |
 | Frontend | [Knip](repository-dependency-hygiene.md) (unused and unlisted packages) | `artifact/frontend/knip.jsonc` | `pnpm run deps:check` (`:frontend:pnpmDepsCheck`), part of `mise run build` and `mise run check` | none |
 | ta-runner | [deptry](repository-dependency-hygiene.md) (DEP001–DEP004) | `[tool.deptry]` in `artifact/ta-runner/pyproject.toml` | `uv run deptry .`, part of `mise run runner-test` and `mise run check` | none |
+| ta-runner | [basedpyright](repository-null-safety.md) (type check, `standard` mode, possible `None` included) | `[tool.basedpyright]` in `artifact/ta-runner/pyproject.toml` | `uv run basedpyright`, part of `mise run runner-test` and `mise run check` | none |
 
 - **CI** runs all of them: the *Backend and frontend* job (one Gradle run,
   `./gradlew spotlessCheck :frontend:pnpmLint build`: the formatting first, then the build), the *End-to-end tests* job (the e2e formatting)
