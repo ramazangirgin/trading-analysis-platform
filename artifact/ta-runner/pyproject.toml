@@ -21,6 +21,7 @@ ta-runner = "ta_runner.__main__:main"
 
 [dependency-groups]
 dev = [
+    "basedpyright>=1.40",
     "deptry>=0.23",
     "import-linter>=2.3",
     "pytest>=8.4",
@@ -54,6 +55,13 @@ addopts = "-ra --strict-markers"
 # deptry (`deptry .`): declare what ta_runner/ and tests/ import, declare nothing else.
 [tool.deptry]
 known_first_party = ["ta_runner"]
+
+# basedpyright (`basedpyright`): type errors and possible None dereferences in ta_runner/ and tests/.
+# docs/coding-convention/repository-null-safety.md
+[tool.basedpyright]
+include = ["ta_runner", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
 
 [tool.ruff]
 line-length = 100

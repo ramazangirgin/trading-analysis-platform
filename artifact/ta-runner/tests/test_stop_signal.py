@@ -38,6 +38,7 @@ def test_sigterm_stops_the_run_cleanly():
         stderr=subprocess.PIPE,
         text=True,
     )
+    assert process.stderr is not None
     assert process.stderr.readline().strip() == "ready"
 
     process.send_signal(signal.SIGTERM)

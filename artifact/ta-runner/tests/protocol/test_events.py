@@ -1,3 +1,4 @@
+import io
 import json
 
 import pytest
@@ -25,12 +26,9 @@ def test_writes_envelope_with_increasing_seq_to_stream_and_file(tmp_path, captur
     assert "Türkçe" in lines[1]
 
 
-class _BrokenStream:
+class _BrokenStream(io.StringIO):
     def write(self, _line):
         raise BrokenPipeError(32, "Broken pipe")
-
-    def flush(self):
-        pass
 
 
 def test_keeps_writing_the_file_when_stdout_is_gone(tmp_path):

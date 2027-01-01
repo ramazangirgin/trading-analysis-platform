@@ -50,6 +50,7 @@ class LibTest(unittest.TestCase):
             "AGENT_REPO_ROOT": str(self.dir),
             "AGENT_TMP": str(self.dir / "tmp"),
             "AGENT_RETRY_DELAY": "0",
+            "AGENT_LOCAL_TESTS": "1",
             "FAKE_DIR": str(self.dir),
             "FAKE_STDERR": CONNECTION_RESET,
             **env,
