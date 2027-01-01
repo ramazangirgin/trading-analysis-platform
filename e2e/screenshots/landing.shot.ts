@@ -6,9 +6,9 @@ import { shot } from './support'
 // README, "3. Log in": the landing page a visitor sees, with two partial analyses.
 test('landing page for a visitor', async ({ browser, request }) => {
   test.setTimeout(120_000)
-  for (const [ticker, date] of [
-    ['AMD', '2026-09-20'],
-    ['MU', '2026-09-21'],
+  for (const { ticker, date } of [
+    { ticker: 'AMD', date: '2026-09-20' },
+    { ticker: 'MU', date: '2026-09-21' },
   ]) {
     const id = await replayedRun(request, ticker, date)
     const changed = await request.put(`/api/analyses/${id}/visibility`, {

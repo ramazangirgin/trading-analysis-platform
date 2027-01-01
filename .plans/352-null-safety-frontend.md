@@ -56,12 +56,12 @@ Each option was measured on the current code:
 
 ### WP2: Checked index access in e2e and the build configuration
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/tsconfig.node.json` (no findings), `e2e/tsconfig.json`,
   `e2e/screenshots/landing.shot.ts`, `e2e/tests/analysis-defaults.e2e.ts`
 - **Steps**:
-  - [ ] Turn the flag on and fix the findings
+  - [x] Turn the flag on and fix the findings
 - **Tests**: both type-checks pass; `analysis-defaults.e2e.ts` passes
 
 ### WP3: Reports feature without `!`
