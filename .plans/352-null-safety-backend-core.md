@@ -118,12 +118,12 @@ helpers' parameters settles all but about 140 of the test findings.
 
 ### WP6: Settings core
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `domain/settings/core`: `Preset`, `AnalysisDefaults`, `ManagePresetsPort`,
   `PresetRepositoryPort`, `PresetService`, `SecretsService`, `PresetServiceTest`; the convention plugin
 - **Steps**:
-  - [ ] Annotate, fix the findings, and take the module out of both sets
+  - [x] Annotate, fix the findings, and take the module out of both sets
 - **Tests**: the module's existing tests
 
 ### WP7: Report core
