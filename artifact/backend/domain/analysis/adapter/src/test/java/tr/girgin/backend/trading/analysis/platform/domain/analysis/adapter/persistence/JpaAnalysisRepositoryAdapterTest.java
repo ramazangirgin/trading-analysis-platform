@@ -13,11 +13,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.adapter.AdapterTestSupport;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analysis;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisFilter;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSource;
@@ -331,7 +334,7 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 created.plusSeconds(3600),
                 created.plusSeconds(1),
                 created.plusSeconds(9),
-                "E1",
+                AnalysisErrorCode.RUNNER_ERROR,
                 "boom",
                 "run:zz-every-field",
                 "4245",
@@ -438,6 +441,50 @@ class JpaAnalysisRepositoryAdapterTest extends AdapterTestSupport {
                 Instant.parse("2026-09-29T10:00:00Z"));
 
         assertThat(roundTrip(none).spec().analysts()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @EnumSource(AnalysisErrorCode.class)
+    void storesEveryErrorCode(AnalysisErrorCode errorCode) {
+        Analysis queued = inserted(TestAnalyses.queued(
+                TestAnalyses.newId(), spec("ZZE" + errorCode.ordinal()), OWNER, Instant.parse("2026-09-29T10:00:00Z")));
+
+        jpaAnalysisRepositoryAdapter.update(TestAnalyses.finished(
+                queued, AnalysisStatus.FAILED, Instant.parse("2026-09-29T10:00:01Z"), errorCode, "failed"));
+
+        assertThat(jpaAnalysisRepositoryAdapter
+                        .findById(queued.id())
+                        .orElseThrow()
+                        .errorCode())
+                .isEqualTo(errorCode);
+    }
+
+    @Test
+    void findsTheCreationTimesOfAnOwnersPlatformRunsFromAnInstantOnAndWithoutTheExcludedCodes() {
+        OwnerId owner = new OwnerId("zz-quota-owner");
+        Instant from = Instant.parse("2026-09-29T10:00:00Z");
+        Analysis before =
+                inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ1"), owner, from.minusSeconds(1)));
+        Analysis atFrom = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ2"), owner, from));
+        Analysis noCode = inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ3"), owner, from.plusSeconds(1)));
+        Analysis excluded =
+                inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ4"), owner, from.plusSeconds(2)));
+        jpaAnalysisRepositoryAdapter.update(TestAnalyses.finished(
+                excluded, AnalysisStatus.FAILED, from.plusSeconds(3), AnalysisErrorCode.RUNNER_DIED, "died"));
+        Analysis otherCode =
+                inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ5"), owner, from.plusSeconds(4)));
+        jpaAnalysisRepositoryAdapter.update(TestAnalyses.finished(
+                otherCode, AnalysisStatus.FAILED, from.plusSeconds(5), AnalysisErrorCode.RUNNER_ERROR, "boom"));
+        inserted(TestAnalyses.queued(TestAnalyses.newId(), spec("ZZQ6"), OTHER_OWNER, from.plusSeconds(6)));
+        jpaAnalysisRepositoryAdapter.insert(newImport(owner, "ZZQ7", from.plusSeconds(7)));
+
+        assertThat(jpaAnalysisRepositoryAdapter.findCreationTimes(
+                        owner, AnalysisSource.PLATFORM, Set.of(AnalysisErrorCode.RUNNER_DIED), from))
+                .containsExactlyInAnyOrder(atFrom.createdAt(), noCode.createdAt(), otherCode.createdAt());
+        assertThat(jpaAnalysisRepositoryAdapter.findCreationTimes(owner, AnalysisSource.PLATFORM, Set.of(), from))
+                .contains(excluded.createdAt())
+                .doesNotContain(before.createdAt())
+                .hasSize(4);
     }
 
     private static Analysis newImport(OwnerId owner, String ticker, Instant ended) {

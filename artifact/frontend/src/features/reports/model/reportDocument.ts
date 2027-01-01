@@ -55,11 +55,11 @@ const DEBATES: Record<DebateKind, readonly string[]> = {
 }
 
 export function reportParts(report: Pick<AnalysisReport, 'sections' | 'debates'>): ReportPart[] {
-  const parts: ReportPart[] = SECTIONS.filter((key) => report.sections[key]?.trim()).map((key) => ({
-    key,
-    kind: 'section',
-    markdown: report.sections[key]!,
-  }))
+  const parts: ReportPart[] = []
+  for (const key of SECTIONS) {
+    const markdown = report.sections[key]
+    if (markdown?.trim()) parts.push({ key, kind: 'section', markdown })
+  }
   for (const debate of ['investment', 'risk'] as const) {
     for (const speaker of DEBATES[debate]) {
       const markdown = report.debates[speaker]
@@ -141,7 +141,7 @@ export function exportMarkdown(doc: ExportDocument): string {
 const escapeHtml = (text: string) =>
   text.replace(
     /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
   )
 
 /**

@@ -58,12 +58,15 @@ Tests mirror the package: a module `ta_runner/<sub>/<module>.py` is tested in
 ## Running the checks
 
 ```sh
-mise run runner-test          # ruff check, lint-imports, pytest
+mise run runner-test          # ruff check, lint-imports, deptry, basedpyright, pytest
 cd artifact/ta-runner && uv run lint-imports
+cd artifact/ta-runner && uv run basedpyright
 ```
 
-They also run in CI (*ta-runner* job) and in the pre-commit hook when files under
-`artifact/ta-runner/` are staged.
+They also run in CI (*ta-runner* job). ruff and import-linter run in the pre-commit hook when
+files under `artifact/ta-runner/` are staged; basedpyright does not (the hook runs no type check
+for the frontend either), so `mise run check` or CI is where a type error shows up. What it checks:
+[repository-null-safety.md](repository-null-safety.md).
 
 The package keeps working as before: `python -m ta_runner` and the `ta-runner` script run
 `ta_runner.__main__:main`, and the Dockerfile copies the whole `ta_runner/` folder, `prices.json`

@@ -48,7 +48,8 @@ class StopRequested(BaseException):  # noqa: N818 - control flow, not an error
 
 
 class Upstream(Protocol):
-    resumed: bool
+    @property
+    def resumed(self) -> bool: ...
 
     def run(self, on_chunk: Callable[[dict[str, Any]], None]) -> dict[str, Any]: ...
     def save_reports(self, final_state: dict[str, Any]) -> Path: ...

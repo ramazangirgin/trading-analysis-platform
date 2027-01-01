@@ -4,7 +4,7 @@ import { analysisApi } from './api'
 const fetchMock = vi.fn()
 
 function requestedUrl(): string {
-  return String(fetchMock.mock.calls[0][0])
+  return String(fetchMock.mock.calls[0]![0])
 }
 
 beforeEach(() => {
@@ -16,6 +16,13 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+})
+
+describe('analysisApi.getQuota', () => {
+  it('reads the quota of the current user', async () => {
+    await analysisApi.getQuota()
+    expect(requestedUrl()).toBe('/api/me/analysis-quota')
+  })
 })
 
 describe('analysisApi.listAnalyses', () => {
@@ -41,7 +48,7 @@ describe('analysisApi.listAnalyses', () => {
 describe('analysisApi.changeVisibility', () => {
   it('puts the visibility and the version', async () => {
     await analysisApi.changeVisibility('abc', { visibility: 'PUBLIC', version: 3 })
-    const [url, init] = fetchMock.mock.calls[0]
+    const [url, init] = fetchMock.mock.calls[0]!
     expect(String(url)).toBe('/api/analyses/abc/visibility')
     expect(init.method).toBe('PUT')
     expect(init.body).toBe(JSON.stringify({ visibility: 'PUBLIC', version: 3 }))

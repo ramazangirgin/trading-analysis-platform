@@ -9,7 +9,7 @@ function respond(status: number, body: unknown = {}): Response {
 }
 
 function sentHeaders(): Headers {
-  return new Headers((fetchMock.mock.calls[0][1] as RequestInit).headers)
+  return new Headers((fetchMock.mock.calls[0]![1] as RequestInit).headers)
 }
 
 beforeEach(() => {

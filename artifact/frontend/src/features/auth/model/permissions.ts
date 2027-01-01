@@ -46,7 +46,7 @@ export function permissionGateRedirect(
 ) {
   if (to.name === 'dashboard') return null
   const required = to.meta?.permission
-  if (required === undefined || required === null) return null
+  if (required === undefined) return null
   const anyOf = Array.isArray(required) ? required : [required]
   if (anyOf.some((permission) => can(permission))) return null
   return { name: 'dashboard' }

@@ -52,6 +52,19 @@ describe('tableChart', () => {
     expect(chart!.unit).toEqual({ prefix: '', suffix: '%' })
   })
 
+  it('leaves a gap for the cells of a row shorter than its header', () => {
+    const chart = tableChart(
+      ['Metric', 'FY2022', 'FY2023', 'FY2024', 'FY2025'],
+      [['Revenue', '10', '20', '30']],
+    )
+    expect(chart!.periods).toEqual(['FY2022', 'FY2023', 'FY2024', 'FY2025'])
+    expect(chart!.series[0]!.values).toEqual([10, 20, 30, null])
+  })
+
+  it('does not chart dated rows when a row is empty and the rest are too few', () => {
+    expect(tableChart(['Date', 'Close'], [['2026-01-01'], [], ['2026-01-03']])).toBeNull()
+  })
+
   it('reverses newest-first tables', () => {
     const chart = tableChart(
       ['($B)', 'FY2026 (1/31/26)', 'FY2025', 'FY2024', 'FY2023'],

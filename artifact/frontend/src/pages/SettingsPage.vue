@@ -91,15 +91,13 @@ const columns = computed<DataTableColumns<KeyRow>>(() => [
   {
     title: t('settings.status'),
     key: 'status',
-    render: (row) =>
-      row.status
+    render: ({ status }) =>
+      status
         ? h(NSpace, { size: 4, align: 'center' }, () => [
             h(NTag, { type: 'success', size: 'small', bordered: false }, () =>
-              row.status!.source === 'PLATFORM'
-                ? t('settings.fromPlatform')
-                : t('settings.fromFile'),
+              status.source === 'PLATFORM' ? t('settings.fromPlatform') : t('settings.fromFile'),
             ),
-            h('code', row.status!.maskedValue),
+            h('code', status.maskedValue),
           ])
         : h(NTag, { size: 'small', bordered: false }, () => t('settings.notSet')),
   },

@@ -13,6 +13,7 @@ export type Visibility = NonNullable<Schemas['AnalysisDto']['visibility']>
 export type AnalysisScope = NonNullable<
   NonNullable<operations['listAnalyses']['parameters']['query']>['scope']
 >
+export type AnalysisErrorCode = NonNullable<Schemas['AnalysisDto']['errorCode']>
 export type Rating = NonNullable<Schemas['AnalysisDto']['rating']>
 export type Analyst = NonNullable<Schemas['StartAnalysisRequest']['analysts']>[number]
 export type AnalysisSpec = Present<Schemas['AnalysisSpecDto']>
@@ -27,6 +28,7 @@ export type Analysis = Omit<
     | 'errorCode'
     | 'errorMessage'
     | 'visibilityChangedAt'
+    | 'owner'
   >,
   'spec' | 'stats'
 > & {
@@ -83,6 +85,11 @@ export type SecretStatus = Present<Schemas['SecretStatusDto']>
 export type UserRole = Present<Schemas['UserRoleDto']>
 export type AnalysisLimits = { day: number | null; week: number | null; month: number | null }
 export type EffectiveAnalysisLimits = { day: number; week: number; month: number }
+export type QuotaWindowUsage = Present<Schemas['QuotaWindowUsageDto']>
+export type QuotaWindow = QuotaWindowUsage['window']
+export type AnalysisQuota = Omit<Present<Schemas['AnalysisQuotaDto']>, 'windows'> & {
+  windows: QuotaWindowUsage[]
+}
 export type User = Omit<
   Present<Schemas['UserDto'], 'lockedUntil' | 'lastLoginAt'>,
   'roles' | 'analysisLimits' | 'effectiveAnalysisLimits'
@@ -103,7 +110,7 @@ export type OneTimePassword = { oneTimePassword: string | null }
 export type AnalysisDefaults = Present<Schemas['AnalysisDefaultsDto'], 'version'>
 export type SaveAnalysisDefaultsRequest = Schemas['SaveAnalysisDefaultsRequest']
 export type PresetValues = Schemas['PresetValuesDto']
-export type Preset = Present<Schemas['PresetDto']>
+export type Preset = Present<Schemas['PresetDto'], 'owner'>
 
 /** One runner event from the SSE stream (docs/event-protocol.md, section 4). */
 export interface RunEvent {

@@ -79,7 +79,12 @@ def _run(spec_path: Path | None, spec_env: str | None, out_dir: Path) -> int:
     _configure_logging()
 
     try:
-        spec = RunSpec.from_env(spec_env) if spec_env else RunSpec.from_file(spec_path)
+        if spec_env:
+            spec = RunSpec.from_env(spec_env)
+        elif spec_path:
+            spec = RunSpec.from_file(spec_path)
+        else:
+            raise SpecError("neither --spec nor --spec-env given")
     except SpecError as exc:
         EventWriter("", protocol).emit(
             "run_finished", status="error", error_type="SpecError", error=str(exc)

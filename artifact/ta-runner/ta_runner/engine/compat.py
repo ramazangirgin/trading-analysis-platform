@@ -104,7 +104,7 @@ class UpstreamRun:
             try:
                 final_state: dict[str, Any] = {}
                 for messages, chunk in graph.stream_run(graph.checkpoint_input(init_state), **args):
-                    if chunk is not None:
+                    if isinstance(chunk, dict):
                         final_state.update(chunk)
                     on_chunk({**final_state, "messages": messages})
                 graph.record_decision(s.ticker, s.trade_date, final_state)

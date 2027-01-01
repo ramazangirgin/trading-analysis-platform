@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisErrorCode;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisId;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisSpec;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
@@ -148,7 +150,7 @@ class AnalysisSharingIntegrationTest {
                 analysisRepositoryPort.findById(failed).orElseThrow(),
                 AnalysisStatus.FAILED,
                 Instant.now(),
-                "boom",
+                AnalysisErrorCode.RUNNER_ERROR,
                 "failed"));
 
         for (AnalysisId id : List.of(running, failed)) {
@@ -159,6 +161,25 @@ class AnalysisSharingIntegrationTest {
             assertError(response, 409, "analysis_not_shareable");
             assertThat(JSON.readTree(response.body()).at("/params/status").asString())
                     .isEqualTo(dto.get("status").asString());
+        }
+    }
+
+    @Test
+    void everyErrorCodeIsServedAsItsLowerCaseName() throws Exception {
+        OwnerId owner = ownerOf(analystAName);
+        for (AnalysisErrorCode errorCode : AnalysisErrorCode.values()) {
+            AnalysisId id = TestAnalyses.newId();
+            analysisRepositoryPort.insert(
+                    TestAnalyses.queued(id, spec("ERR" + errorCode.ordinal()), owner, Instant.now()));
+            analysisRepositoryPort.update(TestAnalyses.finished(
+                    analysisRepositoryPort.findById(id).orElseThrow(),
+                    AnalysisStatus.FAILED,
+                    Instant.now(),
+                    errorCode,
+                    "failed"));
+
+            assertThat(get(analystA, id.value()).get("errorCode").asString())
+                    .isEqualTo(errorCode.name().toLowerCase(Locale.ROOT));
         }
     }
 

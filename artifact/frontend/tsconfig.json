@@ -5,6 +5,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
+    "noUncheckedIndexedAccess": true,
     "resolveJsonModule": true,
     "types": ["vite/client"]
   }

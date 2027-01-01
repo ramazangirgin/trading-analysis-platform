@@ -88,7 +88,7 @@ function summary(values: PresetValues): string {
   return parts.join(' · ')
 }
 
-const showAll = computed(() => (props.canSeeAll ?? false) && allUsers.value)
+const showAll = computed(() => props.canSeeAll && allUsers.value)
 
 const allColumns = computed<DataTableColumns<Preset>>(() => [
   {
@@ -96,7 +96,7 @@ const allColumns = computed<DataTableColumns<Preset>>(() => [
     key: 'name',
     width: 280,
     render: (preset) =>
-      !presetColumnPlan(props.readonly ?? false).nameEditable
+      !presetColumnPlan(props.readonly).nameEditable
         ? preset.name
         : h(NSpace, { size: 4, wrap: false }, () => [
             h(NInput, {
@@ -151,7 +151,7 @@ const allColumns = computed<DataTableColumns<Preset>>(() => [
 ])
 
 const columns = computed(() => {
-  const keys = presetColumnPlan(props.readonly ?? false, showAll.value).keys
+  const keys = presetColumnPlan(props.readonly, showAll.value).keys
   return allColumns.value.filter((column) => 'key' in column && keys.includes(String(column.key)))
 })
 
