@@ -44,14 +44,14 @@ Each option was measured on the current code:
 
 ### WP1: Checked index access in the frontend
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: none
 - **Files**: `artifact/frontend/tsconfig.json`; in its src folder:
   `pages/RunDetailPage.vue`, `features/analysis/api.spec.ts`, `features/preview/api.spec.ts`,
   `features/settings/api.spec.ts`, `shared/api/client.spec.ts`, `shared/theme/chartPalette.spec.ts`,
   `shared/theme/tokens.spec.ts`
 - **Steps**:
-  - [ ] Turn the flag on and fix the findings
+  - [x] Turn the flag on and fix the findings
 - **Tests**: `pnpm run type-check` and the Vitest suite pass
 
 ### WP2: Checked index access in e2e and the build configuration

@@ -359,7 +359,7 @@ async function rerun() {
 
         <NTabPane name="reports" :tab="t('detail.reports')">
           <NEmpty v-if="!sections.length" :description="t('detail.noReports')" />
-          <NCollapse v-else :default-expanded-names="[sections[0]]">
+          <NCollapse v-else :default-expanded-names="sections.slice(0, 1)">
             <NCollapseItem
               v-for="key in sections"
               :key="key"
