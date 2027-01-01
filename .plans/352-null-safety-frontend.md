@@ -76,13 +76,13 @@ Each option was measured on the current code:
 
 ### WP4: Other features without `!`
 
-- **Status**: open
+- **Status**: done
 - **Depends on**: WP1
 - **Files**: in `artifact/frontend/src/features`: `analysis/components/AnalysisTable.vue`,
   `analysis/components/CompareTable.vue`, `analysis/model/runView.ts`, `auth/model/permissions.ts`,
   `settings/components/PresetManager.vue`
 - **Steps**:
-  - [ ] Replace the assertions and the unnecessary conditions
+  - [x] Replace the assertions and the unnecessary conditions
 - **Tests**: the existing specs pass
 
 ### WP5: Pages without `!`, and the rules on

@@ -26,7 +26,7 @@ const expanded = ref<string[]>(['sections.final_trade_decision'])
 /** The row's value in a column; failed columns have none. */
 function value(row: CompareRow, column: CompareColumn) {
   const index = loaded.value.findIndex((run) => run === column.run)
-  return index < 0 ? null : row.values[index]!
+  return index < 0 ? null : (row.values[index] ?? null)
 }
 
 function text(row: CompareRow, column: CompareColumn): string {
