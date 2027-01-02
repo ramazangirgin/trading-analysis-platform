@@ -2,7 +2,7 @@
 
 Whole repository. A value that may be absent (`null`, `undefined`, `None`) is dereferenced only
 after the code has dealt with the absence, and the build proves it: a possible dereference of an
-absent value fails the build, not a run in production. Each part has its tool; the tools for the
+absent value fails the build, not a run in production. Each part has its tool; the tool for the
 backend is being added by the plans of issue #352.
 
 | Part | Tool | Status |
