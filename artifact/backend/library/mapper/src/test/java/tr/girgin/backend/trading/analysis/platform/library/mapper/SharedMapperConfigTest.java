@@ -84,9 +84,9 @@ class SharedMapperConfigTest {
     }
 
     static class SampleView {
-        private String price;
-        private Part part;
-        private List<Part> parts;
+        private String price = "";
+        private Part part = new Part();
+        private List<Part> parts = List.of();
 
         public String getPrice() {
             return price;
@@ -114,7 +114,7 @@ class SharedMapperConfigTest {
     }
 
     static class Part {
-        private String label;
+        private String label = "";
 
         Part() {}
 

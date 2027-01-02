@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.AnalysisStatus;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model.Analyst;
@@ -61,7 +62,7 @@ class ExternalAnalysisValidationServiceTest {
     }
 
     // The records are built inside the call, so the test holds while the models still check themselves.
-    private static ExternalAnalysis reportFiles(ExternalRun run) {
+    private static ExternalAnalysis reportFiles(@Nullable ExternalRun run) {
         return new ExternalAnalysis(
                 ExternalAnalysis.Origin.REPORT_FILES,
                 "AAPL",
@@ -73,7 +74,7 @@ class ExternalAnalysisValidationServiceTest {
                 END);
     }
 
-    private static ExternalAnalysis runHistory(ExternalRun run) {
+    private static ExternalAnalysis runHistory(@Nullable ExternalRun run) {
         return new ExternalAnalysis(
                 ExternalAnalysis.Origin.RUN_HISTORY,
                 "AAPL",

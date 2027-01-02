@@ -3,6 +3,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.core.inbound
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.AnalysisLimits;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.CreatedUserAccount;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
@@ -25,7 +26,7 @@ public interface ManageUsersPort {
             Optional<Set<RoleId>> roleIds,
             Optional<Boolean> enabled,
             Optional<AnalysisLimits> analysisLimits,
-            Long expectedVersion);
+            @Nullable Long expectedVersion);
 
     // Returns the generated password, empty when the admin entered one. Does not enable a disabled user.
     Optional<String> resetPassword(UserId target, Optional<String> password);

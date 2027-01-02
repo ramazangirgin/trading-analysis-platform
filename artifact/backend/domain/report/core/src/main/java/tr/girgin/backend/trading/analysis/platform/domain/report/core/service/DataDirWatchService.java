@@ -7,6 +7,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +60,7 @@ class DataDirWatchService implements WatchDataDirPort {
 
         private final ScheduledExecutorService scheduledExecutorService;
         private final Runnable onSettled;
-        private ScheduledFuture<?> pending;
+        private @Nullable ScheduledFuture<?> pending;
         private long firstChange;
 
         Debouncer(ScheduledExecutorService scheduledExecutorService, Runnable onSettled) {

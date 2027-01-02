@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.exception.SettingsError;
@@ -30,7 +31,7 @@ class PresetService implements ManagePresetsPort, AssignUnownedPresetsPort {
 
     @Override
     public List<Preset> listPresets(PresetAccess access, boolean allUsers) {
-        OwnerId owner = allUsers && access.allUsers() ? null : access.user();
+        @Nullable OwnerId owner = allUsers && access.allUsers() ? null : access.user();
         return presetRepositoryPort.findAll(owner).stream()
                 .sorted(Comparator.comparing(p -> p.name().toLowerCase()))
                 .toList();
@@ -43,9 +44,10 @@ class PresetService implements ManagePresetsPort, AssignUnownedPresetsPort {
     }
 
     @Override
-    public Preset updatePreset(PresetId id, String name, String payload, Long expectedVersion, PresetAccess access) {
+    public Preset updatePreset(
+            PresetId id, String name, String payload, @Nullable Long expectedVersion, PresetAccess access) {
         Preset stored = visible(id, access);
-        Long version = expectedVersion == null ? stored.version() : expectedVersion;
+        @Nullable Long version = expectedVersion == null ? stored.version() : expectedVersion;
         try {
             return presetRepositoryPort.save(
                     new Preset(id, validName(name), validPayload(payload), stored.owner(), null, version));

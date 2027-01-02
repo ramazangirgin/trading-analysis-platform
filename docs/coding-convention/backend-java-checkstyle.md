@@ -38,7 +38,7 @@ the same findings as the build.
 - No unused or redundant imports.
 - Not allowed: `sun.*`, `com.sun.*`, `jdk.internal.*`, JUnit 4 (`org.junit.Assert`, `org.junit.Test`,
   `junit.framework`, …), commons-lang 2 (`org.apache.commons.lang`), and `javax.annotation.Nullable` /
-  `Nonnull` (nullness annotations come from JSpecify, #11).
+  `Nonnull` (nullness annotations come from JSpecify, see [null safety](repository-null-safety.md#backend)).
 - Not allowed, in main and test code: `org.springframework.jdbc` (`JdbcClient`, `JdbcTemplate`, …).
   Persistence goes through Spring Data JPA ([persistence](backend-java-persistence.md)). `spring-jdbc`
   stays on the classpath, because Spring Data JPA's `spring-orm` is built on it, so the compiler would

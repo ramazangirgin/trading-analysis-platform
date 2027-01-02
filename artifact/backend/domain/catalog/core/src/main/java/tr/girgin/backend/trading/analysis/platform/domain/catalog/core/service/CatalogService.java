@@ -3,6 +3,7 @@ package tr.girgin.backend.trading.analysis.platform.domain.catalog.core.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.catalog.core.inbound.GetCatalogPort;
@@ -38,15 +39,17 @@ class CatalogService implements GetCatalogPort, GetEngineVersionPort {
 
     private static final class Cached<T> {
 
-        private T value;
+        private @Nullable T value;
         private Instant fetchedAt = Instant.MIN;
 
         synchronized T get(Supplier<T> fetch, Duration ttl) {
-            if (value == null || !Instant.now().isBefore(fetchedAt.plus(ttl))) {
-                value = fetch.get();
+            T current = value;
+            if (current == null || !Instant.now().isBefore(fetchedAt.plus(ttl))) {
+                current = fetch.get();
+                value = current;
                 fetchedAt = Instant.now();
             }
-            return value;
+            return current;
         }
     }
 }

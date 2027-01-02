@@ -10,7 +10,7 @@ class DataDirWatchServiceTest {
 
     private static final Duration QUIET = Duration.ofMillis(200);
 
-    private Runnable change;
+    private Runnable change = () -> {};
     private boolean closed;
     private final AtomicInteger settled = new AtomicInteger();
 

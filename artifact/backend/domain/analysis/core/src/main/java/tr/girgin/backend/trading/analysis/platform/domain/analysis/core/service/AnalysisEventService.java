@@ -52,11 +52,14 @@ class AnalysisEventService implements SubscribeAnalysisEventsPort {
     @Override
     public EventSubscription subscribe(AnalysisId id, long afterSeq, AnalysisAccess access, RunEventListener listener) {
         analysisIdService.requireValid(id);
-        analysisRepositoryPort
+        boolean visible = analysisRepositoryPort
                 .findById(id)
                 .filter(analysis -> analysisAccessService.canSee(analysis, access))
-                .orElseThrow(() -> new AnalysisException(
-                        AnalysisError.NOT_FOUND, "Analysis not found: " + id.value(), Map.of("id", id.value())));
+                .isPresent();
+        if (!visible) {
+            throw new AnalysisException(
+                    AnalysisError.NOT_FOUND, "Analysis not found: " + id.value(), Map.of("id", id.value()));
+        }
         Subscriber subscriber = new Subscriber(listener, afterSeq);
         subscribers.computeIfAbsent(id, _ -> new CopyOnWriteArrayList<>()).add(subscriber);
         subscriber.replay(eventStorePort.read(id, afterSeq));

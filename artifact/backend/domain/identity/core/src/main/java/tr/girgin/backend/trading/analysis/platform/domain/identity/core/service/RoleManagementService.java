@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -56,7 +57,7 @@ class RoleManagementService implements ManageRolesPort {
     }
 
     @Override
-    public RoleSummary create(String name, String description, Set<Permission> permissions) {
+    public RoleSummary create(String name, @Nullable String description, Set<Permission> permissions) {
         String validName = validName(name);
         String validDescription = validDescription(description);
         requireNameFree(validName, null);
@@ -77,7 +78,7 @@ class RoleManagementService implements ManageRolesPort {
             Optional<String> name,
             Optional<String> description,
             Optional<Set<Permission>> permissions,
-            Long expectedVersion) {
+            @Nullable Long expectedVersion) {
         Role role = find(id);
         if (expectedVersion != null && !expectedVersion.equals(role.version())) {
             throw concurrentUpdate(id, null);
@@ -181,7 +182,7 @@ class RoleManagementService implements ManageRolesPort {
         }
     }
 
-    private void requireNameFree(String name, RoleId self) {
+    private void requireNameFree(String name, @Nullable RoleId self) {
         if (roleRepositoryPort
                 .findByName(name)
                 .filter(other -> !other.id().equals(self))
@@ -201,7 +202,7 @@ class RoleManagementService implements ManageRolesPort {
         return trimmed;
     }
 
-    private String validDescription(String description) {
+    private String validDescription(@Nullable String description) {
         String trimmed = description == null ? "" : description.trim();
         if (trimmed.length() > MAX_DESCRIPTION_LENGTH) {
             throw new IdentityException(
@@ -219,7 +220,7 @@ class RoleManagementService implements ManageRolesPort {
                 Map.of("id", id.value(), "change", change));
     }
 
-    private IdentityException nameTaken(String name, Exception cause) {
+    private IdentityException nameTaken(String name, @Nullable Exception cause) {
         IdentityException exception = new IdentityException(
                 IdentityError.ROLE_NAME_TAKEN, "The role name \"" + name + "\" is taken", Map.of("name", name));
         if (cause != null) {
@@ -228,7 +229,7 @@ class RoleManagementService implements ManageRolesPort {
         return exception;
     }
 
-    private IdentityException inUse(RoleId id, long userCount, Exception cause) {
+    private IdentityException inUse(RoleId id, long userCount, @Nullable Exception cause) {
         IdentityException exception = new IdentityException(
                 IdentityError.ROLE_IN_USE,
                 "Role " + id.value() + " is held by " + userCount + " users",
@@ -239,7 +240,7 @@ class RoleManagementService implements ManageRolesPort {
         return exception;
     }
 
-    private IdentityException concurrentUpdate(RoleId id, OptimisticLockingFailureException cause) {
+    private IdentityException concurrentUpdate(RoleId id, @Nullable OptimisticLockingFailureException cause) {
         IdentityException exception = new IdentityException(
                 IdentityError.CONCURRENT_UPDATE,
                 "Role " + id.value() + " was changed by someone else",

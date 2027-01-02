@@ -2,13 +2,50 @@
 
 Whole repository. A value that may be absent (`null`, `undefined`, `None`) is dereferenced only
 after the code has dealt with the absence, and the build proves it: a possible dereference of an
-absent value fails the build, not a run in production. Each part has its tool; the tools for the
-backend and the frontend are added by the later plans of issue #352.
+absent value fails the build, not a run in production. Each part has its tool; the tool for the
+backend is being added by the plans of issue #352.
 
 | Part | Tool | Status |
 |---|---|---|
+| Backend | Error Prone with NullAway | set up; modules are converted one at a time, see [below](#backend) |
 | ta-runner | basedpyright, `standard` mode | checked, see below |
 | Frontend and e2e | `noUncheckedIndexedAccess`, two typescript-eslint rules | checked, see [below](#frontend-and-e2e) |
+
+## Backend
+
+- **Tools**: [Error Prone](https://errorprone.info/) with [NullAway](https://github.com/uber/NullAway),
+  in every Java compilation (main, test, test fixtures). Set up in the convention plugin
+  `tradinganalysisplatform.java-library`; versions in `gradle/libs.versions.toml`. They run in
+  `mise run build` and `mise run check`, so CI needs no job of its own.
+- **Default**: `NullAway:AnnotatedPackages=tr.girgin.backend`. Everything of ours is non-null unless
+  marked `@Nullable` (`org.jspecify.annotations.Nullable`), so a new package cannot be forgotten and
+  no `package-info.java` with `@NullMarked` is needed. `JSpecifyMode` is on: type arguments are
+  checked too. The convention plugin adds JSpecify to every source set and permits it as unused
+  ([dependency hygiene](repository-dependency-hygiene.md#exceptions)).
+- **Where `@Nullable` goes**: on what the migrations (a column without `NOT NULL`), the callers and
+  the comments show can be null. A null check alone is no proof. It replaces a comment that says only
+  "may be null". `null` stays `null`: turning it into `Optional` or an empty collection is #347.
+- **Tests and test fixtures** are held to the same rule, with `NullAway:HandleTestAssertionLibraries`
+  on, so `assertThat(x).isNotNull()` counts as a null check. A null in a test is expressed by the
+  first of these that fits:
+  1. a helper, fake or builder that takes or holds null: its parameter or field is `@Nullable`;
+  2. a value that may be null and is read: `assertThat(x).isNotNull()` first, or `Objects.requireNonNull`;
+  3. a collaborator the test does not need: a fake or a mock instead of `null`;
+  4. a null that production code must reject or tolerate although its signature forbids it:
+     `@SuppressWarnings("NullAway")` on that test method, with the reason.
+
+  No signature in main code becomes `@Nullable` for a test's convenience.
+- **Not checked**: generated code (`build/generated/`, MapStruct): a nullable source property mapped
+  to a non-null target is not found, so both sides are annotated by hand. Unset fields of JPA
+  entities: the field and accessors of a nullable column are `@Nullable`, taken from the migrations.
+- **Error Prone's own checks**: those of severity error stay on, in main and test code; its warnings
+  are off and stay with #11.
+- **How to fix a finding**: narrow the value (`if`, early return, `Objects.requireNonNull`), or
+  annotate the signature when `null` is meant. `@SuppressWarnings("NullAway")` needs a reason.
+- **Modules still to come**: the convention plugin holds two sets of module paths, one for main code
+  (`nullAwayExemptMain`) and one for tests and test fixtures (`nullAwayExemptTests`), in which NullAway
+  is off. Each module leaves a set once that part of it is converted, and both sets are deleted when
+  empty; no module stays exempt.
 
 ## ta-runner
 

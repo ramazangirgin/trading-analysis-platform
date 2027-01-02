@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.OptimisticLockingFailureException;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
@@ -239,7 +240,7 @@ class ExternalAnalysisServiceTest {
         assertThat(failed.outcome()).isEqualTo(Outcome.CREATED);
     }
 
-    private static ExternalRun run(String id, AnalysisStatus status, String error) {
+    private static ExternalRun run(String id, AnalysisStatus status, @Nullable String error) {
         return new ExternalRun(
                 id,
                 status,
@@ -254,7 +255,8 @@ class ExternalAnalysisServiceTest {
                 FINISHED);
     }
 
-    private static ExternalAnalysis external(String ticker, Rating rating, String decision, Instant finishedAt) {
+    private static ExternalAnalysis external(
+            String ticker, @Nullable Rating rating, @Nullable String decision, Instant finishedAt) {
         return new ExternalAnalysis(
                 ExternalAnalysis.Origin.REPORT_FILES,
                 ticker,

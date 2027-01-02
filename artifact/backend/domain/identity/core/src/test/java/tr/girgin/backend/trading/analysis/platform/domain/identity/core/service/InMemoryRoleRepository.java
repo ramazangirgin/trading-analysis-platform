@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.Role;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.model.RoleId;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.outbound.persistence.RoleRepositoryPort;
@@ -14,8 +15,8 @@ final class InMemoryRoleRepository implements RoleRepositoryPort {
     private final Map<RoleId, Role> roles = new HashMap<>();
     private final List<Role> saved = new ArrayList<>();
     private final List<RoleId> deleted = new ArrayList<>();
-    private RuntimeException saveFailure;
-    private RuntimeException deleteFailure;
+    private @Nullable RuntimeException saveFailure;
+    private @Nullable RuntimeException deleteFailure;
 
     // Not counted as a save.
     Role add(Role role) {

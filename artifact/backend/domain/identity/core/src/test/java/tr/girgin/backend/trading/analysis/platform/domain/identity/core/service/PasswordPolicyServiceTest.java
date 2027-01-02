@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityError;
 import tr.girgin.backend.trading.analysis.platform.domain.identity.core.exception.IdentityException;
@@ -133,7 +134,8 @@ class PasswordPolicyServiceTest {
             passwordPolicyService.check(password, ALICE);
         } catch (IdentityException e) {
             @SuppressWarnings("unchecked")
-            List<String> reasons = (List<String>) e.params().get("reasons");
+            List<String> reasons =
+                    (List<String>) Objects.requireNonNull(e.params().get("reasons"));
             return reasons;
         }
         throw new AssertionError("The password " + password.length() + " characters long was accepted");

@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -262,7 +263,11 @@ class AnalysisTransitionServiceTest {
     }
 
     private Analysis copyOf(
-            Analysis base, RunStats stats, String decision, Visibility visibility, Instant visibilityChangedAt) {
+            Analysis base,
+            RunStats stats,
+            @Nullable String decision,
+            Visibility visibility,
+            @Nullable Instant visibilityChangedAt) {
         return new Analysis(
                 base.id(),
                 base.spec(),

@@ -3,17 +3,18 @@ package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 public record ExternalAnalysis(
         Origin origin,
         String ticker,
         LocalDate tradeDate,
         List<Analyst> analysts,
-        Rating rating,
+        @Nullable Rating rating,
         // Null: the run never finished.
-        String decision,
+        @Nullable String decision,
         // Run history entry that wrote the report files, when there is one; required for RUN_HISTORY.
-        ExternalRun run,
+        @Nullable ExternalRun run,
         Instant finishedAt) {
 
     public enum Origin {

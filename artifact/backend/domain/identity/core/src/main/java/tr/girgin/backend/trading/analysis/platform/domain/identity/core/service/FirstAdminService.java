@@ -63,7 +63,7 @@ class FirstAdminService implements CreateFirstAdminPort {
 
     @Override
     public void createFirstAdminIfNoUser() {
-        boolean configured = password != null && !password.isBlank();
+        boolean configured = !password.isBlank();
         if (userRepositoryPort.count() > 0) {
             if (configured) {
                 log.info("Users exist: PLATFORM_ADMIN_USERNAME and PLATFORM_ADMIN_PASSWORD are ignored");

@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,7 +140,7 @@ class UserManagementService implements ManageUsersPort {
             Optional<Set<RoleId>> roleIds,
             Optional<Boolean> enabled,
             Optional<AnalysisLimits> analysisLimits,
-            Long expectedVersion) {
+            @Nullable Long expectedVersion) {
         Map<RoleId, Role> byId = rolesById();
         roleIds.ifPresent(ids -> requireKnown(ids, byId));
         analysisLimits.ifPresent(analysisLimitsService::validate);
@@ -247,7 +248,7 @@ class UserManagementService implements ManageUsersPort {
         }
     }
 
-    private IdentityException concurrentUpdate(UserId id, OptimisticLockingFailureException cause) {
+    private IdentityException concurrentUpdate(UserId id, @Nullable OptimisticLockingFailureException cause) {
         IdentityException exception = new IdentityException(
                 IdentityError.CONCURRENT_UPDATE,
                 "User " + id.value() + " was changed by someone else",
@@ -290,10 +291,10 @@ class UserManagementService implements ManageUsersPort {
                 loginLockoutService.isLocked(user, now),
                 user.lockedUntil(),
                 user.lastLoginAt(),
-                user.createdAt(),
-                user.updatedAt(),
+                Objects.requireNonNull(user.createdAt()),
+                Objects.requireNonNull(user.updatedAt()),
                 user.analysisLimits(),
                 analysisLimitsService.effective(user.analysisLimits()),
-                user.version());
+                Objects.requireNonNull(user.version()));
     }
 }

@@ -1,17 +1,18 @@
 package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.model;
 
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 // From a third-party UI's runs.json: the models, usage and timing that report files do not hold.
 public record ExternalRun(
         String id,
         AnalysisStatus status,
-        String errorMessage,
-        String llmProvider,
-        String deepThinkLlm,
-        String quickThinkLlm,
+        @Nullable String errorMessage,
+        @Nullable String llmProvider,
+        @Nullable String deepThinkLlm,
+        @Nullable String quickThinkLlm,
         int debateRounds,
-        String outputLanguage,
+        @Nullable String outputLanguage,
         RunStats stats,
-        Instant startedAt,
+        @Nullable Instant startedAt,
         Instant endedAt) {}

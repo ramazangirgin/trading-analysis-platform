@@ -6,8 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.OptimisticLockingFailureException;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.exception.SettingsError;
@@ -205,7 +207,7 @@ class PresetServiceTest {
         private final List<Preset> saved = new ArrayList<>();
         private final List<Preset> stored = new ArrayList<>();
 
-        Preset seed(OwnerId owner) {
+        Preset seed(@Nullable OwnerId owner) {
             Preset preset =
                     new Preset(new PresetId(UUID.randomUUID().toString()), "Seeded", "{}", owner, STORED_AT, 0L);
             stored.add(preset);
@@ -213,7 +215,7 @@ class PresetServiceTest {
         }
 
         @Override
-        public List<Preset> findAll(OwnerId owner) {
+        public List<Preset> findAll(@Nullable OwnerId owner) {
             return stored.stream()
                     .filter(p -> owner == null || owner.equals(p.owner()))
                     .toList();
@@ -228,11 +230,11 @@ class PresetServiceTest {
         public Preset save(Preset preset) {
             saved.add(preset);
             Optional<Preset> current = findById(preset.id());
-            if (current.isPresent() && !current.get().version().equals(preset.version())) {
+            if (current.isPresent() && !Objects.equals(current.get().version(), preset.version())) {
                 throw new OptimisticLockingFailureException(
                         "stale " + preset.id().value());
             }
-            long next = current.isPresent() ? preset.version() + 1 : 0L;
+            long next = current.isPresent() ? Objects.requireNonNull(preset.version()) + 1 : 0L;
             Preset result = new Preset(preset.id(), preset.name(), preset.payload(), preset.owner(), STORED_AT, next);
             stored.removeIf(p -> p.id().equals(preset.id()));
             stored.add(result);

@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -293,7 +294,8 @@ class AnalysisService
 
     // For a run the runner did not report on (stopped while queued, failed to start, died): the
     // RUN_FINISHED event is appended too, so replaying clients see the end.
-    private void end(Analysis analysis, RunOutcome outcome, AnalysisErrorCode errorCode, String message) {
+    private void end(
+            Analysis analysis, RunOutcome outcome, @Nullable AnalysisErrorCode errorCode, @Nullable String message) {
         update(analysisTransitionService.finished(
                 analysis, analysisTransitionService.toStatus(outcome), clock.instant(), errorCode, message));
         long seq = eventStorePort.read(analysis.id(), 0).stream()
@@ -337,7 +339,7 @@ class AnalysisService
                     case STATS ->
                         event.stats() == null ? analysis : analysisTransitionService.withStats(analysis, event.stats());
                     case DECISION ->
-                        analysisTransitionService.withDecision(analysis, event.rating(), (String)
+                        analysisTransitionService.withDecision(analysis, event.rating(), (@Nullable String)
                                 event.payload().get("raw"));
                     case RUN_FINISHED -> {
                         finishedReported = true;

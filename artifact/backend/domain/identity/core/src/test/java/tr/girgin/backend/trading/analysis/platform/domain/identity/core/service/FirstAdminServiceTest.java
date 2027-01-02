@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -91,11 +92,11 @@ class FirstAdminServiceTest {
 
     @Test
     void theGeneratorIsAskedForAtLeastTwentyFourOrTheMinimumLength() {
-        service("admin", null).createFirstAdminIfNoUser();
+        service("admin", "").createFirstAdminIfNoUser();
         assertThat(generator.lastLength).isEqualTo(24);
 
         fakeUserRepository.users.clear();
-        service(40, "admin", null).createFirstAdminIfNoUser();
+        service(40, "admin", "").createFirstAdminIfNoUser();
         assertThat(generator.lastLength).isEqualTo(40);
     }
 
@@ -116,7 +117,7 @@ class FirstAdminServiceTest {
 
     @Test
     void noPasswordGeneratesOneAndFlagsTheUser() {
-        service("admin", null).createFirstAdminIfNoUser();
+        service("admin", "").createFirstAdminIfNoUser();
 
         assertGenerated();
     }
@@ -132,6 +133,7 @@ class FirstAdminServiceTest {
         assertThat(fakeUserRepository.users).singleElement().satisfies(user -> {
             assertThat(user.mustChangePassword()).isTrue();
             assertThat(user.roleIds()).containsExactly(RoleId.ADMIN);
+            assertThat(generator.last).isNotNull();
             assertThat(hasher.matches(generator.last, user.passwordHash())).isTrue();
             assertThat(user.passwordHash().value()).isNotEqualTo(generator.last);
         });
@@ -160,7 +162,7 @@ class FirstAdminServiceTest {
         fakeUserRepository.users.add(existing());
 
         service("admin", "configured-secret").createFirstAdminIfNoUser();
-        service("admin", null).createFirstAdminIfNoUser();
+        service("admin", "").createFirstAdminIfNoUser();
 
         assertThat(fakeUserRepository.saved).isEmpty();
         assertThat(fakeUserRepository.users).hasSize(1);
@@ -169,7 +171,7 @@ class FirstAdminServiceTest {
 
     @Test
     void callingTwiceOnAnEmptyStoreCreatesOneUser() {
-        FirstAdminService firstAdminService = service("admin", null);
+        FirstAdminService firstAdminService = service("admin", "");
 
         firstAdminService.createFirstAdminIfNoUser();
         firstAdminService.createFirstAdminIfNoUser();
@@ -187,7 +189,7 @@ class FirstAdminServiceTest {
         appender.start();
         logger.addAppender(appender);
         try {
-            assertThatCode(() -> service("admin", null).createFirstAdminIfNoUser())
+            assertThatCode(() -> service("admin", "").createFirstAdminIfNoUser())
                     .doesNotThrowAnyException();
         } finally {
             logger.detachAppender(appender);
@@ -227,7 +229,7 @@ class FirstAdminServiceTest {
     private static final class CountingGenerator extends OneTimePasswordService {
 
         private int calls;
-        private String last;
+        private @Nullable String last;
         private int lastLength;
 
         @Override

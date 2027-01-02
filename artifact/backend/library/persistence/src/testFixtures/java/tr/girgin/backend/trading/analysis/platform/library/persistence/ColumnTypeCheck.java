@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import javax.sql.DataSource;
+import org.jspecify.annotations.Nullable;
 
 final class ColumnTypeCheck {
 
@@ -64,12 +65,12 @@ final class ColumnTypeCheck {
         }
     }
 
-    private static String problem(String[] row) {
+    private static @Nullable String problem(String[] row) {
         String idProblem = idProblem(row);
         return idProblem != null ? idProblem : typeProblem(row);
     }
 
-    private static String idProblem(String[] row) {
+    private static @Nullable String idProblem(String[] row) {
         if (!row[6].isEmpty()) {
             return "identity column, the core makes the ID";
         }
@@ -79,7 +80,7 @@ final class ColumnTypeCheck {
         return null;
     }
 
-    private static String typeProblem(String[] row) {
+    private static @Nullable String typeProblem(String[] row) {
         boolean array = !row[4].isEmpty();
         String type = array ? row[4] : row[2];
         String typtype = array ? row[5] : row[3];

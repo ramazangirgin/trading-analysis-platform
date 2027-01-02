@@ -1,6 +1,7 @@
 package tr.girgin.backend.trading.analysis.platform.domain.settings.core.inbound;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.OwnerId;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.Preset;
 import tr.girgin.backend.trading.analysis.platform.domain.settings.core.model.PresetAccess;
@@ -15,7 +16,7 @@ public interface ManagePresetsPort {
     Preset createPreset(String name, String payload, OwnerId owner);
 
     // A null expectedVersion updates what is stored; a different stored version fails with CONCURRENT_UPDATE.
-    Preset updatePreset(PresetId id, String name, String payload, Long expectedVersion, PresetAccess access);
+    Preset updatePreset(PresetId id, String name, String payload, @Nullable Long expectedVersion, PresetAccess access);
 
     void deletePreset(PresetId id, PresetAccess access);
 }

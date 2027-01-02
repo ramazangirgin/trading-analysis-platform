@@ -1,8 +1,10 @@
 package tr.girgin.backend.trading.analysis.platform.domain.analysis.core.service;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.analysis.core.exception.AnalysisError;
@@ -36,7 +38,7 @@ class ExternalAnalysisService implements RegisterExternalAnalysisPort {
     }
 
     @Override
-    public synchronized ExternalRegistration register(ExternalAnalysis external, OwnerId owner) {
+    public synchronized ExternalRegistration register(ExternalAnalysis external, @Nullable OwnerId owner) {
         if (external.origin() == ExternalAnalysis.Origin.REPORT_FILES) {
             Optional<Analysis> platformRun = platformRun(external);
             if (platformRun.isPresent()) {
@@ -73,7 +75,10 @@ class ExternalAnalysisService implements RegisterExternalAnalysisPort {
     private String ref(ExternalAnalysis external) {
         return switch (external.origin()) {
             case REPORT_FILES -> "report:" + external.ticker() + "/" + external.tradeDate();
-            case RUN_HISTORY -> "run:" + external.run().id();
+            case RUN_HISTORY ->
+                "run:"
+                        + Objects.requireNonNull(external.run(), "A run history record has a run")
+                                .id();
         };
     }
 

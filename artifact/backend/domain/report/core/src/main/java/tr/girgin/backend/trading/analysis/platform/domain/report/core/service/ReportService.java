@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.inbound.CheckReportDecisionPort;
 import tr.girgin.backend.trading.analysis.platform.domain.report.core.inbound.GetReportPort;
@@ -80,7 +81,7 @@ class ReportService implements ScanReportsPort, GetReportPort, CheckReportDecisi
                 modified = content.modifiedAt();
             }
         }
-        String decision = sections.get(ReportSection.FINAL_TRADE_DECISION);
+        @Nullable String decision = sections.get(ReportSection.FINAL_TRADE_DECISION);
         return new Report(
                 contents.getFirst().key(),
                 sections,
