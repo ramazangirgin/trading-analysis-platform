@@ -35,11 +35,11 @@ class FirstAdminServiceTest {
     private final FakeHasher hasher = new FakeHasher();
     private final CountingGenerator generator = new CountingGenerator();
 
-    private FirstAdminService service(String username, @Nullable String password) {
+    private FirstAdminService service(String username, String password) {
         return service(12, username, password);
     }
 
-    private FirstAdminService service(int minLength, String username, @Nullable String password) {
+    private FirstAdminService service(int minLength, String username, String password) {
         return new FirstAdminService(
                 fakeUserRepository,
                 hasher,
@@ -92,11 +92,11 @@ class FirstAdminServiceTest {
 
     @Test
     void theGeneratorIsAskedForAtLeastTwentyFourOrTheMinimumLength() {
-        service("admin", null).createFirstAdminIfNoUser();
+        service("admin", "").createFirstAdminIfNoUser();
         assertThat(generator.lastLength).isEqualTo(24);
 
         fakeUserRepository.users.clear();
-        service(40, "admin", null).createFirstAdminIfNoUser();
+        service(40, "admin", "").createFirstAdminIfNoUser();
         assertThat(generator.lastLength).isEqualTo(40);
     }
 
@@ -117,7 +117,7 @@ class FirstAdminServiceTest {
 
     @Test
     void noPasswordGeneratesOneAndFlagsTheUser() {
-        service("admin", null).createFirstAdminIfNoUser();
+        service("admin", "").createFirstAdminIfNoUser();
 
         assertGenerated();
     }
@@ -162,7 +162,7 @@ class FirstAdminServiceTest {
         fakeUserRepository.users.add(existing());
 
         service("admin", "configured-secret").createFirstAdminIfNoUser();
-        service("admin", null).createFirstAdminIfNoUser();
+        service("admin", "").createFirstAdminIfNoUser();
 
         assertThat(fakeUserRepository.saved).isEmpty();
         assertThat(fakeUserRepository.users).hasSize(1);
@@ -171,7 +171,7 @@ class FirstAdminServiceTest {
 
     @Test
     void callingTwiceOnAnEmptyStoreCreatesOneUser() {
-        FirstAdminService firstAdminService = service("admin", null);
+        FirstAdminService firstAdminService = service("admin", "");
 
         firstAdminService.createFirstAdminIfNoUser();
         firstAdminService.createFirstAdminIfNoUser();
@@ -189,7 +189,7 @@ class FirstAdminServiceTest {
         appender.start();
         logger.addAppender(appender);
         try {
-            assertThatCode(() -> service("admin", null).createFirstAdminIfNoUser())
+            assertThatCode(() -> service("admin", "").createFirstAdminIfNoUser())
                     .doesNotThrowAnyException();
         } finally {
             logger.detachAppender(appender);

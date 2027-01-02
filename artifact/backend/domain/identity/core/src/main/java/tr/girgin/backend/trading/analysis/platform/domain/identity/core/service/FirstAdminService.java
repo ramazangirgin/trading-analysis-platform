@@ -3,7 +3,6 @@ package tr.girgin.backend.trading.analysis.platform.domain.identity.core.service
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +45,7 @@ class FirstAdminService implements CreateFirstAdminPort {
             UserChangeService userChangeService,
             UsernameService usernameService,
             @Value("${platform.admin.username:admin}") String username,
-            @Value("${platform.admin.password:}") @Nullable String password) {
+            @Value("${platform.admin.password:}") String password) {
         this.userRepositoryPort = userRepositoryPort;
         this.passwordHasherPort = passwordHasherPort;
         this.oneTimePasswordService = oneTimePasswordService;
@@ -54,7 +53,7 @@ class FirstAdminService implements CreateFirstAdminPort {
         this.userChangeService = userChangeService;
         this.usernameService = usernameService;
         this.username = username;
-        this.password = password == null ? "" : password;
+        this.password = password;
     }
 
     @EventListener(ContextRefreshedEvent.class)
